@@ -6,7 +6,7 @@ mas = "latest"  # Mac App Store CLI; drives the "mas:" entries below
 # moved to ~/Applications by the install-app hook.
 [tools."github:manaflow-ai/cmux"]
 version = "latest"
-postinstall = "$DOTFILES_DIR/mise/hooks/install-app"
+postinstall = "$DOTFILES_DIR/global/hooks/install-app"
 platforms.macos-arm64.asset_pattern = "cmux-macos.dmg"
 
 # Apple container — Linux containers in per-container VMs.
@@ -14,7 +14,7 @@ platforms.macos-arm64.asset_pattern = "cmux-macos.dmg"
 # since its launchd agent runs from the versioned install that mise later prunes.
 [tools.container]
 version = "latest"
-postinstall = "$DOTFILES_DIR/mise/hooks/container-service && $DOTFILES_DIR/mise/hooks/completions --tool container --generate-completion-script {}"
+postinstall = "$DOTFILES_DIR/global/hooks/container-service && $DOTFILES_DIR/global/hooks/completions --tool container --generate-completion-script {}"
 
 # macOS-only system packages, loaded automatically via auto_env (see miserc.toml).
 # mise pours Homebrew formulae directly into /opt/homebrew — no `brew` needed.
@@ -36,3 +36,9 @@ postinstall = "$DOTFILES_DIR/mise/hooks/container-service && $DOTFILES_DIR/mise/
 # macOS-only: the path is Homebrew-arm-specific.
 [bootstrap.user]
 login_shell = "/opt/homebrew/bin/zsh"
+
+# cmux reads this file and writes it only when it is missing,
+# so it deploys as a copy like any file we author.
+[dotfile_groups.cmux]
+target = "~/.config/cmux"
+mode = "copy"

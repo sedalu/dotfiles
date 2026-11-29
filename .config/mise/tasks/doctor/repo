@@ -1,51 +1,54 @@
 #!/usr/bin/env bash
-#MISE description="Check dotfiles bare repo is configured correctly"
+#MISE description="Check the system checkout is a clean clone of main that mise's config links into"
 #MISE depends=["doctor:tools"]
 #MISE hide=true
 set -euo pipefail
 
+forge="ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git"
+link="${XDG_CONFIG_HOME:-$HOME/.config}/mise"
 fail=0
 
-if [[ ! -d "$DOTFILES_GIT" ]]; then
-	echo "❌ $DOTFILES_GIT does not exist"
-	((fail++)) || true
+if [[ ! -d "$DOTFILES_DIR/.git" ]]; then
+	echo "❌ $DOTFILES_DIR is not a git checkout"
+	exit 1
+fi
+echo "✅ $DOTFILES_DIR is a git checkout"
+
+branch="$(git -C "$DOTFILES_DIR" branch --show-current)"
+if [[ "$branch" == "main" ]]; then
+	echo "✅ on main"
 else
-	echo "✅ $DOTFILES_GIT exists"
+	echo "❌ on '$branch', expected main"
+	((fail++)) || true
+fi
 
-	git_file="$DOTFILES_DIR/.git"
-	if [[ ! -f "$git_file" ]]; then
-		echo "❌ $git_file does not exist or is not a file"
-		((fail++)) || true
-	else
-		git_file_content="$(cat "$git_file")"
-		expected="gitdir: $DOTFILES_GIT"
-		if [[ "$git_file_content" == "$expected" ]]; then
-			echo "✅ $git_file → $DOTFILES_GIT"
-		else
-			echo "❌ $git_file contains '$git_file_content' (expected '$expected')"
-			((fail++)) || true
-		fi
-	fi
+# Changes are made in the dev clone and merged by pull request;
+# this checkout only pulls.
+# `mise use -g` and `mise settings set` write here, so redo those in the dev clone.
+if [[ -z "$(git -C "$DOTFILES_DIR" status --porcelain)" ]]; then
+	echo "✅ working tree clean"
+else
+	echo "❌ $DOTFILES_DIR has local changes — make them in the dev clone, then: git -C \"$DOTFILES_DIR\" checkout -- ."
+	((fail++)) || true
+fi
 
-	worktree="$(git --git-dir="$DOTFILES_GIT" config core.worktree 2>/dev/null)" || worktree=""
-	if [[ "$worktree" == "$DOTFILES_DIR" ]]; then
-		echo "✅ core.worktree = $DOTFILES_DIR"
-	else
-		echo "❌ core.worktree is '$worktree' (run: git --git-dir=\"$DOTFILES_GIT\" config core.worktree \"$DOTFILES_DIR\")"
-		((fail++)) || true
-	fi
+origin="$(git -C "$DOTFILES_DIR" remote get-url origin 2>/dev/null)" || origin=""
+if [[ "$origin" == "$forge" ]]; then
+	echo "✅ origin is the forge"
+else
+	echo "❌ origin is '$origin' (run: git -C \"$DOTFILES_DIR\" remote set-url origin $forge)"
+	((fail++)) || true
+fi
 
-	advice="$(git --git-dir="$DOTFILES_GIT" config advice.addIgnoredFile 2>/dev/null)" || advice=""
-	if [[ "$advice" == "false" ]]; then
-		echo "✅ advice.addIgnoredFile = false"
-	else
-		echo "❌ advice.addIgnoredFile not set (run: git config advice.addIgnoredFile false)"
-		((fail++)) || true
-	fi
+if [[ -L "$link" && "$(readlink "$link")" == "$DOTFILES_DIR/global" ]]; then
+	echo "✅ $link → $DOTFILES_DIR/global"
+else
+	echo "❌ $link is not a link to $DOTFILES_DIR/global"
+	((fail++)) || true
 fi
 
 if ((fail > 0)); then
 	echo "❌ Repo check failed"
 	exit 1
 fi
-echo "✅ Dotfiles repo configured correctly"
+echo "✅ Dotfiles checkout configured correctly"

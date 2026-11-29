@@ -10,7 +10,7 @@ set -euo pipefail
 # must not be mistaken for one reporting the violation we asked it to find.
 # rumdl and ryl walk up from the probe file, so the probes live inside the worktree.
 
-probe_dir="$(mktemp -d "$DOTFILES_DIR/.doctor-linter-configs.XXXXXX")"
+probe_dir="$(mktemp -d "$MISE_PROJECT_ROOT/.doctor-linter-configs.XXXXXX")"
 trap 'rm -rf "$probe_dir"' EXIT
 
 fail=0

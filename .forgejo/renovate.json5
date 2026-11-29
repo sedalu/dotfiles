@@ -53,17 +53,6 @@
   ],
   packageRules: [
     {
-      // mise/ is the workstation toolchain this repo ships —
-      // it installs to $XDG_CONFIG_HOME/mise/,
-      // and is the artifact rather than tooling for the artifact.
-      // Renovate's default patterns match it on path shape alone,
-      // and every entry in it tracks `latest` by design.
-      // Left enabled, each one reaches a datasource lookup
-      // that can never produce a bump.
-      matchFileNames: ["mise/config*.toml"],
-      enabled: false,
-    },
-    {
       // The binary and the pkl package it evaluates are one pin in two files.
       // A config amending one major does not evaluate under a binary of the other —
       // hk 2 reads a v1 package as `union property 'command' has no selected default` —

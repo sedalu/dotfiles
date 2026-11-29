@@ -22,4 +22,4 @@
 # Re-source path.sh here, after path_helper, to restore the intended order.
 # `typeset -U path` dedups;
 # mise activation in .zshrc runs later and still wins.
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/shell/path.sh"
+source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/path.sh"

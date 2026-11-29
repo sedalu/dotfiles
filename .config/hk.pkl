@@ -7,12 +7,8 @@ import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtin
 // Secret scanners and non-destructive guards deliberately do NOT use this list:
 // they must see every staged/pushed file.
 local notOurs = List(
-  "gh/hosts.yml",           // gh writes this; holds auth tokens
-  "gh/config.yml",          // gh-managed
-  "claude/settings.json",   // Claude / update-config skill writes this
-  "claude/settings.local.json",
+  "cmux/**",                // JSONC template cmux generates
   "obsidian/**",            // obsidian-git plugin data
-  "cmux/**",                // cmux app config
   "docs/TASKS.md"           // `mise generate task-docs` emits this; catalog:tasks only injects it
 )
 
@@ -25,9 +21,9 @@ local shellGlob = List(
   "bin/**",
   ".config/mise/bin/**",
   ".config/mise/tasks/**",
-  "mise/tasks/**",
-  "mise/hooks/**",
-  "mise/bin/**",
+  "global/tasks/**",
+  "global/hooks/**",
+  "global/bin/**",
   "shell/bash/**"
 )
 

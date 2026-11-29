@@ -7,7 +7,7 @@ config=".config/mise/config.toml"
 
 # `mise config get` prints the table as `key = "version"`,
 # quoting any key that carries a backend prefix.
-tools="$(mise config get -f "$DOTFILES_DIR/$config" tools |
+tools="$(mise config get -f "$MISE_PROJECT_ROOT/$config" tools |
 	awk -F' *= *' '/=/ { gsub(/"/, "", $1); print $1 }')"
 
 resolved="$(mise ls --current --json | jq -r 'to_entries[] | "\(.key)\t\(.value[0].source.path)"')"
@@ -21,7 +21,7 @@ while read -r tool; do
 		((fail++)) || true
 		continue
 	fi
-	source_path="${source_path#"$DOTFILES_DIR"/}"
+	source_path="${source_path#"$MISE_PROJECT_ROOT"/}"
 	if [[ "$source_path" == "$config" ]]; then
 		echo "✅ $tool"
 	else
@@ -31,7 +31,7 @@ while read -r tool; do
 done <<<"$tools"
 
 if ((fail > 0)); then
-	echo "❌ $fail pin(s) shadowed — see override_config_filenames in .config/miserc.toml"
+	echo "❌ $fail pin(s) shadowed — run 'mise config ls' to see which config outranks $config"
 	exit 1
 fi
 echo "✅ All project pins resolve from $config"

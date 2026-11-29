@@ -57,7 +57,7 @@ for entry in "${obsidian_templates[@]}"; do
 	# Substitute {{year}} in the destination path.
 	dst="${dst//\{\{year\}\}/$current_year}"
 
-	src_path="$DOTFILES_DIR/obsidian/$src"
+	src_path="$MISE_PROJECT_ROOT/obsidian/$src"
 
 	if [[ -f "$dst" ]]; then
 		echo "⏭️  ${dst##*/} already exists, skipping"

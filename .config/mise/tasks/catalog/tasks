@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Regenerate the task reference in docs/TASKS.md"
-#MISE sources=[".config/mise/tasks/**/*", "mise/tasks/**/*"]
+#MISE sources=[".config/mise/tasks/**/*", "global/tasks/**/*"]
 #MISE outputs=["docs/TASKS.md"]
 set -euo pipefail
 
@@ -9,8 +9,14 @@ set -euo pipefail
 # The curated at-a-glance table in README.md is maintained by hand;
 # this is the complete, always-current listing.
 # sources/outputs let mise skip the regen when no task file has changed.
-DOC="$DOTFILES_DIR/docs/TASKS.md"
+DOC="$MISE_PROJECT_ROOT/docs/TASKS.md"
 
-mise generate task-docs --style detailed --inject --output "$DOC"
+# task-docs documents only the current directory's project tasks,
+# so it runs from a scratch project that includes both this checkout's tasks and the global ones.
+scratch="$(mktemp -d)"
+trap 'rm -rf "$scratch"' EXIT
+printf '[task_config]\nincludes = ["%s/.config/mise/tasks", "%s/global/tasks"]\n' \
+	"$MISE_PROJECT_ROOT" "$MISE_PROJECT_ROOT" >"$scratch/mise.toml"
+MISE_TRUSTED_CONFIG_PATHS="$scratch" mise -C "$scratch" generate task-docs --style detailed --inject --output "$DOC"
 
-echo "📋 Wrote task reference to ${DOC#"$DOTFILES_DIR"/}"
+echo "📋 Wrote task reference to ${DOC#"$MISE_PROJECT_ROOT"/}"

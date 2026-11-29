@@ -2,49 +2,42 @@
 
 System architecture and design rationale for the dotfiles repo.
 
-## 1. Bare Git Repo Pattern
+## 1. Two Checkouts
 
-The repo uses git's `--separate-git-dir` feature:
-the **worktree** lives at `$DOTFILES_DIR` (typically `~/.config`)
-and the **git directory** lives at `$DOTFILES_GIT` (typically `~/.local/share/dotfiles.git`).
+The repo is never read in place.
+Two clones of it play different roles:
 
-A `.git` *file* (not directory) at `$DOTFILES_DIR/.git` contains:
+| Checkout        | Path                                    | Role                                                    |
+| --------------- | --------------------------------------- | ------------------------------------------------------- |
+| System checkout | `$DOTFILES_DIR` (`~/.local/share/dotfiles`) | What this machine deploys from. A plain clone of `main`; it only pulls. |
+| Dev clone       | `~/Projects/dotfiles`                   | A worktree project (`main/` plus one worktree per branch), where changes are made. |
 
-```text
-gitdir: /Users/<user>/.local/share/dotfiles.git
-```
+Changes reach `main` only by pull request,
+so the forge's required `pipeline / check` gates every one of them,
+Renovate's included.
+`update` fast-forwards the system checkout and deploys what changed.
 
-This means plain `git` commands work from the worktree without `--git-dir`/`--work-tree` flags.
+The system checkout reaches the machine two ways:
 
-The git directory also records the worktree itself, as `core.worktree = $DOTFILES_DIR`.
-The `.git` file only helps a tool that starts from the worktree.
-One that opens the repo from `$GIT_DIR` — which git exports to every hook —
-would otherwise take the git directory's parent, `~/.local/share`, as the worktree.
-hk does exactly that inside a git hook,
-so without the setting its pre-commit stash scans the whole of `~/.local/share`.
-`bootstrap` sets it and `doctor:repo` checks it.
+- **One link.** `~/.config/mise` → `$DOTFILES_DIR/global`,
+  so mise's global config is the checkout's `global/` directory.
+  `bootstrap` creates it, and `doctor:repo` checks it.
+- **Copies.** Every other file the repo authors is copied to where its app reads it,
+  by the `[dotfile_groups]` and `[dotfiles]` tables in `global/config.toml` (§8).
 
-The root `.gitignore` is a targeted deny-list, not a blanket `*`.
-Most of the worktree is ours and is tracked normally.
-The exceptions are named explicitly:
-trees where nothing is ours (`homebrew/`, `colima/`, `npm/`, `opencode/`),
-and deny-by-default subtrees holding secrets or app-owned state,
-which re-include only the files this repo maintains —
-`go/` (the `env.tmpl` template, not the rendered `env`),
-`fnox/` (`config.toml`, not the keys beside it),
-and `claude/`, whose own `.gitignore` allow-lists the five files we maintain
-out of the runtime directory Claude Code owns.
-
-`git add` therefore works normally across most of the worktree.
-Inside a deny-by-default subtree a newly tracked file needs `git add -f`,
-and `advice.addIgnoredFile = false` suppresses the warning that would otherwise print.
+`~/.config` is not a repository.
+It holds deployed copies beside app-written state, so it needs no ignore rules,
+and the checkout holds only what we author,
+so its `.gitignore` names only machine-local files.
 
 **Why this approach:**
 
-- No symlink farm — configs live in-place at their XDG paths
-- Apps find real files where they expect them
-- Standard git workflow (`status`, `diff`, `log`) works normally
-- Selective tracking — an app's own files are ignored, ours are tracked normally
+- The checkout is a pure source: nothing an app writes lands in it,
+  so it always pulls cleanly.
+- Apps find real files where they expect them, and an app that saves by replacing a file cannot break a deployment.
+- A live edit to a deployed copy is drift that `doctor` reports, not a silent change to the repo.
+- `global/` matches no project config filename, so mise never loads the global config as project config
+  and the repo's pinned pipeline tools are never shadowed (§9).
 
 ## 2. Environment Variables
 
@@ -66,8 +59,7 @@ so values from `~/.dotfiles` take precedence.
 
 | Variable           | Default                                          | Purpose                |
 | ------------------ | ------------------------------------------------ | ---------------------- |
-| `DOTFILES_DIR`     | `$XDG_CONFIG_HOME`                               | Worktree location      |
-| `DOTFILES_GIT`     | `$XDG_DATA_HOME/dotfiles.git`                    | Git directory location |
+| `DOTFILES_DIR`     | `$XDG_DATA_HOME/dotfiles`                        | System checkout        |
 | `DOTFILES_MACHINE` | Normalized hostname (see §5)                     | Machine identifier     |
 | `DOTFILES_OS`      | `uname -s` lowercased                            | OS identifier          |
 | `DOTFILES_SHELL`   | `basename $SHELL`                                | Default shell name     |
@@ -101,7 +93,7 @@ The layering is:
 3. `DOTFILES_*` vars — conditional (`${VAR:-default}`), reference XDG values
 
 Example: setting `DOTFILES_DIR=/other/path` in `~/.dotfiles` works
-because the `${DOTFILES_DIR:-$XDG_CONFIG_HOME}` expression sees it's already set and skips the default.
+because the `${DOTFILES_DIR:-$XDG_DATA_HOME/dotfiles}` expression sees it's already set and skips the default.
 
 ## 3. Shell Load Order
 
@@ -184,8 +176,8 @@ Avoids subprocess overhead on every shell start.
 | Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                     | `/home/linuxbrew/.linuxbrew`                |
 | Hostname retrieval   | `scutil --get LocalHostName`                        | `hostname`                                  |
 | Machine name setting | `scutil --set` (3 names: Computer, Local, Hostname) | `hostnamectl set-hostname`                  |
-| App installation     | `mise/hooks/install-app` (DMG → `~/Applications`)   | N/A                                         |
-| Font installation    | `mise/hooks/install-fonts` (→ `~/Library/Fonts`)    | N/A                                         |
+| App installation     | `global/hooks/install-app` (DMG → `~/Applications`)   | N/A                                         |
+| Font installation    | `global/hooks/install-fonts` (→ `~/Library/Fonts`)    | N/A                                         |
 | ACL handling         | Strips deny-delete ACLs before replacing dirs       | N/A                                         |
 | App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]` | Skipped (manager unavailable)               |
 | System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet)  |
@@ -219,10 +211,10 @@ Machine-specific config files are loaded alongside base config when a sidecar fi
 | -------------------------- | ------------------------------------------ | ------------------------------ |
 | `shell/env.sh`             | `shell/env.${MACHINE}.sh`                  | `env.caladan.sh`               |
 | `shell/interactive.sh`     | `shell/interactive.${MACHINE}.sh`          | `interactive.caladan.sh`       |
-| `mise/config.toml`         | `mise/config.${MACHINE}.toml`              | `config.caladan.toml`          |
+| `global/config.toml`         | `global/config.${MACHINE}.toml`              | `config.caladan.toml`          |
 
-The `mise/config.${MACHINE}.toml` layer is loaded by mise itself, not a shell `source`:
-`mise/miserc.toml` sets `env = ["{{ env.DOTFILES_MACHINE }}"]` so mise loads `config.<machine>.toml`,
+The `global/config.${MACHINE}.toml` layer is loaded by mise itself, not a shell `source`:
+`global/miserc.toml` sets `env = ["{{ env.DOTFILES_MACHINE }}"]` so mise loads `config.<machine>.toml`,
 and `auto_env = true` additionally loads the per-OS `config.${DOTFILES_OS}.toml` (e.g. `config.macos.toml`).
 The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.macos.defaults]` tables all union across whichever files load —
 the native equivalent of the old `Brewfile.${MACHINE}`, `symlinks.${MACHINE}.sh`, and `settings.${MACHINE}.sh` sidecars.
@@ -274,7 +266,7 @@ so `go` reads it natively in every context, not just mise-activated shells.
 macOS configuration is split by what mise can express:
 
 - **Scalar preferences** (`defaults write` values) are declared in `[bootstrap.macos.defaults]`
-  (`mise/config.toml` + per-machine `config.${MACHINE}.toml`)
+  (`global/config.toml` + per-machine `config.${MACHINE}.toml`)
   and applied/verified by mise itself — `mise bootstrap macos-defaults apply` and `status --missing`.
 - **Reset-catalog** — keys kept at their macOS default via `defaults delete`, plus the `killall_targets` restart map —
   stays in `lib/dotfiles/macos-settings.sh`, because mise can express neither an absent key nor an app restart.
@@ -305,77 +297,86 @@ it registers the shell in `/etc/shells` (a one-time `sudo` append) then `chsh`'s
 `install:login-shell` wraps `apply`; `doctor:login-shell` gates on `status --missing`.
 Both skip when no `[bootstrap.user]` entry loads (non-macOS), so the path stays macOS-only.
 
-## 8. Symlink System
+## 8. Deployed Files
 
-Symlinks are declared in mise's `[dotfiles]` tables and applied by `mise dotfiles apply` (an experimental mise feature).
-The base set lives in `mise/config.toml`;
+Files are declared in mise's `[dotfile_groups]` and `[dotfiles]` tables and applied by `mise dotfiles apply`.
+The base set lives in `global/config.toml`;
 per-machine entries in `config.${MACHINE}.toml` union with it (see §5).
+`settings.dotfiles.default_mode` is `copy`,
+and `settings.dotfiles.root` is the checkout that holds `global/`,
+so a group's `root` names a top-level directory of the repo.
 
-### Declared Symlinks
+### Declared Files
 
-Base (`mise/config.toml`), `mode = "symlink"`:
+| Target                         | Method                                         |
+| ------------------------------ | ---------------------------------------------- |
+| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory |
+| `~/.claude/`                   | the `claude` copy group                        |
+| `~/.claude/settings.json`      | a merge edit in that group: only our keys      |
+| `~/.config/gh/config.yml`      | a merge edit: only our keys                    |
+| `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml` | a copy each |
+| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv` | a copy each                       |
+| `~/.ssh/config`                | a copy, `0600`                                 |
+| `~/.config/go/env`             | a template of `go/env.tmpl`                    |
 
-| Link                    | Source                                   |
-| ----------------------- | ---------------------------------------- |
-| `~/.claude`             | `~/.config/claude`                       |
-| `~/.bash_profile`       | `~/.config/shell/bash/.bash_profile`     |
-| `~/.bashrc`             | `~/.config/shell/bash/.bashrc`           |
-| `~/.zshenv`             | `~/.config/shell/zsh/.zshenv`            |
-| `~/.ssh/config`         | `~/.config/ssh/config`                   |
+A group copies its directory under the target and records what it deployed,
+so `mise dot apply --prune` removes a file that leaves the directory,
+and a file the app writes beside ours is never touched.
+`fnox/config.toml` is a single entry because `~/.config/fnox` also holds this machine's age keys.
 
-One base entry uses `mode = "template"` instead:
-`~/.config/go/env` is rendered from `~/.config/go/env.tmpl`,
-substituting XDG paths into Go's `GOPATH`/`GOMODCACHE`/`GOCACHE` env file.
-A template, not a symlink, so a stray `go env -w` can't write back into the repo.
+A file an app also writes is never tracked whole.
+Its source holds only our keys, and a merge edit asserts them on every apply:
+keys the app adds are not drift,
+and an app that rewrites the file loses nothing of ours past the next apply.
+A merge never deletes, so a key dropped from the source stays in the target until it is removed by hand.
+gh's `hosts.yml` is the app's own and is not tracked at all.
 
-Per-machine (`config.caladan.toml`): the Claude project-memory symlink
-and `~/Downloads` → iCloud Drive Downloads
-(a non-repo source — `[dotfiles]` symlink mode accepts any existing path).
+`~/.config/go/env` is a template, substituting XDG paths into Go's `GOPATH`/`GOMODCACHE`/`GOCACHE` env file.
+
+Per-machine (`config.caladan.toml`): `~/Downloads` → iCloud Drive Downloads,
+a symlink to a non-repo source.
 
 ### Apply & Conflict Resolution
 
-`.config/mise/tasks/install/symlinks` drives the apply:
+`.config/mise/tasks/install/dotfiles` drives the apply:
 
-1. **Backup pre-flight.** `mise dotfiles apply --force` overwrites conflicting targets but keeps no backup,
+1. **Backup pre-flight, for symlinks only.** A symlink cannot replace a real file or directory,
    and plain `rm` can't remove a macOS deny-delete directory (e.g. a pristine `~/Downloads`).
-   For every declared target that exists as a real, non-symlink file/dir,
+   For every `symlink` entry whose target is a real path,
    the task strips any deny-delete ACL and moves it to `.bak`, preserving the user's data.
-   Wrong symlinks and missing targets need no pre-flight.
-2. **Apply.** `mise dotfiles apply --force --yes` creates/repairs every symlink.
-   Already-correct entries are no-ops.
+2. **Apply.** `mise dotfiles apply --yes`.
+   A copy that conflicts with an unmanaged file stops the apply and is listed, rather than overwritten.
 
-`doctor:symlinks` gates on `mise dotfiles status --missing`,
+`doctor:dotfiles` gates on `mise dotfiles status --missing`,
 which exits non-zero on any drift (missing, source missing, or differs).
+A copy edited in place differs:
+the change belongs in the dev clone, and the next `update` asks before overwriting it.
 
 ## 9. Mise Task Orchestration
 
 All automation runs through `mise run` with tasks in `.config/mise/tasks/`.
 
 These live in a **project-local** mise scope, not the global config dir.
-The worktree root is `$DOTFILES_DIR` (`$XDG_CONFIG_HOME`), which is also mise's *global* config dir (`mise/config.toml`),
-so tasks placed under `mise/tasks/` are visible from every directory on the machine.
-Moving the dotfiles tasks to `.config/mise/tasks/` — one of mise's default file-task dirs, discovered by walking up from the cwd —
-scopes them to the `$DOTFILES_DIR` subtree without leaking into the global task namespace.
+Tasks under `global/tasks/` are visible from every directory on the machine,
+since `global/` is mise's global config dir.
+`.config/mise/tasks/` — one of mise's default file-task dirs, discovered by walking up from the cwd —
+scopes the dotfiles tasks to a checkout without leaking into the global task namespace.
+They read repo files from `$MISE_PROJECT_ROOT`, the checkout they run in,
+so a dev clone's tasks check its own branch.
 mise won't load a non-global config until it's trusted,
 and nothing here configures that: `mise run` trusts its active config unconditionally at startup,
 so the first task a fresh machine runs records the grant in mise's own trust store.
 A `trusted_config_paths` entry would be worse than redundant —
 it is checked ahead of the persisted ignore list,
 so it blanket-trusts whatever later lands under the path, outranking a deliberate `mise trust --ignore`.
-The `worktree:*` and `ref:*` tasks deliberately stay global under `mise/tasks/` — they operate on any repo, not just this one.
+The `worktree:*` and `ref:*` tasks deliberately stay global under `global/tasks/` — they operate on any repo, not just this one.
 
-The same collision reaches the *config* files, and there it is not benign.
-`mise/config.toml` is both this machine's global mise config and a filename mise looks for in the cwd,
-and the local list is later-wins with every `mise/*` entry ranked above every `.config/mise/*` one.
-Inside the worktree the workstation toolchain therefore outranked the project config,
-so the pipeline's pins resolved to the workstation's `latest` and only CI ran the versions we pinned.
-`.config/miserc.toml` — an early-init file mise reads by walking up from the cwd — drops the three `mise/*`
-entries from `override_config_filenames`, which leaves that file loading as the *global* config,
-platform and machine layers intact, while the project pins win at project scope.
-`doctor:pins` asserts exactly that, so a regression fails a health check instead of going unnoticed.
-One residue: the platform layer (`mise/config.macos.toml`) is matched by mise's environment patterns,
-which the setting does not cover, so it still loads locally.
-It carries only `mas` and `cmux`, and keeping the pipeline's tools out of it keeps that harmless.
+The pipeline's pins never collide with the global config.
+`global/` matches none of mise's project config filenames,
+so from inside a checkout mise loads `global/` only as the global config,
+ranked below the project's `.config/mise/config.toml`.
+`doctor:pins` asserts that every pin resolves from the project config,
+so a regression fails a health check instead of going unnoticed.
 
 ### Worktree Projects
 
@@ -393,15 +394,13 @@ every worktree was a fresh, untrusted config root.
 
 The root of such a project is not itself a repo, so git tooling cannot open there —
 which is where you land after `cd`-ing to a project.
-`mise/bin/lazygit` closes that gap: outside a repo it walks up to the enclosing project
+`global/bin/lazygit` closes that gap: outside a repo it walks up to the enclosing project
 and offers its worktrees, and everywhere else it hands straight off to the real binary.
 `lib/worktree.sh` holds the discovery both it and the `worktree:*` tasks share.
 
-This tree is not one of those projects.
-`$DOTFILES_DIR` is a live installation at a path its consumers hardcode,
-so it cannot move aside to make room for a `main/` sibling,
-and `git.md` in the standards repo carves out that case.
-Its git directory is `dotfiles.git` rather than `.git`, so it shares no trust either way.
+The dotfiles dev clone, `~/Projects/dotfiles`, is one of those projects.
+The system checkout is not: it is a plain clone that only pulls,
+and no work happens in it (§1).
 
 ### Install Dependencies
 
@@ -412,20 +411,18 @@ install
 │   └── system-packages  (mise bootstrap packages install)
 ├── macos            (parallel, darwin only)
 ├── login-shell      (parallel, macOS only via config)
-├── symlinks         (parallel)
+├── dotfiles         (parallel)
 ├── zsh-plugins      (parallel)
-└── ssh              (depends: symlinks)
+└── ssh              (depends: dotfiles)
 ```
 
 ### Update Dependencies
 
 ```text
-update               (pulls first: `git pull --ff-only`)
+update               (pulls the system checkout first: `git pull --ff-only`; applies dotfiles last, attended)
 ├── mise             (also runs `mise bootstrap packages upgrade`)
 ├── macos            (parallel, darwin only)
 └── zsh-plugins      (parallel)
-
-update:bump          (manual: bump the pins, check, commit, push)
 ```
 
 `update` runs on every machine, so it never writes to the repo.
@@ -434,19 +431,17 @@ which runs as if outside any project, so the project's config and lockfile are n
 and installs the pipeline's pins at the versions the committed lockfile records.
 That install sets `MISE_IGNORED_CONFIG_PATHS` to the global config dir:
 `mise install` has no scope flag,
-and run from the worktree it would otherwise install the global tools too,
+and run from a checkout it would otherwise install the global tools too,
 under the project's `lockfile = true`,
-which can leave global lockfiles (`mise/mise.lock`, `mise/locks/`) behind.
+which can leave global lockfiles (`global/mise.lock`, `global/locks/`) behind.
 If it bumped the pins itself,
 each machine would rewrite the lockfile at a different moment with a different result,
 and the machines and CI would stop agreeing on the versions the lockfile exists to fix.
 
-`update:bump` is the pins' one writer.
-Run on one machine, it bumps them, runs `check` against the new tools,
-and commits and pushes the config and lockfile together,
-for every other machine's next `update` to pull.
-Renovate is configured for the same pins (`.forgejo/renovate.json5`) but not yet active;
-once it is, it owns the routine bumps and `update:bump` stays as the manual path.
+Renovate is the pins' one writer (`.forgejo/renovate.json5`):
+it opens a pull request per bump,
+the required check runs `lint:all` against the new tools,
+and every machine's next `update` pulls the merged result.
 
 ### Doctor Dependencies
 
@@ -455,7 +450,7 @@ doctor
 ├── tools
 ├── mise             (depends: tools; also checks `mise bootstrap packages status --missing`)
 ├── repo             (depends: tools)
-│   └── symlinks     (depends: repo)
+│   └── dotfiles     (depends: repo)
 ├── dirs
 │   ├── completions  (depends: dirs)
 │   └── zsh-plugins  (depends: dirs)
@@ -471,14 +466,13 @@ doctor
 Full fresh-machine sequence (`.config/mise/tasks/bootstrap`):
 
 1. Load `~/.dotfiles` overrides
-2. Clone repo with `--separate-git-dir`
-3. Write `.git` pointer file and set `core.worktree`
-4. Set `advice.addIgnoredFile = false`
-5. Source `env.sh` directly from checkout
-6. Run `machine` (interactive hostname setup)
-7. Install mise if missing
-8. Run `install`
-9. Run `doctor` to verify
+2. Clone the repo to `$DOTFILES_DIR`
+3. Source `env.sh` directly from the checkout
+4. Link `~/.config/mise` to `$DOTFILES_DIR/global`
+5. Run `machine` (interactive hostname setup)
+6. Install mise if missing
+7. Trust the checkout's project config and run `install`
+8. Run `doctor` to verify
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 
@@ -487,7 +481,7 @@ The pipeline is declared in `.config/hk.pkl` (pkl, amending hk's `Config.pkl`),
 with the per-tool sidecars beside it.
 Every tool — `hk` itself plus `shellcheck`, `shfmt`, `tombi`, `rumdl`, `ryl`, `yamlfmt`, `typos`, `jq`, and `gitleaks` —
 is pinned in `.config/mise/config.toml` with a lockfile beside it,
-which is the project scope: the workstation toolchain this repo *ships* lives in `mise/config.toml`
+which is the project scope: the workstation toolchain this repo *ships* lives in `global/config.toml`
 and is a different thing entirely.
 
 ### Reaching the Sidecars
@@ -514,7 +508,7 @@ and makes an interactive run in a terminal read them too.
 mise places `_.path` ahead of the tool install directories,
 and each wrapper resolves its real binary with `mise which`,
 which reads the toolset rather than `PATH` and so cannot find the wrapper again.
-Because this repo's mise scope is the whole `$DOTFILES_DIR` worktree,
+Because this repo's mise scope is the whole checkout,
 that shadowing is in effect for any run anywhere under it, not just for hk —
 which is the intent, since these are the repo's own linters.
 
@@ -544,10 +538,11 @@ the wrapper removed, or `SHELLCHECK_OPTS` deleted — and green again once resto
 
 Formatters and linters carry an `exclude` list (`notOurs`):
 files written by another app or generated by a task —
-`gh/hosts.yml`, `gh/config.yml`, `claude/settings.json`, `obsidian/`, `cmux/`, `docs/TASKS.md`.
+`obsidian/` and `docs/TASKS.md`.
+Files an app also writes are otherwise not tracked whole (§8), so nothing else needs excluding.
 Excluding them keeps the pipeline from fighting the owning tool or churning generated output.
 The shell steps select through a single `match_any` clause carrying an explicit glob
-(`**/*.sh`, `**/*.bash`, `bin/**`, `.config/mise/tasks/**`, `mise/tasks/**`, `mise/hooks/**`, `shell/bash/**`).
+(`**/*.sh`, `**/*.bash`, `bin/**`, `.config/mise/tasks/**`, `global/tasks/**`, `global/hooks/**`, `shell/bash/**`).
 One clause replaces both of the builtin's:
 its own glob, and a detected-type selector that would pull zsh into the tools that cannot parse it.
 That type selector is what would otherwise match our extensionless scripts
@@ -572,7 +567,7 @@ a leaked credential must be caught wherever it lands.
 `gitleaks` runs in **`git` mode** (`gitleaks git`, reading blobs from history) rather than the builtin `dir` mode.
 `gitleaks dir` walks the filesystem:
 it ignores `.gitignore` and, given many path args, falls back to scanning `.`,
-which would drag in the multi-GB gitignored trees under the worktree (colima VM state, Claude runtime data).
+which would drag in whatever untracked files sit in a working tree.
 `git` mode is structurally blind to gitignored/untracked/symlinked files while scanning every committed line —
 and is faster (~100 ms over full history).
 

@@ -44,9 +44,9 @@ defaults() {
 
 killall_targets=()
 # shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/macos-settings.sh
-. "$DOTFILES_DIR/lib/dotfiles/macos-settings.sh"
+. "$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh"
 
-machine_file="$DOTFILES_DIR/lib/dotfiles/macos-settings.${DOTFILES_MACHINE}.sh"
+machine_file="$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.${DOTFILES_MACHINE}.sh"
 if [[ -f "$machine_file" ]]; then
 	echo "  📎 Machine: $DOTFILES_MACHINE"
 	# shellcheck source=/dev/null

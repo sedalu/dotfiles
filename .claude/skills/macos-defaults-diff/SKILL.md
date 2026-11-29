@@ -15,7 +15,7 @@ Pick the layer by what *kind* of value it is, not by which file looks closest.
 
 | Layer         | Holds                                                   | Location                                                                                |
 | ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Preferences   | Scalar values (string, bool, int, float)                | `[bootstrap.macos.defaults]` in `mise/config.toml`; per-machine in `mise/config.<machine>.toml` |
+| Preferences   | Scalar values (string, bool, int, float)                | `[bootstrap.macos.defaults]` in `global/config.toml`; per-machine in `global/config.<machine>.toml` |
 | Reset-catalog | Keys kept at their macOS default (`defaults delete`)    | `lib/dotfiles/macos-settings.sh`                                                          |
 | Manual        | Anything with no `defaults write` form                  | `docs/macos-manual.md`                                                                    |
 
@@ -26,7 +26,7 @@ Two rules that override the obvious guess:
 - **`lib/dotfiles/macos-settings.sh` is generated.** `mise run catalog:macos` syncs it from macos-defaults.com.
   Never hand-add a `defaults write` line to it — a capture belongs in `[bootstrap.macos.defaults]` instead.
 - **`lib/dotfiles/macos-settings.<machine>.sh` does not exist.**
-  Machine-specific values are TOML, in `mise/config.<machine>.toml` (`caladan` on this machine),
+  Machine-specific values are TOML, in `global/config.<machine>.toml` (`caladan` on this machine),
   unioned with the base config via `MISE_ENV`.
 
 Arrays, dictionaries, and settings applied by something other than `defaults`
@@ -135,8 +135,8 @@ If there are more than 10 changes, present one domain at a time.
 
 For each domain's changes, ask the user to choose one of:
 
-1. **Track globally** → `[bootstrap.macos.defaults]` in `mise/config.toml`
-2. **Track as machine-specific** → `[bootstrap.macos.defaults]` in `mise/config.<machine>.toml`
+1. **Track globally** → `[bootstrap.macos.defaults]` in `global/config.toml`
+2. **Track as machine-specific** → `[bootstrap.macos.defaults]` in `global/config.<machine>.toml`
 3. **Skip** → don't record
 
 For a non-scalar value there is no global/machine choice to offer — it is document-in-`macos-manual.md` or skip.

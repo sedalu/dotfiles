@@ -9,8 +9,8 @@ set -euo pipefail
 # So each probe drives a hook end to end and matches its decision,
 # and a library that stopped resolving shows up as the wrong verdict rather than as silence.
 
-hooks_dir="$DOTFILES_DIR/claude/hooks"
-settings="$DOTFILES_DIR/claude/settings.json"
+hooks_dir="$MISE_PROJECT_ROOT/claude/hooks"
+settings="$MISE_PROJECT_ROOT/claude/settings.json"
 fail=0
 
 # Every hook settings.json registers has to be there and be runnable.

@@ -19,7 +19,7 @@ mise plugins update --yes
 mise upgrade --global --yes
 
 # Only the project's tools, at the versions its lockfile records.
-MISE_IGNORED_CONFIG_PATHS="$DOTFILES_DIR/mise" mise install --yes
+MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-$HOME/.config}/mise" mise install --yes
 
 # System packages declared in [bootstrap.packages] (poured Homebrew bottles).
 mise bootstrap packages upgrade --yes
@@ -27,4 +27,4 @@ mise bootstrap packages upgrade --yes
 # --- environment ------------------------
 
 # completions stays silent on success and only speaks up on failure.
-"$DOTFILES_DIR/mise/hooks/completions" --tool mise completions {}
+"$MISE_PROJECT_ROOT/global/hooks/completions" --tool mise completions {}

@@ -1,24 +1,24 @@
 # dotfiles
 
-XDG-based dotfiles managed as a bare git repo at `$DOTFILES_DIR`
-(typically `$XDG_CONFIG_HOME` or `~/.config`).
+XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
+(`~/.local/share/dotfiles`) into `~/.config` and `$HOME`.
 
 ## Structure
 
 | Directory       | Purpose                                               |
 | --------------- | ----------------------------------------------------- |
 | `shell/`        | Bash and Zsh config (env, interactive, completions)   |
-| `mise/`         | mise config, tasks, and hooks                         |
+| `global/`       | mise's global config, linked from `~/.config/mise`    |
 | `git/`          | Git config and ignore                                 |
 | `ghostty/`      | Ghostty terminal config                               |
 | `helix/`        | Helix editor config                                   |
-| `gh/`           | GitHub CLI config and hosts                           |
+| `gh/`           | Our keys of the GitHub CLI config                     |
 | `bat/`          | Bat syntax highlighting config                        |
 | `lazygit/`      | Lazygit TUI config                                    |
 | `claude/`       | Claude Code config: settings, hooks, statusline       |
 | `lib/`          | Shell helper libraries + the macOS reset-catalog      |
 | `fnox/`         | Secret management config (macOS Keychain)             |
-| `ssh/`          | SSH config template (symlinked to `~/.ssh/config`)    |
+| `ssh/`          | SSH config (copied to `~/.ssh/config`)                |
 | `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`) |
 | `.config/`      | hk pipeline + linter sidecars (shellcheck, rumdl, …)  |
 | `starship.toml` | Starship prompt config                                |
@@ -29,30 +29,43 @@ XDG-based dotfiles managed as a bare git repo at `$DOTFILES_DIR`
 On a fresh machine, bootstrap everything with a single command:
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/<user>/dotfiles/main/bin/bootstrap) \
+bash <(curl -fsSL https://raw.githubusercontent.com/<user>/dotfiles/main/.config/mise/tasks/bootstrap) \
     https://github.com/<user>/dotfiles.git
 ```
 
 Or clone manually first, then run the bootstrap script (it skips the clone step if the repo already exists):
 
 ```sh
-git clone --separate-git-dir ~/.local/share/dotfiles.git \
-    https://github.com/<user>/dotfiles.git ~/.config
-
-~/.config/bin/bootstrap https://github.com/<user>/dotfiles.git
+git clone https://github.com/<user>/dotfiles.git ~/.local/share/dotfiles
+~/.local/share/dotfiles/.config/mise/tasks/bootstrap https://github.com/<user>/dotfiles.git
 ```
 
-The bootstrap script installs mise, shell symlinks, and zsh plugins.
+The bootstrap script clones the system checkout, links `~/.config/mise` to its `global/`,
+installs mise, deploys every file, installs tools and packages, and runs `doctor`.
 Open a new shell afterwards to pick up the environment.
+
+### Making changes
+
+The system checkout only pulls.
+Work happens in a separate worktree project, and reaches `main` by pull request:
+
+```sh
+cd ~/Projects
+mise run worktree:init ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git
+cd dotfiles/main && mise run worktree:branch <branch>
+```
+
+Once a pull request merges, `mise run update` pulls the system checkout and deploys the change.
+A file edited in place under `~/.config` is drift: `doctor` reports it,
+and `update` asks before overwriting it.
 
 ### Day-to-day
 
 On an already-configured machine, use mise tasks:
 
 ```sh
-mise run install      # install mise, system packages, symlinks, zsh plugins
-mise run update       # pull, then update mise, system packages, zsh plugins
-mise run update:bump  # bump the hk pipeline's pinned tools, check, commit, push
+mise run install      # install mise, system packages, deployed files, zsh plugins
+mise run update       # pull, then update mise, system packages, zsh plugins, and deploy
 mise run doctor       # run health checks
 ```
 
@@ -60,9 +73,8 @@ mise run doctor       # run health checks
 
 | Task               | Description                                |
 | ------------------ | ------------------------------------------ |
-| `install` | Install dotfiles (system packages, symlinks, plugins) |
-| `update`  | Update dotfiles (pull, mise, system packages, zsh-plugins)  |
-| `update:bump` | Bump the hk pipeline's pinned tools, check, commit, push |
+| `install` | Install dotfiles (system packages, deployed files, plugins) |
+| `update`  | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
 | `doctor`  | Run all dotfiles health checks             |
 
 See [`docs/TASKS.md`](docs/TASKS.md) for the complete, auto-generated reference of every task
@@ -71,38 +83,38 @@ regenerate it with `mise run catalog:tasks`.
 
 ## Adding Packages
 
-For CLI tools and runtimes, prefer `mise/config.toml`:
+For CLI tools and runtimes, prefer `global/config.toml`:
 
 ```sh
 mise use --global <tool>
 ```
 
 For shared system libraries and build dependencies (e.g. `openssl@3`, `pkgconf`),
-use `[bootstrap.packages]` in `mise/config.toml` — mise pours Homebrew bottles directly.
-macOS-only packages (including the `mas` CLI) go in `mise/config.macos.toml`;
-per-machine packages in `mise/config.<machine>.toml` (both auto-loaded — see `mise/miserc.toml`):
+use `[bootstrap.packages]` in `global/config.toml` — mise pours Homebrew bottles directly.
+macOS-only packages (including the `mas` CLI) go in `global/config.macos.toml`;
+per-machine packages in `global/config.<machine>.toml` (both auto-loaded — see `global/miserc.toml`):
 
 ```sh
 mise bootstrap packages install
 ```
 
 GUI apps that ship a notarized `.app` in a DMG (e.g. Obsidian, Steam) install via mise —
-a `github:`/`http:` tool in `mise/config.<machine>.toml` with the `install-app` hook
+a `github:`/`http:` tool in `global/config.<machine>.toml` with the `install-app` hook
 (mounts the DMG, copies the `.app` to `~/Applications`).
 Homebrew casks install as `brew-cask:` entries in `[bootstrap.packages]`
-(macOS-only → `mise/config.macos.toml`), poured by mise without the `brew` CLI:
+(macOS-only → `global/config.macos.toml`), poured by mise without the `brew` CLI:
 mise copies `.app` bundles with `ditto`
 and installs `pkg` casks via `sudo installer`.
 
 Mac App Store apps are `mas:<adam-id>` entries in `[bootstrap.packages]`
-(universal → `mise/config.macos.toml`, machine-specific → `config.<machine>.toml`),
+(universal → `global/config.macos.toml`, machine-specific → `config.<machine>.toml`),
 each carrying the app's name as a trailing comment since the key is only digits.
 Find an id with `mas search <name>` and confirm it still resolves with `mas info <id>`.
 
 ## macOS Settings
 
 Scalar `defaults write` preferences live in `[bootstrap.macos.defaults]`
-(`mise/config.toml`, per-machine in `mise/config.<machine>.toml`); apply and verify with mise:
+(`global/config.toml`, per-machine in `global/config.<machine>.toml`); apply and verify with mise:
 
 ```sh
 mise run install:macos   # apply preferences + reset-catalog
@@ -136,7 +148,7 @@ See [`docs/DESIGN.md`](docs/DESIGN.md#10-linting-formatting--secret-scanning-hk)
 ## Login Shell
 
 The login shell is declared in `[bootstrap.user].login_shell`
-(`mise/config.macos.toml` — Homebrew zsh, `/opt/homebrew/bin/zsh`), applied and verified with mise:
+(`global/config.macos.toml` — Homebrew zsh, `/opt/homebrew/bin/zsh`), applied and verified with mise:
 
 ```sh
 mise run install:login-shell   # register in /etc/shells (sudo) + chsh

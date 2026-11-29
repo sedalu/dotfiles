@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# ~/.bash_profile -> $DOTFILES_DIR/shell/bash/.bash_profile
+# ~/.bash_profile, a copy of shell/bash/.bash_profile (see [dotfiles] in global/config.toml)
 #
 # Bash login shell load order:
 #   /etc/profile          system
@@ -22,16 +22,16 @@ if [[ -f "$HOME/.dotfiles" ]]; then
 	# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
 	source "$HOME/.dotfiles"
 fi
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/shell/bash/bash_env"
+source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
 
 # Ensure state dirs exist.
 [[ -d "$XDG_STATE_HOME/bash" ]] || mkdir -p "$XDG_STATE_HOME/bash"
 [[ -d "$XDG_CACHE_HOME/bash" ]] || mkdir -p "$XDG_CACHE_HOME/bash"
 
 # Export BASH_ENV so non-interactive scripts inherit the environment.
-export BASH_ENV="$DOTFILES_DIR/shell/bash/bash_env"
+export BASH_ENV="$XDG_CONFIG_HOME/shell/bash/bash_env"
 
 # Source .bashrc for interactive login shells.
-if [[ -f "$DOTFILES_DIR/shell/bash/.bashrc" ]]; then
-	source "$DOTFILES_DIR/shell/bash/.bashrc"
+if [[ -f "$XDG_CONFIG_HOME/shell/bash/.bashrc" ]]; then
+	source "$XDG_CONFIG_HOME/shell/bash/.bashrc"
 fi

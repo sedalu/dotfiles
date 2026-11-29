@@ -1,114 +1,114 @@
 {
-  "permissions": {
-    "defaultMode": "auto"
+  "agentPushNotifEnabled": true,
+  "askUserQuestionTimeout": "never",
+  "autoCompactEnabled": true,
+  "autoUpdatesChannel": "stable",
+  "editorMode": "normal",
+  "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true
   },
-  "model": "opus",
+  "feedbackDrafts": "notify",
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh"
-          }
-        ]
-      }
-    ],
     "CwdChanged": [
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh"
+            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "type": "command"
           },
           {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "rtk hook claude"
-          },
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/hook-bypass-guard.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh"
-          },
-          {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh"
+            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "type": "command"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
         "hooks": [
           {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh"
+            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "type": "command"
           },
           {
-            "type": "command",
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh"
+            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "rtk hook claude",
+            "type": "command"
+          },
+          {
+            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "type": "command"
+          },
+          {
+            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "type": "command"
+          },
+          {
+            "command": "/Users/seth/.claude/hooks/hook-bypass-guard.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "type": "command"
+          },
+          {
+            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": "Write|Edit|NotebookEdit"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "type": "command"
+          },
+          {
+            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "type": "command"
           }
         ]
       }
     ]
   },
+  "inputNeededNotifEnabled": false,
+  "minimumVersion": "2.1.241",
+  "model": "opus",
+  "permissions": {
+    "defaultMode": "auto"
+  },
+  "preferredNotifChannel": "auto",
+  "remoteControlAtStartup": false,
+  "statusLine": {
+    "command": "bash /Users/seth/.claude/statusline-command.sh",
+    "type": "command"
+  },
+  "theme": "auto",
+  "tui": "fullscreen",
+  "useAutoModeDuringPlan": true,
+  "workflowKeywordTriggerEnabled": false,
   "worktree": {
     "baseRef": "fresh"
-  },
-  "workflowKeywordTriggerEnabled": false,
-  "statusLine": {
-    "type": "command",
-    "command": "bash /Users/seth/.claude/statusline-command.sh"
-  },
-  "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true
-  },
-  "feedbackDrafts": "notify",
-  "askUserQuestionTimeout": "never",
-  "autoUpdatesChannel": "stable",
-  "minimumVersion": "2.1.241",
-  "tui": "fullscreen",
-  "theme": "auto",
-  "editorMode": "normal",
-  "preferredNotifChannel": "auto",
-  "autoCompactEnabled": true,
-  "remoteControlAtStartup": false,
-  "inputNeededNotifEnabled": false,
-  "agentPushNotifEnabled": true,
-  "useAutoModeDuringPlan": true
+  }
 }

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# $DOTFILES_DIR/shell/env.sh
+# $XDG_CONFIG_HOME/shell/env.sh
 # Shared environment variables — sourced by .zshenv and bash_env.
 # Requires bash or zsh (uses [[ ]] syntax).
 # Does NOT contain: HISTFILE, ZDOTDIR, interactive config, activations.
@@ -59,15 +59,13 @@ export HOMEBREW_NO_UPDATE_REPORT_NEW=1
 
 # --- PATH -------------------------------
 # Factored into path.sh so login shells can re-apply it after path_helper (see path.sh header).
-# XDG_CONFIG_HOME is set above;
-# DOTFILES_DIR is not yet, so resolve the same way .zshenv resolves env.sh.
 
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/shell/path.sh"
+source "$XDG_CONFIG_HOME/shell/path.sh"
 
 # --- Dotfiles ---------------------------
 
-export DOTFILES_DIR="${DOTFILES_DIR:-$XDG_CONFIG_HOME}"
-export DOTFILES_GIT="${DOTFILES_GIT:-$XDG_DATA_HOME/dotfiles.git}"
+# The checkout this machine deploys from; ~/.config holds copies of its files.
+export DOTFILES_DIR="${DOTFILES_DIR:-$XDG_DATA_HOME/dotfiles}"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
 	_dotfiles_raw_host="$(scutil --get LocalHostName 2>/dev/null || hostname)"
@@ -137,6 +135,6 @@ export VIMINIT="set viminfofile=$XDG_STATE_HOME/vim/viminfo"
 # --- OS & Machine Layers ------------------
 
 # shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_OS
-[[ -f "$DOTFILES_DIR/shell/env.${DOTFILES_OS}.sh" ]] && source "$DOTFILES_DIR/shell/env.${DOTFILES_OS}.sh"
+[[ -f "$XDG_CONFIG_HOME/shell/env.${DOTFILES_OS}.sh" ]] && source "$XDG_CONFIG_HOME/shell/env.${DOTFILES_OS}.sh"
 # shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_MACHINE
-[[ -f "$DOTFILES_DIR/shell/env.${DOTFILES_MACHINE}.sh" ]] && source "$DOTFILES_DIR/shell/env.${DOTFILES_MACHINE}.sh"
+[[ -f "$XDG_CONFIG_HOME/shell/env.${DOTFILES_MACHINE}.sh" ]] && source "$XDG_CONFIG_HOME/shell/env.${DOTFILES_MACHINE}.sh"

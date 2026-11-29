@@ -1,4 +1,4 @@
-# $ZDOTDIR/.zshenv (~/.zshenv -> $DOTFILES_DIR/shell/zsh/.zshenv)
+# ~/.zshenv, a copy of shell/zsh/.zshenv (see [dotfiles] in global/config.toml)
 #
 # Zsh load order:
 #   /etc/zshenv           system    always
@@ -15,11 +15,11 @@
 if [[ -f "$HOME/.dotfiles" ]]; then
     source "$HOME/.dotfiles"
 fi
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/shell/env.sh"
+source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 
 # --- Zsh-specific -----------------------
 
-export ZDOTDIR="$DOTFILES_DIR/shell/zsh"
+export ZDOTDIR="$XDG_CONFIG_HOME/shell/zsh"
 typeset -U PATH path fpath
 [[ -d "$XDG_CACHE_HOME/zsh" ]] || mkdir -p "$XDG_CACHE_HOME/zsh"
 [[ -d "$XDG_STATE_HOME/zsh" ]] || mkdir -p "$XDG_STATE_HOME/zsh"

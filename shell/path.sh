@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# $DOTFILES_DIR/shell/path.sh
+# $XDG_CONFIG_HOME/shell/path.sh
 # PATH construction — sourced by env.sh (every shell, via .zshenv)
 # and again by $ZDOTDIR/.zprofile on login shells AFTER /etc/zprofile runs path_helper.
 #

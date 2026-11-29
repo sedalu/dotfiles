@@ -10,7 +10,7 @@ fi
 # --- Config ---
 REPO_URL="https://github.com/yannbertrand/macos-defaults.git"
 CACHE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/macos-defaults"
-SETTINGS_FILE="$DOTFILES_DIR/lib/dotfiles/macos-settings.sh"
+SETTINGS_FILE="$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh"
 
 # --- Clone or update ---
 if [[ -d "$CACHE_DIR/.git" ]]; then
@@ -23,7 +23,7 @@ fi
 
 # --- Load tracked defaults ---
 # shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/macos.sh
-source "$DOTFILES_DIR/lib/dotfiles/macos.sh"
+source "$MISE_PROJECT_ROOT/lib/dotfiles/macos.sh"
 
 _dw_domains=() _dw_keys=()
 while IFS= read -r file; do

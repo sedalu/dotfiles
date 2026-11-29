@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# $DOTFILES_DIR/shell/interactive.sh
+# $XDG_CONFIG_HOME/shell/interactive.sh
 # Shared interactive config — sourced by .zshrc and .bashrc.
 # Contains: pager, fzf, functions.
 # Aliases are managed via [shell_aliases] in the mise global config.
@@ -49,7 +49,7 @@ rg-fzf() {
 
 # --- Functions --------------------------
 # Shell functions that must affect the current shell's state.
-# Other utilities (extract, genpass, port, etc.) live in $DOTFILES_DIR/bin.
+# Other utilities (extract, genpass, port, etc.) live in $XDG_CONFIG_HOME/bin.
 
 # Create a directory and cd into it.
 mkcd() {
@@ -87,6 +87,6 @@ fi
 # --- OS & Machine Layers ------------------
 
 # shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_OS
-[[ -f "$DOTFILES_DIR/shell/interactive.${DOTFILES_OS}.sh" ]] && source "$DOTFILES_DIR/shell/interactive.${DOTFILES_OS}.sh"
+[[ -f "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_OS}.sh" ]] && source "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_OS}.sh"
 # shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_MACHINE
-[[ -f "$DOTFILES_DIR/shell/interactive.${DOTFILES_MACHINE}.sh" ]] && source "$DOTFILES_DIR/shell/interactive.${DOTFILES_MACHINE}.sh"
+[[ -f "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_MACHINE}.sh" ]] && source "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_MACHINE}.sh"

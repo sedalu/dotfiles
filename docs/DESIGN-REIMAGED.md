@@ -101,16 +101,12 @@ The checkout lives at `$XDG_DATA_HOME/dotfiles`.
 It is a plain clone with `.git` inside it,
 which `mise bootstrap --from` and `--update` require.
 
-It is a live installation:
-mise writes its global config there whenever `mise use -g` or `mise settings set` runs.
-So it commits directly to `main`, under the per-checkout exception `git.md` in the standards describes,
-whose named case is a live installation,
-and is never a worktree project.
-The exception is the human's to grant, once per checkout:
-
-```sh
-git config --local defaultBranch.allowDirectCommits true
-```
+It only pulls.
+Changes are made in the dev clone, `~/Projects/dotfiles`, a worktree project like any other,
+and reach `main` by pull request.
+mise writes its global config into the checkout whenever `mise use -g` or `mise settings set` runs,
+so those leave it dirty;
+the health check reports that, and the change is redone in the dev clone.
 
 `~/.config` is not a repository.
 It is a plain directory of deployed files and app-written state,
@@ -675,8 +671,7 @@ Then, by hand:
 2. Register the machine's SSH key with the forge and with GitHub.
 3. Point `origin` at the forge:
    `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
-4. Grant the checkout its direct-commit exception (§3).
-5. Run `dotfiles:doctor`.
+4. Run `dotfiles:doctor`.
 
 A `[doctor.checks]` entry fails until `origin` is the forge,
 so a machine left on the mirror is reported, not forgotten.
@@ -813,7 +808,7 @@ The pipeline is the standards' base with the Markdown, YAML, TOML, JSON, and she
 - **Protection.** `main` on the forge requires `pipeline / check (pull_request)`,
   so Renovate's automerge waits for the check
   instead of merging the moment the pull request opens.
-  Commits from the live checkout still push straight to `main`.
+  Nothing pushes straight to `main`; `init:forge` in the standards disables pushes to it.
 - **Renovate.** `.forgejo/renovate.json5` only extends the standards' `base.json5` preset.
 
 ## 12. Claude Code
@@ -894,10 +889,3 @@ Each entry is a gap in mise, and is retired when mise closes it.
 8. **End-to-end tests in CI.**
    The standards define the end-to-end tier but give `pipeline` no job that runs it.
    Until they do, `test:e2e:linux` proves goal 1 only when someone runs it.
-9. **The exception and the protection rule.**
-   `git.md` treats the direct-commit exception and a protected default branch as one decision,
-   where granting one forgoes the other.
-   This repo needs both:
-   direct commits from the live checkout,
-   and a required check for Renovate's automerge to wait on.
-   Record the combination in the standards, or route Renovate's updates some other way?

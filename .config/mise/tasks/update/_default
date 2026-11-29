@@ -8,8 +8,8 @@ set -euo pipefail
 # which trusts cached GitHub release data however old it is.
 mise cache clear --quiet github
 
-# Pull first, so the subtasks run against the latest config.
-if ! git pull --ff-only; then
+# Pull the system checkout first, so the subtasks run against the latest config.
+if ! git -C "$DOTFILES_DIR" pull --ff-only; then
 	echo "⚠️ Could not fast-forward $DOTFILES_DIR; updating from the local checkout." >&2
 fi
 
@@ -20,3 +20,7 @@ fi
 # so force it via the env var here.
 # Leave installing to update:mise, which refreshes the release cache first.
 MISE_TASK_OUTPUT=prefix MISE_TASK_RUN_AUTO_INSTALL=false mise run update:mise ::: update:macos ::: update:zsh-plugins
+
+# Attended, without --yes: the confirmation marks any copy edited in place,
+# which is a change to make in the dev clone, not one to keep here.
+mise dot apply

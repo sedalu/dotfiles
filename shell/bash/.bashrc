@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# ~/.bashrc -> $DOTFILES_DIR/shell/bash/.bashrc
+# ~/.bashrc, a copy of shell/bash/.bashrc (see [dotfiles] in global/config.toml)
 #
 # Bash interactive non-login load order:
 #   /etc/bash.bashrc      system    Linux only
@@ -25,7 +25,7 @@ if [[ -z "$HOMEBREW_PREFIX" ]]; then
 		# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
 		source "$HOME/.dotfiles"
 	fi
-	source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/shell/bash/bash_env"
+	source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
 fi
 
 # --- Activations ------------------------
@@ -94,4 +94,4 @@ bind '"\\C-x\\C-e": edit-and-execute-command'
 
 # --- Shared interactive config ----------
 
-source "$DOTFILES_DIR/shell/interactive.sh"
+source "$XDG_CONFIG_HOME/shell/interactive.sh"

@@ -47,9 +47,9 @@ ShowDevelopMenu = true
 # Disable "Help Apple Improve Search" (2 = opted out).
 "Search Queries Data Sharing Status" = 2
 
-# Per-machine symlinks for caladan,
+# Per-machine entries for caladan,
 # unioned with the base [dotfiles] in config.toml
-# and applied by `install:symlinks`.
+# and applied by `install:dotfiles`.
 # The ~/Downloads redirect targets a non-repo source (iCloud Drive);
 # the install task's ACL-aware backup-preflight clears the deny-delete ACL on a fresh ~/Downloads
 # before `apply` replaces it with the symlink.

@@ -137,12 +137,6 @@ Open the page that makes this repo's GitHub token, store the token, and set it a
 
 Update dotfiles
 
-## `update:bump`
-
-- **Usage:** `update:bump`
-
-Bump the hk pipeline's pinned tools, check the tree, commit, and push
-
 ## `worktree:branch`
 
 Create a worktree for a new or existing remote branch

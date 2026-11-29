@@ -11,7 +11,7 @@ worktree_root() {
 		# a linked worktree's is a file holding a gitdir: pointer.
 		if [ -d "$dir/main/.git" ]; then
 			MAIN="$dir/main"
-			# shellcheck disable=SC2034  # ROOT consumed by the worktree:* tasks and mise/bin/lazygit
+			# shellcheck disable=SC2034  # ROOT consumed by the worktree:* tasks and global/bin/lazygit
 			ROOT="$dir"
 			return 0
 		fi

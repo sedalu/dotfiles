@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # shellcheck source=lib/dotfiles/hostname.sh
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/lib/dotfiles/hostname.sh"
+source "${MISE_PROJECT_ROOT:-$DOTFILES_DIR}/lib/dotfiles/hostname.sh"
 
 dotfiles_file="$HOME/.dotfiles"
 current_hostname="$(get_hostname)"

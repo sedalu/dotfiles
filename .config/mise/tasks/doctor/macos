@@ -9,7 +9,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 # shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/macos.sh
-source "$DOTFILES_DIR/lib/dotfiles/macos.sh"
+source "$MISE_PROJECT_ROOT/lib/dotfiles/macos.sh"
 
 fail=0
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Set up SSH directory, keys, and permissions"
 #MISE hide=true
-#MISE depends=["install:symlinks"]
+#MISE depends=["install:dotfiles"]
 set -euo pipefail
 
 # --- config ----------------------------

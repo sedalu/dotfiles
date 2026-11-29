@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="Deploy the files declared in [dotfiles] and [dotfile_groups]"
+#MISE hide=true
+set -euo pipefail
+
+echo "🔗 Applying dotfiles..."
+
+# A symlink entry cannot replace a real file or directory,
+# and plain rm can't remove a macOS deny-delete directory (e.g. a pristine ~/Downloads).
+# Move each real path that sits where a symlink belongs to .bak,
+# stripping any deny-delete ACL first, so the data is kept.
+# Copies need none of this: apply stops and lists a conflicting copy instead.
+while read -r target; do
+	path="${target/#\~/$HOME}"
+	[[ -e "$path" && ! -L "$path" ]] || continue
+	name="${path##*/}"
+	# `ls -led` is the standard way to read an ACL.
+	if [[ "$(ls -led "$path" 2>/dev/null)" == *"deny delete"* ]]; then
+		chmod -N "$path" 2>/dev/null || true
+	fi
+	rm -rf "${path}.bak"
+	mv "$path" "${path}.bak"
+	echo "⚠️ $name existed as a real ${path}; backed up to ${name}.bak"
+done < <(mise dotfiles status --json | jq -r '.files[] | select(.mode == "symlink") | .target')
+
+mise dotfiles apply --yes
+
+echo "🎉 Dotfiles applied"

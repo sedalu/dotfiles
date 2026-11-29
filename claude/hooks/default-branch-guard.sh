@@ -40,7 +40,7 @@ set -uo pipefail
 # A relative path would resolve against ~/.claude, which is a symlink into this tree,
 # so the library is reached through the same variable the mise tasks use.
 # shellcheck source=SCRIPTDIR/../../lib/claude-hooks.sh
-source "${DOTFILES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}}/lib/claude-hooks.sh" || exit 0
+source "${DOTFILES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles}/lib/claude-hooks.sh" || exit 0
 
 KEY=defaultBranch.allowDirectCommits
 

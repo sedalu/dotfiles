@@ -1,10 +1,14 @@
 # Dotfiles
 
-XDG-compliant dotfiles managed as a bare git repo.
-The worktree is `$DOTFILES_DIR` (typically `$XDG_CONFIG_HOME` or `~/.config`)
-and the git directory lives at `$DOTFILES_GIT`
-(typically `$XDG_DATA_DIR/dotfiles.git` or `~/.local/share/dotfiles.git`).
-Use `git` directly from the worktree for repo operations.
+XDG-compliant dotfiles, deployed by mise from a checkout into `~/.config` and `$HOME`.
+
+- **The dev clone** is `~/Projects/dotfiles`, a worktree project (`main/` plus one worktree per branch).
+  All changes are made there, on a branch, and merged by pull request.
+- **The system checkout** is `$DOTFILES_DIR` (`~/.local/share/dotfiles`), a plain clone of `main`.
+  It only ever pulls; `~/.config/mise` links to its `global/`,
+  and every other deployed file is a copy of one of its files.
+  Never edit or commit there, and never edit a deployed copy under `~/.config`:
+  `doctor` reports both as drift.
 
 See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and design rationale.
 
@@ -13,19 +17,19 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | Directory       | Purpose                                                         |
 | --------------- | --------------------------------------------------------------- |
 | `shell/`        | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs         |
-| `mise/`         | Tool versions (`config.toml`), tasks, hooks, and tool wrappers (`bin/`) |
+| `global/`       | mise's global config (`~/.config/mise` links here): tools, packages, deployed files, global tasks, hooks, wrappers (`bin/`) |
 | `git/`          | User-level git config and ignore                                |
 | `ghostty/`      | Ghostty terminal config                                         |
 | `helix/`        | Helix editor config and language servers                        |
-| `gh/`           | GitHub CLI config and hosts                                     |
+| `gh/`           | Our keys of the GitHub CLI config (a merge edit)                |
 | `bat/`          | Bat syntax highlighting config and themes                       |
-| `claude/`       | Claude Code config: settings, hooks, statusline (symlinked to `~/.claude`) |
+| `claude/`       | Claude Code config: settings keys, hooks, statusline (copied into `~/.claude`) |
 | `fnox/`         | fnox secret management config (macOS Keychain)                  |
 | `lazygit/`      | Lazygit TUI config and Catppuccin theme                         |
 | `lib/`          | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`) |
-| `ssh/`          | SSH config template (symlinked to `~/.ssh/config`)              |
+| `ssh/`          | SSH config (copied to `~/.ssh/config`)                          |
 | `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)           |
-| `.config/`      | Project scope: hk pipeline (`hk.pkl`), linter sidecars, `mise/` pins + wrappers, `miserc.toml` |
+| `.config/`      | Project scope: hk pipeline (`hk.pkl`), linter sidecars, `mise/` pins, tasks, and wrappers |
 | `starship.toml` | Starship prompt config                                          |
 
 ## Tooling: mise-first approach
@@ -38,15 +42,15 @@ When adding a new CLI tool or runtime:
    This includes many GUI apps and fonts.
 2. **System libraries / build deps** —
    shared libraries and bootstrap tools (`openssl@3`, `pkgconf`, `bash`, `git`, `zsh`) go in `[bootstrap.packages]`.
-   Machine-global packages live in `mise/config.toml`;
-   macOS-only packages in `mise/config.macos.toml`;
-   per-machine packages in `mise/config.<machine>.toml`
-   (both auto-loaded via `auto_env`/`MISE_ENV` — see `mise/miserc.toml`).
+   Machine-global packages live in `global/config.toml`;
+   macOS-only packages in `global/config.macos.toml`;
+   per-machine packages in `global/config.<machine>.toml`
+   (both auto-loaded via `auto_env`/`MISE_ENV` — see `global/miserc.toml`).
    mise pours Homebrew bottles directly (no `brew` needed);
    install with `mise bootstrap packages install` (wired into `install:mise:system-packages`).
 3. **GUI casks** —
    a Homebrew cask installs as a `brew-cask:` entry in `[bootstrap.packages]`
-   (macOS-only → `mise/config.macos.toml`), poured by mise without the `brew` CLI:
+   (macOS-only → `global/config.macos.toml`), poured by mise without the `brew` CLI:
    mise copies `.app` bundles with `ditto` (preserving the code-signature seal),
    installs `pkg` casks via `sudo installer -pkg`,
    and links font casks straight into `~/Library/Fonts`.
@@ -63,7 +67,7 @@ When adding a new CLI tool or runtime:
    and verifies artifact attestations and SLSA provenance.
 4. **Mac App Store apps** —
    a `mas:<adam-id>` entry in `[bootstrap.packages]`
-   (universal apps → `mise/config.macos.toml`, machine-specific → `config.<machine>.toml`).
+   (universal apps → `global/config.macos.toml`, machine-specific → `config.<machine>.toml`).
    Find the ID with `mas search <name>`,
    confirm it still resolves with `mas info <id>` — delisted IDs stay installable-looking in `mas list`
    but fail on a fresh machine —
@@ -75,35 +79,36 @@ When adding a new CLI tool or runtime:
    A bare `mise bootstrap` applies `[bootstrap.packages]` long before `[tools]`,
    so always drive package installs through the task, not that command.
 
-Most tools live in `mise/config.toml`.
+Most tools live in `global/config.toml`.
 
 If the tool supports shell completions,
-add a `postinstall` hook in `mise/config.toml` that calls `mise/hooks/completions`
+add a `postinstall` hook in `global/config.toml` that calls `global/hooks/completions`
 to generate bash and zsh completions.
 
 If installing a macOS GUI app,
-add a `postinstall` hook in `mise/config.toml` that calls `mise/hooks/install-app`
+add a `postinstall` hook in `global/config.toml` that calls `global/hooks/install-app`
 to move the .app to `~/Applications`.
 
 If installing a font available as a Homebrew cask,
 declare it as a `brew-cask:font-*` entry in `[bootstrap.packages]`
-(macOS-only → `mise/config.macos.toml`) — mise links it into `~/Library/Fonts` itself, no hook needed.
+(macOS-only → `global/config.macos.toml`) — mise links it into `~/Library/Fonts` itself, no hook needed.
 This is how the JetBrains Mono Nerd Font installs.
 For a font with no Homebrew cask,
-fall back to a `github:`/`http:` tool with a `postinstall` hook in `mise/config.toml`
-that calls `mise/hooks/install-fonts` to move the font files to the user's font store.
+fall back to a `github:`/`http:` tool with a `postinstall` hook in `global/config.toml`
+that calls `global/hooks/install-fonts` to move the font files to the user's font store.
 
 ## Conventions
 
 - **XDG compliance** — configs go in their proper `XDG_CONFIG_HOME` subdirectory.
   Never pollute `$HOME` with dotfiles.
-- **Symlinks** — declared in mise's `[dotfiles]` tables
-  (`mise/config.toml`, per-machine in `config.<machine>.toml`),
-  applied by `install:symlinks` (`mise dotfiles apply`)
-  and checked by `doctor:symlinks` (`mise dotfiles status`).
-  Add a symlink by adding a `[dotfiles."~/target"]` entry, not by editing a shell library.
+- **Deployed files** — declared in mise's `[dotfile_groups]` and `[dotfiles]` tables
+  (`global/config.toml`, per-machine in `config.<machine>.toml`),
+  applied by `install:dotfiles` (`mise dotfiles apply`)
+  and checked by `doctor:dotfiles` (`mise dotfiles status --missing`).
+  Copy is the default mode; an app directory is a copy group,
+  and a file the app also writes is a merge edit that owns only our keys.
 - **macOS defaults** — scalar `defaults write` preferences go in `[bootstrap.macos.defaults]`
-  (`mise/config.toml`, per-machine in `config.<machine>.toml`).
+  (`global/config.toml`, per-machine in `config.<machine>.toml`).
   Keys you want kept at the macOS default (`defaults delete`)
   and the `killall_targets` restart map stay in `lib/dotfiles/macos-settings.sh`;
   settings with no `defaults` equivalent are documented in `docs/macos-manual.md`.
@@ -113,7 +118,7 @@ that calls `mise/hooks/install-fonts` to move the font files to the user's font 
   and it converts them recursively;
   binary plist blobs (the Dock's `persistent-apps`) it still cannot.
 - **Login shell** — declared in `[bootstrap.user].login_shell`
-  (`mise/config.macos.toml`; Homebrew zsh, macOS-only since the path is arch-specific).
+  (`global/config.macos.toml`; Homebrew zsh, macOS-only since the path is arch-specific).
   Applied by `install:login-shell`
   (`mise bootstrap user apply`: registers it in `/etc/shells` via a one-time sudo, then `chsh`)
   and checked by `doctor:login-shell` (`status --missing`).
@@ -150,11 +155,9 @@ Config lives in `.config/`:
 
 The pipeline's tools (`hk`, `shellcheck`, `shfmt`, `tombi`, `rumdl`, `ryl`, `yamlfmt`, `typos`, `gitleaks`, `jq`)
 are pinned in `.config/mise/config.toml` — the project scope, separate from the workstation
-toolchain this repo ships in `mise/config.toml`.
-Those two collide: `mise/config.toml` is also a filename mise looks for in the cwd,
-where it outranks `.config/mise/config.toml` and shadows every pin.
-`.config/miserc.toml` drops the `mise/*` entries from `override_config_filenames` to stop that,
-and `doctor:pins` fails if it ever comes back.
+toolchain this repo ships in `global/config.toml`.
+`global/` matches no project config filename, so the two never see each other;
+`doctor:pins` fails if a pin is ever shadowed.
 Run the pipeline through its tasks, never `hk` directly:
 `lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree,
 `lint:pr` and `fix:pr` the diff against the default branch.
@@ -163,14 +166,13 @@ Git hooks are wired in `git/config` (`[hook]` entries → `hk run <event> --from
 export `HK=0` to bypass.
 
 - **Scope is only files we own** — formatters and linters carry an `exclude` list (`notOurs` in `hk.pkl`):
-  app-managed and generated files (`gh/hosts.yml`, `claude/settings.json`, `obsidian/`, `docs/TASKS.md`, …)
+  app-managed and generated files (`obsidian/`, `docs/TASKS.md`)
   are skipped so we don't fight the owning app or churn generated output.
   Shell steps use an explicit glob (extensionless `bin/`, mise tasks/hooks).
   zsh is excluded — shfmt/shellcheck don't support it.
 - **Secret scanning is the exception — it scans everything.**
   `gitleaks` runs in `git` mode (reads committed blobs),
-  so it's structurally blind to the multi-GB gitignored/untracked trees under the worktree
-  while still covering every committed line.
+  so it covers every committed line.
 - **shellcheck overrides go at the call site, not the rcfile.**
   `shellcheckrc` carries only `external-sources=true` (illegal in-file).
   Everything else stays a local directive so the check stays live elsewhere:
@@ -190,15 +192,14 @@ and `gitleaks` (via hk) blocks committed/pushed secrets — see [Code quality (h
 ## Mise tasks
 
 Automation uses `mise run` with tasks defined in `.config/mise/tasks/` —
-a project-local mise scope, available anywhere under `$DOTFILES_DIR` but not globally
+a project-local mise scope, available inside a checkout but not globally
 (see [`docs/DESIGN.md`](../docs/DESIGN.md) §9).
-The global `worktree:*` and `ref:*` tasks stay in `mise/tasks/`. Key tasks:
+The global `worktree:*` and `ref:*` tasks stay in `global/tasks/`. Key tasks:
 
 | Task               | Purpose                                    |
 | ------------------ | ------------------------------------------ |
-| `install`      | Install dotfiles (system packages, symlinks, plugins) |
-| `update`       | Update dotfiles (pull, mise, system packages, zsh-plugins)  |
-| `update:bump`  | Bump the hk pipeline's pinned tools, check, commit, push |
+| `install`      | Install dotfiles (system packages, deployed files, plugins) |
+| `update`       | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
 | `doctor`       | Run all dotfiles health checks             |
 | `catalog:tasks` | Regenerate `docs/TASKS.md` from task Usage specs       |
 | `check` / `fix` | Lint or format the staged set (`:all`, `:pr` for other scopes) |

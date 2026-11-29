@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# ~/.profile -> $DOTFILES_DIR/shell/bash/.profile
+# $XDG_CONFIG_HOME/shell/bash/.profile
 #
 # Bash login shell load order:
 #   /etc/profile          system

@@ -151,4 +151,4 @@ bindkey '^X^E' edit-command-line
 
 # --- Shared interactive config ----------
 
-source "$DOTFILES_DIR/shell/interactive.sh"
+source "$XDG_CONFIG_HOME/shell/interactive.sh"

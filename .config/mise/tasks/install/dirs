@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/dirs.sh
-. "$DOTFILES_DIR/lib/dotfiles/dirs.sh"
+. "$MISE_PROJECT_ROOT/lib/dotfiles/dirs.sh"
 
 # --- install ---------------------------
 
