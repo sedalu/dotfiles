@@ -2,7 +2,7 @@ min_version = "2026.9.3"
 
 [settings]
 auto_install = true
-disable_backends = ["asdf", "pipx", "ubi"]
+disable_backends = ["asdf", "pipx"]
 env_shell_expand = true
 experimental = true
 quiet = true
@@ -155,8 +155,6 @@ llt = "eza --all --icons=always --group-directories-first --git --long --tree --
 "npm:typescript" = "latest"
 "npm:typescript-language-server" = "latest"
 "npm:vscode-langservers-extracted" = "latest"
-# ubi
-# "ubi:jstemmer/go-junit-report" = "latest"
 # bare
 cargo-binstall = "latest"
 claude = "latest"
