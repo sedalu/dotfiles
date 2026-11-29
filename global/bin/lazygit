@@ -3,7 +3,7 @@
 # From outside a repo, offer the enclosing project's worktrees instead.
 set -euo pipefail
 # shellcheck source=SCRIPTDIR/../../lib/worktree.sh
-source "${DOTFILES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles}/lib/worktree.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/worktree.sh"
 
 REAL="$(mise which lazygit)"
 
