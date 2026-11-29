@@ -150,8 +150,8 @@ Config lives in `.config/`:
   that `_.path` puts ahead of the tools.
   Adding a flag at a call site would configure only that one command of the step,
   leaving the step's other commands on the tool's defaults.
-  A sidecar that stops arriving is silent — the tool just uses its defaults —
-  so `doctor:linter-configs` probes all five and fails if any stops reaching its tool.
+  A sidecar that stops arriving puts its tool back on its defaults,
+  and `lint:all` in CI then fails on the rules that sidecar relaxes.
 
 The pipeline's tools (`hk`, `shellcheck`, `shfmt`, `tombi`, `rumdl`, `ryl`, `yamlfmt`, `typos`, `gitleaks`, `jq`)
 are pinned in `.config/mise/config.toml` — the project scope, separate from the workstation

@@ -512,17 +512,11 @@ Because this repo's mise scope is the whole checkout,
 that shadowing is in effect for any run anywhere under it, not just for hk —
 which is the intent, since these are the repo's own linters.
 
-A config that is not found does not fail; the tool silently uses its defaults,
-so `doctor:linter-configs` guards all five the way `doctor:pins` guards the pins.
-Each probe asserts a rule this repo *changed* —
-a long Markdown line passing (MD013 off), `Zeon` accepted, a blank line surviving yamlfmt,
-an unquoted YAML string rejected (ryl enables no rules by default),
-SC1091 staying quiet on a `source=` directive.
-The probes match the exit code exactly rather than merely non-zero,
-because a tool that cannot run at all must not read as one reporting the violation it was asked to find:
-ryl without a config exits 2, and its rule violation exits 1.
-Each of the five is confirmed to go red — with the sidecar moved aside,
-the wrapper removed, or `SHELLCHECK_OPTS` deleted — and green again once restored.
+A config that is not found does not fail; the tool silently uses its defaults.
+Each sidecar relaxes rules the tree relies on —
+MD013 off, `Zeon` accepted, blank lines kept by yamlfmt, SC1091 quiet on `source=` directives —
+and ryl, which enables no rules by default, exits 2 without its config,
+so losing any of them fails `lint:all`, which CI runs over the whole tree.
 
 ### Step Classes
 
