@@ -5,6 +5,7 @@
 "brew-cask:steam" = "latest"
 "mas:1480779512" = "latest"  # Banktivity: Budget & Finances
 "mas:6744373452" = "latest"  # Sid Meier's Civilization VII
+"mas:1198176727" = "latest"  # Controller for HomeKit
 
 # Per-machine scalar macOS preferences for caladan,
 # unioned with the base [bootstrap.macos.defaults] in config.toml via MISE_ENV.
