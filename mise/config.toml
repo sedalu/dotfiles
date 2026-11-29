@@ -113,7 +113,9 @@ mode = "symlink"
 source = "~/.config/ssh/config"
 mode = "symlink"
 
-# Go environment file (GOPATH/GOMODCACHE/GOCACHE), rendered from go/env.tmpl.
+# Go environment file (GOPATH/GOMODCACHE/GOCACHE, and GOPROXY), rendered from go/env.tmpl.
+# GOPROXY prefers the homelab's OpenArtifact and, on any error, such as off its networks, falls back to proxy.golang.org;
+# a project's mise [env] overrides it.
 # Declarative replacement for the old `go env -w` install task:
 # `go` reads this file natively in every context (interactive or not, mise or not),
 # which a mise [env] block — scoped to mise-activated shells only — would miss.
