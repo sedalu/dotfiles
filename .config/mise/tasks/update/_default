@@ -19,8 +19,11 @@ fi
 # The persisted task.output setting is ignored by `mise run` (mise 2026.6.10),
 # so force it via the env var here.
 # Leave installing to update:mise, which refreshes the release cache first.
-MISE_TASK_OUTPUT=prefix MISE_TASK_RUN_AUTO_INSTALL=false mise run update:mise ::: update:macos ::: update:zsh-plugins
+# A failed upgrade still fails the task, but only after the pulled files are applied.
+status=0
+MISE_TASK_OUTPUT=prefix MISE_TASK_RUN_AUTO_INSTALL=false mise run update:mise ::: update:macos ::: update:zsh-plugins || status=$?
 
 # Attended, without --yes: the confirmation marks any copy edited in place,
 # which is a change to make in the dev clone, not one to keep here.
 mise dot apply
+exit "$status"
