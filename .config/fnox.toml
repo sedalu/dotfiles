@@ -1,0 +1,22 @@
+# CI's GitHub token, the one secret this repo holds — see the standards' secrets.md.
+# It is this repo's own and never copied.
+# Only CI reads it: on this machine, mise takes its GitHub token from gh (mise/config.toml).
+# This is the dotfiles' own config; fnox/config.toml is the global one every project reads.
+
+[providers.vault]
+type = "age"
+
+[providers.vault.recipients]
+seth = "age1y7n4m3s2h5pfewm3w30z90ygajqm3xsalqk9qw9r2kkhhxfkzq2qg5m7w9"  # homelab admin
+
+[profiles.vault.secrets.GH_PAT]
+provider = "vault"
+description = "CI's GitHub token, read-only on public repositories; rotate:gh-pat makes it and sets it as the Actions secret"
+if_missing = "error"
+push = ["forge"]
+# rotate:gh-pat writes the value, encrypted, and the url.
+
+[targets.forge]
+type = "forgejo-actions"
+url = "https://forge.cloud.boldlygo.dev"
+repo = "seth/dotfiles"

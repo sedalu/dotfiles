@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+#MISE description="Open the page that makes this repo's GitHub token, store the token, and set it as the forge's Actions secret"
+#
+# The token is named for the repo's id on the forge, which a rename or transfer keeps,
+# and its description names the repo — see secrets.md.
+# The task writes the page's URL as the secret's url, then opens it.
+# It authenticates with FORGEJO_TOKEN from the global fnox config's forge profile.
+
+set -o errexit
+set -o nounset
+set -o pipefail
+
+readonly FNOX_TOML="$PROJECT_ROOT/.config/fnox.toml"
+readonly SECRET="GH_PAT"
+readonly NEW_TOKEN="https://github.com/settings/personal-access-tokens/new"
+
+die() {
+	printf 'rotate:gh-pat: %s\n' "$*" >&2
+	exit 1
+}
+
+# Encodes a query-string value: the names and descriptions here hold only
+# letters, digits, and - _ . / # and spaces.
+encode() {
+	local value="${1// /+}"
+	printf '%s' "${value//#/%23}"
+}
+
+main() {
+	# Without a token, run again under fnox with only the token added.
+	if [[ -z "${FORGEJO_TOKEN:-}" ]]; then
+		command -v fnox >/dev/null || die "no fnox, and FORGEJO_TOKEN is not set"
+		exec fnox --profile forge exec --only FORGEJO_TOKEN -- "$0" "$@"
+	fi
+	command -v jq >/dev/null || die "no jq — run mise install"
+
+	local forge repo id name description
+	forge="$(mise config get --file "$FNOX_TOML" targets.forge.url)" || die "no targets.forge.url in $FNOX_TOML"
+	repo="$(mise config get --file "$FNOX_TOML" targets.forge.repo)" || die "no targets.forge.repo in $FNOX_TOML"
+
+	id="$(curl --silent --show-error --fail-with-body \
+		--header "Authorization: token $FORGEJO_TOKEN" \
+		"$forge/api/v1/repos/$repo" | jq --raw-output '.id')" || die "could not read $repo on $forge"
+	[[ "$id" =~ ^[0-9]+$ ]] || die "no id for $repo on $forge"
+
+	name="$SECRET forge repo #$id"
+	description="$SECRET for ${forge#https://}/$repo"
+	printf '%s: %s\n' "$repo" "$name"
+
+	# --url records the page on the secret; --open opens it, then prompts for the value with hidden input.
+	fnox --profile vault set "$SECRET" --open \
+		--url "$NEW_TOKEN?name=$(encode "$name")&description=$(encode "$description")&expires_in=none"
+
+	fnox --profile vault push --force "$SECRET"
+
+	printf 'Commit .config/fnox.toml, which now holds the token, encrypted, and its url.\n'
+}
+
+main "$@"

@@ -125,6 +125,12 @@ Clone or refresh a reference checkout and print its path
 
 List every reference checkout
 
+## `rotate:gh-pat`
+
+- **Usage:** `rotate:gh-pat`
+
+Open the page that makes this repo's GitHub token, store the token, and set it as the forge's Actions secret
+
 ## `update`
 
 - **Usage:** `update`

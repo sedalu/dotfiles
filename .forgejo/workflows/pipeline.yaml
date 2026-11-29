@@ -41,5 +41,6 @@ jobs:
           # Forgejo injects its own GITHUB_TOKEN,
           # which the GitHub API rejects outright;
           # mise reads it when resolving release assets.
+          # GH_PAT is this repo's own token, which rotate:gh-pat sets.
           MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
         run: "mise run lint:all"
