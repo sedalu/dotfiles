@@ -33,29 +33,11 @@ Regenerate the task reference in docs/TASKS.md
 
 ## `check`
 
-- Depends: check:staged
+- Depends: lint:all
 
 - **Usage:** `check`
 
-Check the default scope — the staged set
-
-## `check:all`
-
-- **Usage:** `check:all`
-
-Check the whole tree — what CI runs
-
-## `check:pr`
-
-- **Usage:** `check:pr`
-
-Check the diff against the default branch
-
-## `check:staged`
-
-- **Usage:** `check:staged`
-
-Check the staged set
+Run every check CI runs: the whole tree's lint
 
 ## `doctor`
 
@@ -94,6 +76,32 @@ Fix the staged set
 - **Usage:** `install`
 
 Install dotfiles
+
+## `lint`
+
+- Depends: lint:staged
+
+- **Usage:** `lint`
+
+Lint the default scope — the staged set
+
+## `lint:all`
+
+- **Usage:** `lint:all`
+
+Lint the whole tree — what CI runs
+
+## `lint:pr`
+
+- **Usage:** `lint:pr`
+
+Lint the diff against the default branch
+
+## `lint:staged`
+
+- **Usage:** `lint:staged`
+
+Lint the staged set
 
 ## `machine`
 

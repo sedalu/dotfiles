@@ -156,8 +156,9 @@ where it outranks `.config/mise/config.toml` and shadows every pin.
 `.config/miserc.toml` drops the `mise/*` entries from `override_config_filenames` to stop that,
 and `doctor:pins` fails if it ever comes back.
 Run the pipeline through its tasks, never `hk` directly:
-`check` and `fix` take the staged set, `check:all` and `fix:all` the whole tree (what CI runs),
-`check:pr` and `fix:pr` the diff against the default branch.
+`lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree,
+`lint:pr` and `fix:pr` the diff against the default branch.
+`check` runs every check CI runs.
 Git hooks are wired in `git/config` (`[hook]` entries → `hk run <event> --from-hook`);
 export `HK=0` to bypass.
 

@@ -36,10 +36,10 @@ jobs:
         # Each language fragment declares its own in [bootstrap.packages].
         run: "mise bootstrap packages apply --yes"
 
-      - name: "Run checks"
+      - name: "Lint"
         env:
           # Forgejo injects its own GITHUB_TOKEN,
           # which the GitHub API rejects outright;
           # mise reads it when resolving release assets.
           MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
-        run: "mise run check:all"
+        run: "mise run lint:all"

@@ -27,8 +27,8 @@ fi
 
 # --- check ------------------------------
 
-if ! mise run check:all; then
-	echo "🛑 Error: the bumped tools fail check:all." >&2
+if ! mise run check; then
+	echo "🛑 Error: the bumped tools fail check." >&2
 	echo "Fix the tree, or discard the bump with: git checkout -- ${PINS[*]}" >&2
 	exit 1
 fi

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Lint the default scope — the staged set"
+#MISE depends=["lint:staged"]
+set -euo pipefail

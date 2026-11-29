@@ -425,7 +425,7 @@ update               (pulls first: `git pull --ff-only`)
 ├── macos            (parallel, darwin only)
 └── zsh-plugins      (parallel)
 
-update:bump          (manual: bump the pins, check:all, commit, push)
+update:bump          (manual: bump the pins, check, commit, push)
 ```
 
 `update` runs on every machine, so it never writes to the repo.
@@ -442,7 +442,7 @@ each machine would rewrite the lockfile at a different moment with a different r
 and the machines and CI would stop agreeing on the versions the lockfile exists to fix.
 
 `update:bump` is the pins' one writer.
-Run on one machine, it bumps them, runs `check:all` against the new tools,
+Run on one machine, it bumps them, runs `check` against the new tools,
 and commits and pushes the config and lockfile together,
 for every other machine's next `update` to pull.
 Renovate is configured for the same pins (`.forgejo/renovate.json5`) but not yet active;
@@ -603,6 +603,6 @@ so nothing reaches a commit that was not read and staged by hand;
 `pre-push` runs the secret scan.
 
 Outside the hooks the pipeline is entered through mise tasks, never `hk` directly:
-`check` and `fix` take the staged set, `check:all` and `fix:all` the whole tree, and `check:pr`/`fix:pr` the
+`lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree, and `lint:pr`/`fix:pr` the
 diff against the default branch.
-CI runs `check:all` — the same task, so what a check does is decided once rather than restated per caller.
+`check` runs every check CI runs, and CI runs `lint:all` — the same task, so what a check does is decided once rather than restated per caller.

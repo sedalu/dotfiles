@@ -690,13 +690,14 @@ The pipeline is the standards' base with the Markdown, YAML, TOML, JSON, and she
   and zsh sources stay out, since neither shellcheck nor shfmt reads zsh.
 - **Secrets.** gitleaks runs in `git` mode, over every committed blob.
 - **CI.** `.forgejo/workflows/pipeline.yaml` is the standards' file, copied unchanged:
-  the `pipeline` workflow, whose one job, `check`, runs `check:all`
+  the `pipeline` workflow, whose one job, `check`, runs `lint:all` and each test tier as steps of their own
   in the shared `forge.cloud.boldlygo.dev/boldlygo/runner` image.
   Every tool arrives from the lockfile, and Renovate bumps the image's tag.
   The repo releases nothing, so it has no `release` job.
-  `test:e2e` stays off the runner:
-  the standards' pipeline runs `check:all` and nothing else,
-  and an image that already carries mise is not a fresh machine.
+  `test:e2e` belongs off the runner,
+  since an image that already carries mise is not a fresh machine,
+  but the copied file runs it as a step;
+  how the repo keeps it off is open.
 - **Protection.** `main` on the forge requires `pipeline / check (pull_request)`,
   so Renovate's automerge waits for the check
   instead of merging the moment the pull request opens.
