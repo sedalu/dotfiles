@@ -1,7 +1,7 @@
 # Design, reimagined
 
 A greenfield design for this dotfiles repo,
-built on what mise does natively as of 2026.11.2.
+built on what mise does natively as of 2026.11.15.
 It describes the target system, not a path to it from the current repo.
 
 ## 1. Goals
@@ -13,7 +13,7 @@ It describes the target system, not a path to it from the current repo.
    Applying is idempotent,
    and the health check reads the same declarations the apply wrote from.
 3. **mise is the control plane.**
-   Tools, packages, apps, files, preferences, services, the login shell, and tasks are mise declarations.
+   Tools, packages, apps, files, preferences, the git config, services, the login shell, and tasks are mise declarations.
    Custom code exists only for a gap mise cannot express, and §13 names every one.
 4. **XDG-clean `$HOME`.**
    Nothing lives in `$HOME` that a tool can be told to put elsewhere,
@@ -57,12 +57,13 @@ as `boldlygo/images` already does for container images.
   One folder per app holds its tools, packages, deployed files, hooks, and health checks.
 - **Apply and check share one declaration.**
   `mise bootstrap` applies,
-  and `mise bootstrap status --missing` checks the same tables.
+  and `mise bootstrap status --missing` checks the same tables,
+  with `mise bootstrap settings status --missing` for the settings it does not yet cover.
   A step mise cannot check is paired with a `[doctor.checks]` entry that can.
 - **Hooks are idempotent and cheap.**
   mise runs every hook on every bootstrap,
   so each one tests before it changes anything.
-- **mise 2026.11.2 is the floor.**
+- **mise 2026.11.15 is the floor.**
   `min_version` in the base config enforces it.
 
 ## 3. Layout
@@ -70,7 +71,7 @@ as `boldlygo/images` already does for container images.
 ```text
 ~/.local/share/dotfiles/           the checkout
 ├── global/                        ← ~/.config/mise links here
-│   ├── miserc.toml                auto_env
+│   ├── miserc.toml                auto_env, ignored_config_paths
 │   ├── config.toml                settings, and tools that have no files to deploy
 │   ├── config.macos.toml          macOS-wide packages, preferences, login items
 │   ├── config.linux.toml          Linux-wide packages
@@ -78,7 +79,6 @@ as `boldlygo/images` already does for container images.
 │   ├── conf.d/
 │   │   ├── zsh/                   one folder per app
 │   │   │   ├── mise.toml
-│   │   │   ├── mise.macos.toml
 │   │   │   ├── zshenv
 │   │   │   ├── zprofile
 │   │   │   └── zshrc
@@ -186,6 +186,9 @@ so an app's files and its declarations move together:
 
 ```toml
 # global/conf.d/zsh/mise.toml
+[bootstrap.packages]
+zsh = "latest"
+
 [dotfiles]
 "~/.zshenv" = "zshenv"
 "~/.config/zsh/.zprofile" = "zprofile"
@@ -195,12 +198,8 @@ so an app's files and its declarations move together:
 url = "https://github.com/Aloxaf/fzf-tab.git"
 ```
 
-```toml
-# global/conf.d/zsh/mise.macos.toml
-[bootstrap.packages]
-"brew:zsh" = "latest"
-```
-
+The unprefixed `zsh` key installs through Homebrew on macOS and the distribution's manager on Linux (§6),
+so the module needs no OS file.
 A folder's OS and machine files load with the matching layer,
 so an app that differs on caladan carries `mise.caladan.toml` in its own folder.
 Machine-wide declarations that belong to no app go in `config.<machine>.toml`.
@@ -210,6 +209,24 @@ so the module reads plainly and no file is hidden from a listing.
 
 Tools that deploy no files stay in `config.toml`.
 A tool gains a folder when it gains a file.
+
+### Module files are not project configs
+
+A module's `mise.toml` also matches mise's project config pattern.
+From a directory inside `global/`, mise would load it a second time, as project config,
+and a mise command typed in a terminal trusts it without asking.
+`miserc.toml` keeps the whole tree out of project discovery:
+
+```toml
+# global/miserc.toml
+auto_env = true
+ignored_config_paths = ["~/.local/share/dotfiles/global"]
+```
+
+mise matches global config by the path it found it at, `~/.config/mise`, not by the link's target,
+so the entry hides only the project copies.
+It belongs in the global `miserc.toml`,
+since only that file and the environment may name a path that global config also loads from.
 
 ### Merging
 
@@ -243,12 +260,13 @@ Every other method is chosen deliberately, by what the target is:
 | Method                     | Use it for                                                       | Example                                          |
 | -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
 | `copy`                     | A file we author whole                                           | `~/.config/helix/config.toml`                    |
-| copy group                 | A tree we author whole, pruned when a file leaves it             | `~/.claude/hooks/`                               |
+| copy group                 | A tree we author whole, pruned when a file leaves it             | `~/.claude/`                                     |
 | `template`                 | Content that varies by OS or machine, or embeds a resolved path  | `~/.config/go/env`                               |
 | merge edit                 | Our keys inside a JSON, TOML, YAML, or INI file an app also writes | `~/.claude/settings.json`                      |
 | `merge = "missing"`        | A default the app may change afterward                           | first-run preferences                            |
 | block or line edit         | Our lines inside a text file something else owns                 | —                                                |
-| `create_if_missing`        | A file seeded once, then owned by the machine                    | `config.local.toml` overlays                     |
+| `create_if_missing`        | A file seeded once, then owned by the machine                    | `~/.config/git/config`, seeded empty             |
+| `[bootstrap.settings.git]` | Our keys in the global git config                                | `init.defaultBranch`                             |
 | `fnox`                     | A file that carries a secret                                     | a registry token file                            |
 | `symlink`                  | A target that must point outside the checkout                    | `~/Downloads` → iCloud Drive                     |
 | `absent`                   | A file a tool drops in `$HOME` despite its XDG redirect          | `~/.lesshst`, `~/.viminfo`                       |
@@ -275,13 +293,14 @@ Every other method is chosen deliberately, by what the target is:
   It refuses templates; edit a template's source instead.
 - **Discard a change made in place:** `mise dot apply` overwrites it.
 
-`copy` overwrites a live edit without the warning `template` gives.
-An attended apply lists every change and defaults to No;
-an unattended `--yes` apply does not ask.
-So no unattended apply runs over drift:
-`dotfiles:update` checks status before it pulls,
-when any difference can only be an edit made in place or a source edit not yet applied —
-both of which a person resolves (§9).
+mise guards a copy edited in place as it guards a template.
+An attended apply warns before overwriting one,
+and marks it in the confirmation list, which defaults to No.
+An apply without a terminal refuses to overwrite one unless it is given `--yes`,
+and with `--yes` it overwrites without asking.
+So no apply that may meet a live edit passes `--yes`:
+`dotfiles:update` runs attended (§9),
+and a person resolves each edit it marks.
 
 ### Trees
 
@@ -289,16 +308,22 @@ A tree we author whole is a copy group,
 because a directory `copy` entry adds files and never removes them,
 while a group records what it deployed and prunes a file that leaves the tree:
 
+A module whose files all deploy under one directory is one group,
+named after its folder:
+
 ```toml
 # global/conf.d/claude/mise.toml
-[dotfile_groups.claude-hooks]
-root = "claude/hooks"
-target = "~/.claude/hooks"
+[dotfile_groups.claude]
+target = "~/.claude"
 mode = "copy"
+exclude = ["/mise*.toml"]
 ```
 
-A group's relative `root` resolves against `dotfiles.root`, not the declaring folder,
-which is why the base config sets `dotfiles.root` to `conf.d`.
+A group's `root` defaults to its name,
+and a relative `root` resolves against `dotfiles.root`, not the declaring folder.
+The base config sets `dotfiles.root` to `conf.d`,
+so the `claude` group walks `conf.d/claude`.
+The anchored `exclude` keeps the module's own declarations out of the target.
 
 ### Templates
 
@@ -320,10 +345,13 @@ and a merge edit asserts them on every apply:
 
 ```toml
 # global/conf.d/claude/mise.toml
-[dotfiles."~/.claude/settings.json/ours"]
-source = "settings.json"
+[dotfile_groups.claude.entries."~/.claude/settings.json/ours"]
 merge = true
 ```
+
+Inside a group, a merge edit with no `source` reads the file at the same path in the group's root,
+and the group's walk does not also deploy that file.
+Outside a group, a `[dotfiles]` merge edit names its `source`.
 
 Keys the app adds are never drift,
 and an app that rewrites the file loses nothing of ours past the next apply.
@@ -348,18 +376,27 @@ so a tool that stops honoring its variable fails the health check rather than qu
   which is cross-platform by construction.
 - **`[bootstrap.packages]` for the rest:**
   shells, git, shared libraries, GUI apps, fonts, and App Store apps.
-- **macOS:** `brew:` formulae and `brew-cask:` casks,
-  in `config.macos.toml` or a module's `mise.macos.toml`.
-  Every GUI app installs this way, cmux included —
-  no app needs an install hook.
+- **Shared packages are unprefixed.**
+  A package both systems need, such as `zsh`, `bash`, or `git`, is a key with no manager prefix,
+  in a base file.
+  It installs through exactly one manager:
+  the distribution's own on Linux, tried before Homebrew,
+  and Homebrew on macOS.
+  A package named differently by another manager lists that name under `names`.
+- **macOS:** a GUI app is a `macos-app:` entry backed by its official cask,
+  or a `brew-cask:` entry when mise refuses that cask (below);
+  a command-line formula is a `brew:` entry.
+  They go in `config.macos.toml` or a module's `mise.macos.toml`.
 - **Linux:** the distribution's manager (`apt:`, `dnf:`, …),
   in `config.linux.toml` or a module's `mise.linux.toml`,
   chosen when the distribution is.
   A manager that is not present skips itself,
   so entries for a second distribution are harmless.
-- **No `brew:` entry in a base or Linux file.**
+- **No prefixed `brew:` entry in a base or Linux file.**
   mise treats Homebrew as present on Linux,
-  and an unfiltered entry would create `/home/linuxbrew` with `sudo`.
+  and such an entry would create `/home/linuxbrew` with `sudo`.
+  An unprefixed key is safe there,
+  since Linux tries its own manager first.
 - **Fonts:** `brew-cask:font-*` casks, on both systems —
   font-only casks install into `$XDG_DATA_HOME/fonts` on Linux.
   `config.linux.toml` runs `fc-cache` from a `post-packages` hook.
@@ -369,15 +406,36 @@ Versions are `latest` throughout.
 `mise bootstrap --upgrade` moves packages and tools forward,
 and removing an entry never uninstalls anything:
 `mise bootstrap packages prune` removes undeclared formulae and casks.
+`macos-app` has no prune,
+so an app whose entry is removed is deleted by hand.
+
+### macOS apps
+
+A GUI app prefers `macos-app:`, backed by its official cask:
+
+```toml
+# global/config.macos.toml
+[bootstrap.packages."macos-app:steam"]
+cask = "steam"
+```
+
+mise reads the version, download, and checksum from Homebrew's cask index,
+installs only the app bundle into `/Applications`,
+and never writes to the Homebrew prefix.
+It refuses a cask that also installs binaries, an installer package, fonts, shell completions, or install scripts,
+and names the reason.
+Only then is the app a `brew-cask:` entry,
+as Ghostty, Obsidian, cmux, and Tailscale are.
+No app needs an install hook.
 
 ### macOS preferences
 
-`config.macos.toml` declares preferences natively:
-`[bootstrap.macos.defaults]`,
+`config.macos.toml` declares preferences natively, under `[bootstrap.settings.macos]`:
+`[bootstrap.settings.macos.defaults]`,
 the named `dock`, `finder`, `keyboard`, and `trackpad` tables,
-`[bootstrap.macos.dock] apps` for the Dock's contents,
-`[bootstrap.macos.login_items]`,
-and `[[bootstrap.macos.defaults_entries]]` for `-currentHost` and nested keys.
+`[bootstrap.settings.macos.dock] apps` for the Dock's contents,
+`[bootstrap.settings.macos.login_items]`,
+and `[[bootstrap.settings.macos.defaults_entries]]` for `-currentHost` and nested keys.
 A machine's own preferences go in its machine file.
 
 Two needs remain outside mise:
@@ -414,6 +472,45 @@ A bare name resolves after packages install —
 Homebrew's zsh on macOS, the distribution's on Linux —
 so one declaration serves both systems.
 mise registers it in `/etc/shells` and runs `chsh`.
+
+### Git configuration
+
+The global git config is declared, not deployed:
+
+```toml
+# global/conf.d/git/mise.toml
+[dotfiles."~/.config/git/config"]
+content = ""
+create_if_missing = true
+
+[dotfiles."~/.gitconfig"]
+mode = "absent"
+
+[bootstrap.settings.git]
+init.defaultBranch = "main"
+pull.rebase = true
+```
+
+`[bootstrap.settings.git]` sets each of our keys with `git config --global`
+and leaves every other key alone,
+so `gh auth setup-git` and git itself write to the same file without causing drift.
+The table merges key by key,
+so a machine's own keys, such as its signing key, go in its machine file.
+`mise bootstrap settings status --missing` fails when a declared key differs;
+`mise bootstrap status` does not check settings yet,
+so the health check runs both (§9).
+An array owns every value of a multi-valued key, such as a hook's `event`;
+a scalar key dropped from the table stays in the file, as with a merge edit.
+
+Git picks the file, not mise.
+With neither `~/.gitconfig` nor `~/.config/git/config` present, it writes `~/.gitconfig`.
+So the module seeds the XDG file empty —
+dotfiles apply before the settings step —
+and keeps `~/.gitconfig` absent.
+
+The `hook` entries that dispatch to hk (§11) are keys in this table too.
+`hk install --global` is not used,
+since it writes keys no declaration owns.
 
 ### Services
 
@@ -465,7 +562,7 @@ and which never leaves the machine.
 | ----------------------------- | -------------------------------- | --------------------------------------------------------- |
 | `~/.zshenv`                   | every zsh                        | `ZDOTDIR`, then the shared environment                    |
 | `~/.config/zsh/.zprofile`     | login zsh                        | `PATH` restored after macOS's `path_helper`               |
-| `~/.config/zsh/.zshrc`        | interactive zsh                  | `mise activate zsh`, completions, plugins, prompt         |
+| `~/.config/zsh/.zshrc`        | interactive zsh                  | `compinit`, then `mise activate zsh`, plugins, prompt     |
 | `~/.bash_profile`             | login bash                       | the shared environment, then `.bashrc`                    |
 | `~/.bashrc`                   | interactive bash                 | `mise activate bash`, completions, prompt                 |
 | `~/.config/shell/env.sh`      | both, through the files above    | XDG variables, tool relocations, `PATH`, `BASH_ENV`       |
@@ -518,6 +615,13 @@ and never `{{ vars }}`.
 - Every other tool's `postinstall` calls `libexec/completions`,
   which writes into `$XDG_DATA_HOME/zsh/site-functions` and `$XDG_DATA_HOME/bash/completions`.
 
+`.zshrc` adds `$XDG_DATA_HOME/zsh/site-functions` to `fpath`
+and runs `compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"`
+before `mise activate zsh`.
+Activation runs its own `compinit` when `compdef` is not yet defined,
+and that one writes `~/.zcompdump`.
+With `compdef` already defined, activation registers the packslip completions at once.
+
 ### Aliases
 
 Interactive aliases are `[shell_alias]` entries.
@@ -549,7 +653,7 @@ and a missing value stops the whole run.
 ### A fresh machine
 
 ```sh
-curl -fsSL https://mise.run | MISE_VERSION=v2026.11.2 sh
+curl -fsSL https://mise.run | MISE_VERSION=v2026.11.15 sh
 ~/.local/bin/mise -E caladan bootstrap \
   --from https://github.com/sedalu/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
@@ -585,15 +689,21 @@ Both list their changes and ask first when attended.
 
 ### Updating
 
-`dotfiles:update`, a global task:
+`dotfiles:update`, a global task, runs one command:
 
-1. `mise dot status --missing` — stop on any drift, naming each file.
-2. `mise self-update` — mise first, so the run that follows meets the floor.
-3. `mise bootstrap --update --upgrade --yes` —
-   fast-forward the checkout and plugin repositories,
-   upgrade packages and tools,
-   and apply.
+```sh
+mise bootstrap --self-update --update --upgrade
+```
 
+- `--self-update` updates mise first and reruns the bootstrap with the new version,
+  so the run meets the floor.
+- `--update` fast-forwards the checkout before loading its config,
+  then the plugin repositories.
+- `--upgrade` moves packages and tools forward.
+
+It runs attended, without `--yes`:
+the confirmation marks any copy edited in place,
+and a person decides what to keep (§5).
 It runs from `$HOME`,
 so a trusted project's own `bootstrap` task never joins the run.
 Nothing in it writes to the repo:
@@ -605,7 +715,9 @@ it only pulls.
 
 1. `mise bootstrap status --missing` —
    every declared part, tools and files included, against the machine.
-2. `mise doctor project` —
+2. `mise bootstrap settings status --missing` —
+   the git keys, which the command above does not check.
+3. `mise doctor project` —
    every `[doctor.checks]` entry the global config declares,
    with each one's hint.
 
@@ -680,8 +792,8 @@ The pipeline is the standards' base with the Markdown, YAML, TOML, JSON, and she
   with `lockfile = true`, `tool_config.locked = true`,
   and `lockfile_platforms` covering `macos-arm64`, `linux-x64`, and `linux-arm64`.
   The workstation's `latest` tools live in `global/` and never reach this lockfile.
-- **Hooks.** The git module deploys the user's git config,
-  whose `hook` entries dispatch to hk for every repo on the machine,
+- **Hooks.** The git module declares the user's git config (§6),
+  whose `hook` keys dispatch to hk for every repo on the machine,
   with `HK_MISE=1` set in the pipeline's config.
 - **Scope.** Everything under `global/` is ours, so every formatter and linter covers it.
   App-owned files never enter the repo,
@@ -708,15 +820,14 @@ The pipeline is the standards' base with the Markdown, YAML, TOML, JSON, and she
 
 `~/.claude` stays Claude Code's own directory:
 its sessions, projects, and caches are app state, not configuration.
-The claude module deploys our files into it:
+The claude module deploys our files into it as one copy group, `claude` (§5):
 
-| Target                          | Method                 |
-| ------------------------------- | ---------------------- |
-| `~/.claude/CLAUDE.md`           | copy                   |
-| `~/.claude/statusline-command.sh` | copy                 |
-| `~/.claude/hooks/`              | copy group             |
-| `~/.claude/skills/`             | copy group             |
-| `~/.claude/settings.json`       | merge edit, our keys   |
+| Target                                                         | Method                          |
+| -------------------------------------------------------------- | ------------------------------- |
+| `CLAUDE.md`, `statusline-command.sh`, `hooks/`, `skills/`      | the group's walk                |
+| `settings.json`                                                | a merge edit in the group, our keys |
+
+A file removed from the module leaves `~/.claude` on the next apply.
 
 The `claude:guards` check drives each guard end to end,
 because a guard that cannot load fails open,
@@ -739,7 +850,7 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | Cached shell init                                  | tool `postinstall`                            | caches init output                                   |
 | `fc-cache` after Linux font installs               | a `post-packages` hook                        | refreshes the font cache                             |
 | A per-machine SSH key                              | a `post-dotfiles` hook                        | never — the key is the machine's own                 |
-| Applying over a live edit unattended               | `dotfiles:update`'s status check              | refuses or warns on edited copies, as for templates  |
+| Keeping git's global config in XDG                 | an empty `create_if_missing` seed, `~/.gitconfig` absent | writes the XDG file when neither exists     |
 | A task catalog that includes global tasks          | `generate:tasks`                              | covers global tasks in `generate task-docs`          |
 | A service that runs from a versioned install       | the Apple `container` tool's `postinstall`    | — specific to that tool                              |
 
@@ -749,9 +860,11 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | ---------- | --------------------------------------------------------------- | ----------------------------------------------- |
 | 2026.12.0  | Warns when `auto_env` is implicit                               | set explicitly in `miserc.toml`                 |
 | 2027.4.0   | Removes Tera v1                                                 | templates are written for v2                    |
+| 2027.5.0   | Warns about macOS preferences under `[bootstrap.macos]`         | declared under `[bootstrap.settings.macos]`     |
 | 2027.6.0   | `auto_env` on by default                                        | none; already set                               |
 | 2027.8.10  | `conf.d` filename suffixes select environments                  | single-file fragment names carry no dots        |
 | 2027.10.4  | Removes the legacy bootstrap part names                         | scripts and docs use the current names          |
+| 2028.5.0   | Stops reading macOS preferences under `[bootstrap.macos]`       | none; already moved                             |
 | announced  | `*` in dotfiles `exclude` patterns stops crossing `/`           | write `**` where a pattern spans directories    |
 
 ## 15. Open questions
@@ -766,30 +879,25 @@ Each entry is a gap in mise, and is retired when mise closes it.
 3. **Executable bits.**
    Confirm a copy keeps its source's mode,
    or declare `permissions` on every script a group deploys.
-4. **`mise.toml` inside module folders.**
-   From a directory inside a module, mise also finds its `mise.toml` as project config,
-   which loads it twice and asks for trust.
-   Confirm the effect is only that,
-   and work from the checkout root.
-5. **Renovate and module files.**
+4. **Renovate and module files.**
    Its mise manager matches `mise.toml` anywhere,
    so it reads every module's `latest` entries.
    Confirm it skips them, or ignore `global/`.
-6. **The templated `dotfiles.root`.**
+5. **The templated `dotfiles.root`.**
    Confirm groups resolve `{{ mise_config_dir }}/conf.d` through the config link.
-7. **Workstation versions.**
+6. **Workstation versions.**
    `tooling.md` in the standards holds a personal global config to the minor line,
    where goal 10 says `latest`.
    Keep `latest`, or adopt minor lines?
-8. **The Linux distribution.**
+7. **The Linux distribution.**
    Its package manager, desktop apps, and services fill `config.linux.toml` once it is chosen.
-9. **End-to-end tests in CI.**
+8. **End-to-end tests in CI.**
    The standards define the end-to-end tier but give `pipeline` no job that runs it.
    Until they do, `test:e2e:linux` proves goal 1 only when someone runs it.
-10. **The exception and the protection rule.**
-    `git.md` treats the direct-commit exception and a protected default branch as one decision,
-    where granting one forgoes the other.
-    This repo needs both:
-    direct commits from the live checkout,
-    and a required check for Renovate's automerge to wait on.
-    Record the combination in the standards, or route Renovate's updates some other way?
+9. **The exception and the protection rule.**
+   `git.md` treats the direct-commit exception and a protected default branch as one decision,
+   where granting one forgoes the other.
+   This repo needs both:
+   direct commits from the live checkout,
+   and a required check for Renovate's automerge to wait on.
+   Record the combination in the standards, or route Renovate's updates some other way?
