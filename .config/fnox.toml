@@ -14,7 +14,8 @@ provider = "vault"
 description = "CI's GitHub token, read-only on public repositories; rotate:gh-pat makes it and sets it as the Actions secret"
 if_missing = "error"
 push = ["forge"]
-# rotate:gh-pat writes the value, encrypted, and the url.
+value = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSA5Y0N5cVhnU25yTkRQdXBVd2gyUjVkMXpyNm5zem5Zcko5MUttOGNJU0ZRCk90YW9IOVlWVmF1TklVTEZKYi9ua2EvZmdLTGdoOVJwKzY3a1NzOTJGVmcKLT4gNS1ncmVhc2Ugd1sqJQpJazdmRmNYNlVvY0JzVlBidDRQdW4vckJtbFFDaE5OcU5tdDZlVytVbW1wbAotLS0gNGQwQ1ZKNmI2M3lVZFY5Qnhzb0M1eDNtUStqSjN3UGRCMjJDVzJWOFQyWQoPC6Eo9czTv6fmWlsX9kqIJVg0uaqzAiDkcI59tmzx4bLuTmECY6tF6cdbZDWU2evk/Ek4HeB90zrzvi1HK9n7okBPNagRPGMVN7vJRol/SzYBEnkfv9SavPnodLS2XlxagElHIPKSgS2NAokcuIy7QX0goJnCrHFWMSS2JQ=="
+url = "https://github.com/settings/personal-access-tokens/new?name=GH_PAT+forge+repo+%2311&description=GH_PAT+for+forge.cloud.boldlygo.dev/seth/dotfiles&expires_in=none"
 
 [targets.forge]
 type = "forgejo-actions"
