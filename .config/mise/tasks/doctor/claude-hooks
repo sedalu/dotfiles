@@ -68,6 +68,8 @@ verdict default-branch-guard.sh deny "denies a commit on the default branch" \
 	"$probe/plain" "git commit -m probe"
 verdict hook-bypass-guard.sh ask "asks before a pipeline bypass" \
 	"$probe/plain" "HK=0 git commit -m probe"
+DOTFILES_DIR="$probe/stale" verdict default-branch-guard.sh deny "finds its library past a stale DOTFILES_DIR" \
+	"$probe/plain" "git commit -m probe"
 
 if ((fail)); then
 	echo "❌ $fail Claude Code hook check(s) failed"

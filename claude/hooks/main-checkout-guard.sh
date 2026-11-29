@@ -51,10 +51,14 @@
 # No `-e`: a probe that fails must let the tool call through rather than block on a hook bug.
 set -uo pipefail
 
-# A relative path would resolve against ~/.claude, which is a symlink into this tree,
-# so the library is reached through the same variable the mise tasks use.
+# This hook runs as a copy in ~/.claude, so the library is reached through the checkout.
+# A shell started before the checkout moved can carry a stale DOTFILES_DIR,
+# so the default checkout is tried after it rather than failing open.
+for root in "${DOTFILES_DIR:-}" "${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles"; do
+	[ -f "$root/lib/claude-hooks.sh" ] && break
+done
 # shellcheck source=SCRIPTDIR/../../lib/claude-hooks.sh
-source "${DOTFILES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles}/lib/claude-hooks.sh" || exit 0
+source "$root/lib/claude-hooks.sh" || exit 0
 
 payload=$(cat)
 
