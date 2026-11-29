@@ -31,10 +31,13 @@ probe="$(mktemp -d)"
 trap 'rm -rf "$probe"' EXIT
 
 # A main checkout is a clone named `main` whose `.git` is a directory; `plain` is neither.
+# The commit is made with plumbing, which runs none of the user's git hooks.
 for name in main plain; do
 	git init -q -b main "$probe/$name"
-	git -C "$probe/$name" -c user.email=probe@probe -c user.name=probe \
-		commit -q --allow-empty -m probe
+	tree=$(git -C "$probe/$name" mktree </dev/null)
+	commit=$(git -C "$probe/$name" -c user.email=probe@probe -c user.name=probe \
+		commit-tree "$tree" -m probe)
+	git -C "$probe/$name" update-ref refs/heads/main "$commit"
 done
 
 # verdict <hook> <expected decision> <what it proves> <cwd> <command>
