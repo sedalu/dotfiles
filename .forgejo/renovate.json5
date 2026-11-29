@@ -11,15 +11,6 @@
   // (models/git/protected_branch.go, IsUserMergeWhitelisted falls back to write permission).
   // Adding one without `renovate` on it leaves every pull request green and unmerged.
   platformAutomerge: true,
-  // Renovate installs the latest mise at run time for `mise lock`.
-  // Hold it below 2026.11.15,
-  // which stops a project .config/miserc.toml from naming `.config/mise/config.toml`.
-  // On 2026.11.15 that file is never loaded,
-  // so every lockfile update fails with `cannot lock <tool>: not configured in this project`.
-  // Lift this when .config/miserc.toml is reworked for that release.
-  constraints: {
-    mise: "<2026.11.15",
-  },
   // No `labels:` anywhere below, deliberately.
   // Renovate's Forgejo platform resolves label names to IDs against the repo
   // and silently drops whatever it cannot find,
