@@ -41,7 +41,7 @@ When adding a new CLI tool or runtime:
    If not found, it may be supported using the github or gitlab backends, the http backend, or a language backend.
    This includes many GUI apps and fonts.
 2. **System libraries / build deps** —
-   shared libraries and bootstrap tools (`openssl@3`, `pkgconf`, `bash`, `git`, `zsh`) go in `[bootstrap.packages]`.
+   shared libraries and bootstrap tools (`openssl@4`, `pkgconf`, `bash`, `git`, `zsh`) go in `[bootstrap.packages]`.
    Machine-global packages live in `global/config.toml`;
    macOS-only packages in `global/config.macos.toml`;
    per-machine packages in `global/config.<machine>.toml`

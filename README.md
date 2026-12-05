@@ -89,7 +89,7 @@ For CLI tools and runtimes, prefer `global/config.toml`:
 mise use --global <tool>
 ```
 
-For shared system libraries and build dependencies (e.g. `openssl@3`, `pkgconf`),
+For shared system libraries and build dependencies (e.g. `openssl@4`, `pkgconf`),
 use `[bootstrap.packages]` in `global/config.toml` — mise pours Homebrew bottles directly.
 macOS-only packages (including the `mas` CLI) go in `global/config.macos.toml`;
 per-machine packages in `global/config.<machine>.toml` (both auto-loaded — see `global/miserc.toml`):

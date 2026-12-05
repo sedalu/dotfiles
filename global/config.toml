@@ -26,7 +26,7 @@ root = "{{ mise_config_dir }}/.."
 "brew:bash" = "latest"
 "brew:git" = "latest"
 "brew:zsh" = "latest"
-"brew:openssl@3" = "latest"  # required by Python (ssl module) and networking Rust crates
+"brew:openssl@4" = "latest"  # linked by Rust crates (openssl-sys) built from source
 "brew:pkgconf" = "latest"  # helps compilers locate openssl and other libs when building from source
 
 # Zsh plugins, cloned by `mise bootstrap repos apply` (wired into `install:zsh-plugins`).
