@@ -11,6 +11,7 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 | `global/`       | mise's global config, linked from `~/.config/mise`    |
 | `git/`          | Git config and ignore                                 |
 | `ghostty/`      | Ghostty terminal config                               |
+| `rex/`          | Rex key bindings (`init.lua`)                         |
 | `helix/`        | Helix editor config                                   |
 | `gh/`           | Our keys of the GitHub CLI config                     |
 | `bat/`          | Bat syntax highlighting config                        |

@@ -310,7 +310,7 @@ so a group's `root` names a top-level directory of the repo.
 
 | Target                         | Method                                         |
 | ------------------------------ | ---------------------------------------------- |
-| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory |
+| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `rex`, `shell` | a copy group per directory |
 | `~/.claude/`                   | the `claude` copy group                        |
 | `~/.claude/settings.json`      | a merge edit in that group: only our keys      |
 | `~/.config/gh/config.yml`      | a merge edit: only our keys                    |

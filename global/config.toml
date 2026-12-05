@@ -130,6 +130,10 @@ mode = "copy"
 target = "~/.config/lazygit"
 mode = "copy"
 
+[dotfile_groups.rex]
+target = "~/.config/rex"
+mode = "copy"
+
 [dotfile_groups.shell]
 target = "~/.config/shell"
 mode = "copy"

@@ -20,6 +20,7 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `global/`       | mise's global config (`~/.config/mise` links here): tools, packages, deployed files, global tasks, hooks, wrappers (`bin/`) |
 | `git/`          | User-level git config and ignore                                |
 | `ghostty/`      | Ghostty terminal config                                         |
+| `rex/`          | Rex key bindings (`init.lua`); app settings stay in the app     |
 | `helix/`        | Helix editor config and language servers                        |
 | `gh/`           | Our keys of the GitHub CLI config (a merge edit)                |
 | `bat/`          | Bat syntax highlighting config and themes                       |
