@@ -21,7 +21,9 @@ mise upgrade --global --yes
 # Only the project's tools, at the versions its lockfile records.
 MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-$HOME/.config}/mise" mise install --yes
 
-# System packages declared in [bootstrap.packages] (poured Homebrew bottles).
+# System packages declared in [bootstrap.packages] (poured Homebrew bottles):
+# install any newly declared, then upgrade the rest.
+mise bootstrap packages install --yes
 mise bootstrap packages upgrade --yes
 
 # --- environment ------------------------

@@ -420,7 +420,7 @@ install
 
 ```text
 update               (pulls the system checkout first: `git pull --ff-only`; applies dotfiles last, attended)
-├── mise             (also runs `mise bootstrap packages upgrade`)
+├── mise             (also runs `mise bootstrap packages install` and `upgrade`)
 ├── macos            (parallel, darwin only)
 └── zsh-plugins      (parallel)
 ```
