@@ -14,7 +14,7 @@ DEST="$REF_REPOS_DIR/$REPO_PATH"
 # so a second clone never lands inside the first:
 # mv onto an existing directory moves into it rather than failing.
 # mkdir is atomic, which makes the directory a lock;
-# the waiter then finds the checkout and only fast-forwards it.
+# the waiter then finds the checkout and only refreshes it.
 mkdir -p "$REF_REPOS_DIR"
 LOCK="$REF_REPOS_DIR/.lock.${REPO_PATH//\//_}"
 STAGE=""
@@ -34,7 +34,18 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 if [ -d "$DEST/.git" ]; then
-	git -C "$DEST" pull --ff-only --quiet
+	# A checkout is a disposable mirror of the remote's default branch,
+	# so refreshing it forces it back there whatever state it was left in:
+	# a detached HEAD, another branch, local edits, stray or ignored files,
+	# or an upstream that was force-pushed — none of which a fast-forward survives.
+	# The default branch is asked of the remote each time,
+	# so a repo that renames it is followed.
+	git -C "$DEST" fetch --quiet --prune --tags --force origin
+	git -C "$DEST" remote set-head origin --auto >/dev/null
+	branch="$(git -C "$DEST" symbolic-ref --short refs/remotes/origin/HEAD)"
+	branch="${branch#origin/}"
+	git -C "$DEST" checkout --quiet --force -B "$branch" "origin/$branch"
+	git -C "$DEST" clean --quiet -ffdx
 	printf '%s\n' "$DEST"
 	exit 0
 fi

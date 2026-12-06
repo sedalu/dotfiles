@@ -55,7 +55,7 @@ which can be on any branch:
 mise run ref:get forge.cloud.boldlygo.dev/boldlygo/standards
 ```
 
-That fast-forwards the checkout and prints its path,
+That resets the checkout to the default branch and prints its path,
 `$REF_REPOS_DIR/forge.cloud.boldlygo.dev/boldlygo/standards`.
 The standards apply to every project, and `README.md` there is the index:
 it carries the short version and a table per group —
@@ -125,7 +125,7 @@ holding the git directory, and each branch is a linked worktree beside it.
 
 **Reference-repo tasks** (global — run from anywhere):
 
-- `ref:get <repo>` — Clone or fast-forward an upstream checkout and print its path
+- `ref:get <repo>` — Clone an upstream checkout, or reset it clean to its default branch, and print its path
   (`<host>/<owner>/<repo>`, or a clone URL)
 - `ref:list` — List every checkout as `<host>/<owner>/<repo>`
 
