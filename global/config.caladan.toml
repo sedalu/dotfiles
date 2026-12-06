@@ -1,4 +1,4 @@
-# Per-machine packages for caladan, auto-loaded via MISE_ENV (see miserc.toml).
+# Per-machine packages for caladan, loaded as the machine layer (see miserc.toml).
 # Add non-GUI per-machine packages here as "brew:<formula>" / "apt:<pkg>" / etc.
 [bootstrap.packages]
 "brew-cask:obsidian" = "latest"
@@ -8,7 +8,7 @@
 "mas:1198176727" = "latest"  # Controller for HomeKit
 
 # Per-machine scalar macOS preferences for caladan,
-# unioned with the base [bootstrap.macos.defaults] in config.toml via MISE_ENV.
+# unioned with the base [bootstrap.macos.defaults] in config.toml through the machine layer.
 # Settings with no `defaults write` equivalent (Tips, Mail, Spotlight categories)
 # are documented in docs/macos-manual.md.
 [bootstrap.macos.defaults."io.tailscale.ipn.macsys"]

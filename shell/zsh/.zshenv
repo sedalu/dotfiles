@@ -12,9 +12,6 @@
 #   $ZDOTDIR/.zlogout     user      login, on exit
 #   /etc/zlogout          system    login, on exit
 
-if [[ -f "$HOME/.dotfiles" ]]; then
-    source "$HOME/.dotfiles"
-fi
 source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 
 # --- Zsh-specific -----------------------

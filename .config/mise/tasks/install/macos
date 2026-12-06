@@ -46,13 +46,6 @@ killall_targets=()
 # shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/macos-settings.sh
 . "$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh"
 
-machine_file="$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.${DOTFILES_MACHINE}.sh"
-if [[ -f "$machine_file" ]]; then
-	echo "  📎 Machine: $DOTFILES_MACHINE"
-	# shellcheck source=/dev/null
-	. "$machine_file"
-fi
-
 unset -f defaults
 
 # --- Step 3: restart only the apps whose settings changed ---

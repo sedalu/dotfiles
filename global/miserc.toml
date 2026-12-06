@@ -1,12 +1,20 @@
 # Early-init config (loaded before mise.toml, OS-level context only).
 #
-# auto_env loads platform config files automatically based on the running machine —
+# auto_env loads the OS layer —
 # config.unix.toml, config.macos.toml, config.macos-arm64.toml, etc.
-# (precedence: unix < {os} < {os}-{arch} < explicit MISE_ENV).
+# Set explicitly: mise warns about the implicit value until 2027.6.0 turns it on by default.
 #
-# DOTFILES_MACHINE (exported by shell/env.sh) selects a per-machine layer:
-# MISE_ENV=<machine> additionally loads config.<machine>.toml.
-# This mirrors the shell/env.${DOTFILES_OS}.sh and shell/env.${DOTFILES_MACHINE}.sh sidecars.
+# The machine layer is the untracked miserc.local.toml beside this file,
+# whose env = ["<machine>"] loads config.<machine>.toml.
+# It is written once per machine, by `mise -E <machine> bootstrap --save-env`
+# (the project's `machine` task runs that),
+# and mise reads it in every context — cron, launchd, and `env -i` included.
 # All [bootstrap.packages] tables union across whichever files load.
 auto_env = true
-env = ["{{ env.DOTFILES_MACHINE | default(value='') }}"]
+
+# global/'s own files match no project config filename,
+# but a module's conf.d/<app>/mise.toml does,
+# so from a directory inside the system checkout mise would load it a second time, as project config.
+# mise matches global config by the link's path, ~/.config/mise, so this hides only the project copies.
+# It does nothing until the modules arrive (docs/MIGRATION.md, Phase 3).
+ignored_config_paths = ["~/.local/share/dotfiles/global"]

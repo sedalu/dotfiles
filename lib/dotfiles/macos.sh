@@ -1,12 +1,10 @@
 # shellcheck shell=bash
 # lib/dotfiles/macos.sh — shared helpers for the macOS reset-catalog tasks
 
-# Collect reset-catalog file paths (global + machine sidecar).
+# Collect reset-catalog file paths.
+# A machine's own keys go in its [bootstrap.macos.defaults], so the catalog has no machine sidecar.
 macos_settings_files() {
-	local files=("$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh")
-	local machine_file="$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.${DOTFILES_MACHINE}.sh"
-	[[ -f "$machine_file" ]] && files+=("$machine_file")
-	printf '%s\n' "${files[@]}"
+	printf '%s\n' "$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh"
 }
 
 # Strip surrounding quotes (and any trailing comment) from a defaults key.

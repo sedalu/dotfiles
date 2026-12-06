@@ -30,7 +30,7 @@ Two rules that override the obvious guess:
   Never hand-add a `defaults write` line to it — a capture belongs in `[bootstrap.macos.defaults]` instead.
 - **`lib/dotfiles/macos-settings.<machine>.sh` does not exist.**
   Machine-specific values are TOML, in `global/config.<machine>.toml` (`caladan` on this machine),
-  unioned with the base config via `MISE_ENV`.
+  unioned with the base config through the machine layer that `miserc.local.toml` selects.
 
 Arrays, dictionaries, and settings applied by something other than `defaults`
 (`launchctl`, a sandboxed app container, a System Settings pane with no backing key)

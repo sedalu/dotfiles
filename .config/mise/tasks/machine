@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-#MISE description="Set machine name (OS hostname + DOTFILES_MACHINE)"
+#MISE description="Set machine name (OS hostname + mise machine layer)"
 
 set -euo pipefail
 
 # shellcheck source=lib/dotfiles/hostname.sh
 source "${MISE_PROJECT_ROOT:-$DOTFILES_DIR}/lib/dotfiles/hostname.sh"
 
-dotfiles_file="$HOME/.dotfiles"
 current_hostname="$(get_hostname)"
 current_normalized="$(normalize_hostname "$current_hostname")"
-current_machine="${DOTFILES_MACHINE:-}"
+current_machine="$(get_machine)"
 
 echo "🖥  Machine naming"
 echo "  OS hostname:       $current_hostname"
 echo "  Normalized:        $current_normalized"
-[[ -n "$current_machine" ]] && echo "  DOTFILES_MACHINE:  $current_machine"
+[[ -n "$current_machine" ]] && echo "  Machine layer:     $current_machine"
 
 # --- prompt --------------------------------
 
@@ -36,7 +35,7 @@ if [[ "$name" != "$current_normalized" ]]; then
 	changes+=("OS hostname: $current_hostname → $name")
 fi
 if [[ "$name" != "$current_machine" ]]; then
-	changes+=("DOTFILES_MACHINE: ${current_machine:-<unset>} → $name")
+	changes+=("Machine layer: ${current_machine:-<unset>} → $name")
 fi
 
 if [[ ${#changes[@]} -eq 0 ]]; then
@@ -58,7 +57,7 @@ fi
 # --- set OS hostname -----------------------
 
 if [[ "$name" != "$current_normalized" ]]; then
-	os="${DOTFILES_OS:-$(uname -s | tr '[:upper:]' '[:lower:]')}"
+	os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 	case "$os" in
 	darwin)
 		echo "Setting macOS hostname (requires sudo)..."
@@ -84,19 +83,13 @@ if [[ "$name" != "$current_normalized" ]]; then
 	esac
 fi
 
-# --- persist DOTFILES_MACHINE --------------
+# --- select the machine layer -------------
 
-touch "$dotfiles_file"
-if grep -q '^DOTFILES_MACHINE=' "$dotfiles_file"; then
-	tmp="$(mktemp)"
-	sed "s|^DOTFILES_MACHINE=.*|DOTFILES_MACHINE=\"$name\"|" "$dotfiles_file" >"$tmp"
-	mv "$tmp" "$dotfiles_file"
-else
-	echo "DOTFILES_MACHINE=\"$name\"" >>"$dotfiles_file"
+# --save-env writes env = ["<name>"] to ~/.config/mise/miserc.local.toml,
+# so every later mise run loads config.<name>.toml without -E.
+# --only files runs just [bootstrap.files], which this config leaves empty.
+if [[ "$name" != "$current_machine" ]]; then
+	mise -E "$name" bootstrap --save-env --only files --yes
 fi
-echo "✔ DOTFILES_MACHINE=\"$name\" written to ~/.dotfiles"
 
-# --- export for current session ------------
-
-export DOTFILES_MACHINE="$name"
 echo "✅ Machine name set to: $name"

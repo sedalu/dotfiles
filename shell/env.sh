@@ -4,12 +4,6 @@
 # Requires bash or zsh (uses [[ ]] syntax).
 # Does NOT contain: HISTFILE, ZDOTDIR, interactive config, activations.
 
-# Load user overrides for DOTFILES_DIR, XDG vars, etc. if present.
-if [[ -f "$HOME/.dotfiles" ]]; then
-	# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
-	source "$HOME/.dotfiles"
-fi
-
 # --- XDG Base Directories ---------------
 
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -65,17 +59,7 @@ source "$XDG_CONFIG_HOME/shell/path.sh"
 # --- Dotfiles ---------------------------
 
 # The checkout this machine deploys from; ~/.config holds copies of its files.
-export DOTFILES_DIR="${DOTFILES_DIR:-$XDG_DATA_HOME/dotfiles}"
-
-if [[ "$(uname -s)" == "Darwin" ]]; then
-	_dotfiles_raw_host="$(scutil --get LocalHostName 2>/dev/null || hostname)"
-else
-	_dotfiles_raw_host="$(hostname)"
-fi
-export DOTFILES_MACHINE="${DOTFILES_MACHINE:-$(printf '%s' "$_dotfiles_raw_host" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9-' '-' | sed 's/--*/-/g;s/^-//;s/-$//')}"
-unset _dotfiles_raw_host
-export DOTFILES_OS="${DOTFILES_OS:-$(uname -s | tr '[:upper:]' '[:lower:]')}"
-export DOTFILES_SHELL="${DOTFILES_SHELL:-$(basename "$SHELL")}"
+export DOTFILES_DIR="$XDG_DATA_HOME/dotfiles"
 
 # --- Reference repos --------------------
 
@@ -131,10 +115,3 @@ export NO_UPDATE_NOTIFIER=1
 
 # Vim — relocate viminfo to state (helix is $EDITOR; no vimrc in use).
 export VIMINIT="set viminfofile=$XDG_STATE_HOME/vim/viminfo"
-
-# --- OS & Machine Layers ------------------
-
-# shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_OS
-[[ -f "$XDG_CONFIG_HOME/shell/env.${DOTFILES_OS}.sh" ]] && source "$XDG_CONFIG_HOME/shell/env.${DOTFILES_OS}.sh"
-# shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_MACHINE
-[[ -f "$XDG_CONFIG_HOME/shell/env.${DOTFILES_MACHINE}.sh" ]] && source "$XDG_CONFIG_HOME/shell/env.${DOTFILES_MACHINE}.sh"

@@ -45,7 +45,7 @@ When adding a new CLI tool or runtime:
    Machine-global packages live in `global/config.toml`;
    macOS-only packages in `global/config.macos.toml`;
    per-machine packages in `global/config.<machine>.toml`
-   (both auto-loaded via `auto_env`/`MISE_ENV` — see `global/miserc.toml`).
+   (loaded by `auto_env` and by the machine layer in the untracked `miserc.local.toml` — see `global/miserc.toml`).
    mise pours Homebrew bottles directly (no `brew` needed);
    install with `mise bootstrap packages install` (wired into `install:mise:system-packages`).
 3. **GUI casks** —
@@ -150,6 +150,7 @@ The repo's own entries go only where the standards' `setup.md` reserves:
 - **`.config/hk.d/project.pkl`** — `notOurs` (`cmux/`, `obsidian/`, and `shell/zsh/`, since shfmt/shellcheck can't read zsh).
 - **`.typos.toml`** — the spelling allow-list.
 - **`.config/mise/config.toml`** — the unit pins and the tools they pin.
+- **`.config/miserc.toml`** — no unit ships one; it keeps a checkout's `global/` modules out of project discovery.
 
 Run the pipeline through its tasks, never `hk` directly:
 `lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree,

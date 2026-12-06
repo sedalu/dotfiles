@@ -21,10 +21,6 @@
 # This covers the edge case of a non-login bash shell in a clean environment
 # (containers, `env -i bash`, etc.).
 if [[ -z "$HOMEBREW_PREFIX" ]]; then
-	if [[ -f "$HOME/.dotfiles" ]]; then
-		# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
-		source "$HOME/.dotfiles"
-	fi
 	source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
 fi
 

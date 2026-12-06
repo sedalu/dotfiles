@@ -17,15 +17,7 @@ Bootstrap dotfiles on a fresh machine
 
 ### Arguments
 
-- **`[repo-url]`** — URL of the dotfiles git repository (or set DOTFILES_REPO in ~/.dotfiles)
-
-## `check`
-
-- Depends: lint:all
-
-- **Usage:** `check`
-
-Run every check CI runs: the whole tree's lint
+- **`[repo-url]`** — URL of the dotfiles git repository (or set DOTFILES_REPO)
 
 ## `check:standards`
 
@@ -38,32 +30,6 @@ Fail while a file a standards unit installed differs from the unit — see setup
 - **Usage:** `doctor`
 
 Run all dotfiles health checks
-
-## `fix`
-
-- Depends: fix:staged
-
-- **Usage:** `fix`
-
-Fix the default scope — the staged set
-
-## `fix:all`
-
-- **Usage:** `fix:all`
-
-Fix the whole tree
-
-## `fix:pr`
-
-- **Usage:** `fix:pr`
-
-Fix the diff against the default branch
-
-## `fix:staged`
-
-- **Usage:** `fix:staged`
-
-Fix the staged set
 
 ## `generate:macos`
 
@@ -83,37 +49,11 @@ Regenerate the task reference in docs/TASKS.md
 
 Install dotfiles
 
-## `lint`
-
-- Depends: lint:staged
-
-- **Usage:** `lint`
-
-Lint the default scope — the staged set
-
-## `lint:all`
-
-- **Usage:** `lint:all`
-
-Lint the whole tree — what CI runs
-
-## `lint:pr`
-
-- **Usage:** `lint:pr`
-
-Lint the diff against the default branch
-
-## `lint:staged`
-
-- **Usage:** `lint:staged`
-
-Lint the staged set
-
 ## `machine`
 
 - **Usage:** `machine`
 
-Set machine name (OS hostname + DOTFILES_MACHINE)
+Set machine name (OS hostname + mise machine layer)
 
 ## `ref:get`
 

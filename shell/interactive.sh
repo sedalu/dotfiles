@@ -83,10 +83,3 @@ if [[ -n "${CMUX_SURFACE_ID:-}" ]]; then
 		fi
 	}
 fi
-
-# --- OS & Machine Layers ------------------
-
-# shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_OS
-[[ -f "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_OS}.sh" ]] && source "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_OS}.sh"
-# shellcheck source=/dev/null  # path resolved at runtime from $DOTFILES_MACHINE
-[[ -f "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_MACHINE}.sh" ]] && source "$XDG_CONFIG_HOME/shell/interactive.${DOTFILES_MACHINE}.sh"

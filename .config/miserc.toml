@@ -1,0 +1,6 @@
+# Read from any directory inside this checkout, before mise loads config.
+# A module's global/conf.d/<app>/mise.toml matches mise's project config pattern,
+# so from inside this checkout's global/ mise would find it as an untrusted project config, and fail.
+# A project's list adds to the global one, and resolves from this file's directory, hence the ../.
+# The trailing /** matters: a glob, unlike a plain path, matches only what it names.
+ignored_config_paths = ["../global/**"]

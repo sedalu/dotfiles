@@ -1,21 +1,14 @@
 #!/usr/bin/env bash
 #MISE description="Bootstrap dotfiles on a fresh machine"
-#USAGE arg "[repo-url]" help="URL of the dotfiles git repository (or set DOTFILES_REPO in ~/.dotfiles)"
+#USAGE arg "[repo-url]" help="URL of the dotfiles git repository (or set DOTFILES_REPO)"
 
 set -euo pipefail
 
 # --- config ----------------------------
-# Load user overrides for DOTFILES_REPO, DOTFILES_DIR, etc. if present.
-if [[ -f "$HOME/.dotfiles" ]]; then
-	# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
-	source "$HOME/.dotfiles"
-	echo "Loaded overrides from ~/.dotfiles."
-fi
-
 # Git repository URL for the dotfiles.
 DOTFILES_REPO="${1:-${DOTFILES_REPO:?Usage: bootstrap <repo-url>}}"
 # The system checkout, which ~/.config/mise links into and every deployed file is copied from.
-export DOTFILES_DIR="${DOTFILES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles}"
+export DOTFILES_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles"
 # Path where the mise installer script will place the binary.
 MISE_INSTALL_PATH="${MISE_INSTALL_PATH:-$HOME/.local/bin/mise}"
 
@@ -58,23 +51,20 @@ fi
 # The remaining steps are this checkout's tasks.
 cd "$DOTFILES_DIR"
 
-# --- machine name ----------------------
-echo "🖥  Setting machine name..."
-if command -v mise &>/dev/null; then
-	mise trust --quiet .config/mise/config.toml
-	mise run machine
-else
-	"$DOTFILES_DIR/.config/mise/tasks/machine"
-fi
-
-# --- install ---------------------------
-echo "📦 Installing tools and packages..."
-
+# --- mise ------------------------------
+# The machine task saves its layer with mise, so mise comes first.
 if ! command -v mise &>/dev/null; then
 	"$DOTFILES_DIR/.config/mise/tasks/install/mise/_default"
 fi
-
 mise trust --quiet .config/mise/config.toml
+
+# --- machine name ----------------------
+# Before install, so the machine layer's packages and files install with the rest.
+echo "🖥  Setting machine name..."
+mise run machine
+
+# --- install ---------------------------
+echo "📦 Installing tools and packages..."
 mise run install
 echo "✔ Done."
 

@@ -18,10 +18,6 @@
 # Note: this file explicitly sources .bashrc so interactive login shells
 #       (e.g. macOS Terminal.app, which opens login shells) get interactive config.
 
-if [[ -f "$HOME/.dotfiles" ]]; then
-	# shellcheck source=/dev/null  # machine-local overrides, not part of the repo
-	source "$HOME/.dotfiles"
-fi
 source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
 
 # Ensure state dirs exist.

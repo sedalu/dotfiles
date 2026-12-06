@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-[[ "${DOTFILES_OS:-}" != "darwin" ]] && exit 0
+[[ "$(uname -s)" != "Darwin" ]] && exit 0
 
 # --- doctor -----------------------------
 

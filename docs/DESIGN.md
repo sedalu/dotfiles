@@ -52,17 +52,13 @@ Set unconditionally in `shell/env.sh` — always `$HOME/.config`, etc.
 | `XDG_DATA_HOME`    | `$HOME/.local/share` |
 | `XDG_STATE_HOME`   | `$HOME/.local/state` |
 
-### DOTFILES_* Variables
+### DOTFILES_DIR
 
-Set conditionally in `shell/env.sh` using `${VAR:-default}`,
-so values from `~/.dotfiles` take precedence.
-
-| Variable           | Default                                          | Purpose                |
-| ------------------ | ------------------------------------------------ | ---------------------- |
-| `DOTFILES_DIR`     | `$XDG_DATA_HOME/dotfiles`                        | System checkout        |
-| `DOTFILES_MACHINE` | Normalized hostname (see §5)                     | Machine identifier     |
-| `DOTFILES_OS`      | `uname -s` lowercased                            | OS identifier          |
-| `DOTFILES_SHELL`   | `basename $SHELL`                                | Default shell name     |
+`shell/env.sh` sets `DOTFILES_DIR` to the system checkout, `$XDG_DATA_HOME/dotfiles`,
+for the hooks and tasks that still reach into it.
+It is the only `DOTFILES_*` variable left:
+the OS and the machine are mise's layers (§4, §5), not variables,
+and it goes once its callers name `~/.config/mise/libexec/…` instead.
 
 ### Reference Repos
 
@@ -70,8 +66,8 @@ so values from `~/.dotfiles` take precedence.
 | ---------------- | ---------------------- | ------------------------------------ |
 | `REF_REPOS_DIR`  | `$XDG_CACHE_HOME/ref`  | Upstream checkouts for source lookup |
 
-Set conditionally like the `DOTFILES_*` vars,
-so `~/.dotfiles` can move it.
+Set conditionally in `shell/env.sh` with `${REF_REPOS_DIR:-…}`,
+so the environment can move it.
 The tree is keyed by remote as `<host>/<owner>/<repo>`,
 which makes the path derivable from a clone URL rather than a name someone picked,
 so two projects sharing a name cannot collide.
@@ -83,42 +79,21 @@ nothing is seeded,
 and repos arrive on demand through `ref:get` when a question needs them.
 That also keeps hundreds of megabytes of upstream git history out of Time Machine.
 
-### Override Mechanism
-
-`~/.dotfiles` is sourced at the top of `env.sh` (and at the top of `.bash_profile` / `.zshenv`).
-The layering is:
-
-1. `~/.dotfiles` — user overrides (optional file)
-2. XDG vars — set unconditionally (not overridable)
-3. `DOTFILES_*` vars — conditional (`${VAR:-default}`), reference XDG values
-
-Example: setting `DOTFILES_DIR=/other/path` in `~/.dotfiles` works
-because the `${DOTFILES_DIR:-$XDG_DATA_HOME/dotfiles}` expression sees it's already set and skips the default.
-
 ## 3. Shell Load Order
 
-The shell config is split into two shared files, each with optional OS and machine layers:
+The shell config is split into two shared files:
 
 - **`shell/env.sh`** — environment variables only
   (sourced by both `.zshenv` and `bash_env`)
 - **`shell/interactive.sh`** — aliases, functions, pager/fzf config
   (sourced by both `.zshrc` and `.bashrc`)
 
-Each file sources optional layers at the end (Global → OS → Machine):
-
-1. `shell/{env,interactive}.sh` — base (always loaded)
-2. `shell/{env,interactive}.${DOTFILES_OS}.sh` — OS-specific (if exists)
-3. `shell/{env,interactive}.${DOTFILES_MACHINE}.sh` — machine-specific (if exists)
-
 ### Bash Chain
 
 ```text
 .bash_profile
-├── source ~/.dotfiles          (if exists)
 ├── source bash_env
-│   └── source env.sh           (XDG, PATH, DOTFILES_*)
-│       ├── source env.${OS}.sh        (if exists)
-│       └── source env.${MACHINE}.sh   (if exists)
+│   └── source env.sh           (XDG, PATH, DOTFILES_DIR)
 ├── mkdir state/cache dirs
 ├── export BASH_ENV=bash_env    (non-interactive inheritance)
 └── source .bashrc
@@ -128,18 +103,13 @@ Each file sources optional layers at the end (Global → OS → Machine):
     ├── _cached_source: fnox, fzf, starship, zoxide
     ├── history, completions, options, keybindings
     └── source interactive.sh
-        ├── source interactive.${OS}.sh        (if exists)
-        └── source interactive.${MACHINE}.sh   (if exists)
 ```
 
 ### Zsh Chain
 
 ```text
 .zshenv
-├── source ~/.dotfiles          (if exists)
-├── source env.sh               (XDG, PATH, DOTFILES_*)
-│   ├── source env.${OS}.sh        (if exists)
-│   └── source env.${MACHINE}.sh   (if exists)
+├── source env.sh               (XDG, PATH, DOTFILES_DIR)
 ├── export ZDOTDIR=shell/zsh
 ├── mkdir state/cache dirs
 └── export HISTFILE
@@ -151,8 +121,6 @@ Each file sources optional layers at the end (Global → OS → Machine):
 ├── _cached_source: zoxide
 ├── options, keybindings
 └── source interactive.sh
-    ├── source interactive.${OS}.sh        (if exists)
-    └── source interactive.${MACHINE}.sh   (if exists)
 ```
 
 ### Key Mechanisms
@@ -169,8 +137,6 @@ Avoids subprocess overhead on every shell start.
 
 ## 4. OS-Specific Variations
 
-`DOTFILES_OS` is derived from `uname -s` lowercased (`darwin`, `linux`).
-
 | Concern              | macOS                                                           | Linux                          |
 | -------------------- | --------------------------------------------------------------- | ------------------------------ |
 | Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                                 | `/home/linuxbrew/.linuxbrew`   |
@@ -184,17 +150,29 @@ Avoids subprocess overhead on every shell start.
 
 Homebrew paths are hardcoded in `env.sh` to avoid a `brew shellenv` subprocess on every shell start.
 
-OS-specific shell layers (`shell/env.${DOTFILES_OS}.sh`, `shell/interactive.${DOTFILES_OS}.sh`)
-are sourced at the end of their base files when present.
-See §3 for the full load order.
+The shell files have no OS layer of their own:
+what differs by OS is branched inline, as the Homebrew prefix is, by which prefix exists.
 
 ## 5. Machine-Specific Variations
 
-`DOTFILES_MACHINE` is derived from the normalized hostname or overridden via `~/.dotfiles`.
+The machine layer is mise's, not the shell's.
+`~/.config/mise/miserc.local.toml`, untracked, holds `env = ["<machine>"]`,
+so mise loads `global/config.<machine>.toml` on top of the base and OS layers,
+in every context — cron, launchd, and `env -i` included.
+`auto_env = true` in `global/miserc.toml` loads the OS layer, `config.<os>.toml` (e.g. `config.macos.toml`).
+The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.macos.defaults]` tables all union across whichever files load —
+the native equivalent of the old `Brewfile.${MACHINE}`, `symlinks.${MACHINE}.sh`, and `settings.${MACHINE}.sh` sidecars.
+
+The layer is chosen once, by the `machine` task,
+which sets the OS hostname and runs `mise -E <machine> bootstrap --save-env --only files`
+to write `miserc.local.toml`.
+Nothing derives the machine name from the hostname at runtime;
+`doctor:machine` only checks that the two agree.
 
 ### Hostname Normalization
 
-Defined in `lib/dotfiles/hostname.sh:normalize_hostname`:
+Defined in `lib/dotfiles/hostname.sh:normalize_hostname`,
+which the `machine` task applies to the name it is given:
 
 1. Lowercase
 2. Non-alphanumeric characters → hyphens
@@ -203,29 +181,11 @@ Defined in `lib/dotfiles/hostname.sh:normalize_hostname`:
 
 Example: `My-MacBook Pro (2)` → `my-macbook-pro-2`
 
-### Sidecar Pattern
-
-Machine-specific config files are loaded alongside base config when a sidecar file matching the machine name exists:
-
-| Base file              | Sidecar pattern                   | Example                  |
-| ---------------------- | --------------------------------- | ------------------------ |
-| `shell/env.sh`         | `shell/env.${MACHINE}.sh`         | `env.caladan.sh`         |
-| `shell/interactive.sh` | `shell/interactive.${MACHINE}.sh` | `interactive.caladan.sh` |
-| `global/config.toml`   | `global/config.${MACHINE}.toml`   | `config.caladan.toml`    |
-
-The `global/config.${MACHINE}.toml` layer is loaded by mise itself, not a shell `source`:
-`global/miserc.toml` sets `env = ["{{ env.DOTFILES_MACHINE }}"]` so mise loads `config.<machine>.toml`,
-and `auto_env = true` additionally loads the per-OS `config.${DOTFILES_OS}.toml` (e.g. `config.macos.toml`).
-The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.macos.defaults]` tables all union across whichever files load —
-the native equivalent of the old `Brewfile.${MACHINE}`, `symlinks.${MACHINE}.sh`, and `settings.${MACHINE}.sh` sidecars.
-
 Example: `config.caladan.toml` adds `~/Downloads` → iCloud Drive Downloads to `[dotfiles]`,
 the Obsidian and Steam GUI apps to `[tools]` (installed from their DMGs via the `install-app` hook),
 and caladan's scalar preferences (24-hour clock, menu-bar clock options, …) to `[bootstrap.macos.defaults]`.
 
 ## 6. Shell-Specific Variations
-
-`DOTFILES_SHELL` is derived from `basename $SHELL` (`bash`, `zsh`).
 
 ### Separate Directories
 
@@ -254,10 +214,10 @@ Created by `lib/dotfiles/dirs.sh` and verified by `doctor:dirs`:
 The `lib/dotfiles/` directory contains shared definitions sourced by multiple tasks.
 This ensures install tasks create exactly what doctor tasks verify — same definitions, different operations.
 
-| Library file        | Defines                                     | Used by                                  |
-| ------------------- | ------------------------------------------- | ---------------------------------------- |
-| `dirs.sh`           | XDG directories to create/verify            | install:dirs, doctor:dirs                |
-| `hostname.sh`       | `get_hostname`, `normalize_hostname`        | machine, doctor:machine                  |
+| Library file  | Defines                                             | Used by                   |
+| ------------- | --------------------------------------------------- | ------------------------- |
+| `dirs.sh`     | XDG directories to create/verify                    | install:dirs, doctor:dirs |
+| `hostname.sh` | `get_hostname`, `normalize_hostname`, `get_machine` | machine, doctor:machine   |
 
 Go's environment file, formerly defined here via `go.sh` and written by `go env -w`,
 is now a declarative `[dotfiles]` template (§8) —
@@ -287,7 +247,7 @@ macOS configuration is split by what mise can express:
 and restarts only the apps whose domains actually changed —
 write-domains from mise `status` (taken before apply), delete-domains from a before/after snapshot.
 `doctor:macos` gates on `status --missing`, then checks each catalog key is absent.
-Per-machine reset-catalog deletes are still supported via an optional `lib/dotfiles/macos-settings.${MACHINE}.sh` sidecar (none currently).
+The catalog has no per-machine sidecar: a machine's own keys go in its `[bootstrap.macos.defaults]`.
 Symlinks are likewise declared in `[dotfiles]` (see §8).
 
 The **login shell** is a separate `[bootstrap.user]` concern, declared in `config.macos.toml`
@@ -465,14 +425,13 @@ doctor
 
 Full fresh-machine sequence (`.config/mise/tasks/bootstrap`):
 
-1. Load `~/.dotfiles` overrides
-2. Clone the repo to `$DOTFILES_DIR`
-3. Source `env.sh` directly from the checkout
-4. Link `~/.config/mise` to `$DOTFILES_DIR/global`
-5. Run `machine` (interactive hostname setup)
-6. Install mise if missing
-7. Trust the checkout's project config and run `install`
-8. Run `doctor` to verify
+1. Clone the repo to `$DOTFILES_DIR`
+2. Source `env.sh` directly from the checkout
+3. Link `~/.config/mise` to `$DOTFILES_DIR/global`
+4. Install mise if missing, and trust the checkout's project config
+5. Run `machine` (interactive hostname setup, and the machine layer)
+6. Run `install`
+7. Run `doctor` to verify
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 

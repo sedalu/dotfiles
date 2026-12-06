@@ -41,7 +41,9 @@ git clone https://github.com/<user>/dotfiles.git ~/.local/share/dotfiles
 ```
 
 The bootstrap script clones the system checkout, links `~/.config/mise` to its `global/`,
-installs mise, deploys every file, installs tools and packages, and runs `doctor`.
+installs mise, names the machine, deploys every file, installs tools and packages, and runs `doctor`.
+Naming the machine selects its mise layer, `global/config.<machine>.toml`,
+by writing `env = ["<machine>"]` to the untracked `~/.config/mise/miserc.local.toml`.
 Open a new shell afterwards to pick up the environment.
 
 ### Making changes
