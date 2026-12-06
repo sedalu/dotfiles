@@ -1,8 +1,26 @@
 # Design, reimagined
 
 A greenfield design for this dotfiles repo,
-built on what mise does natively as of 2026.11.15.
-It describes the target system, not a path to it from the current repo.
+built on what mise does natively as of 2026.12.4
+and on the boldlygo standards as of their `base-v0.3.0` unit.
+It describes the target system, not a path to it from the current repo;
+[`MIGRATION.md`](MIGRATION.md) is that path.
+
+The repo has two subjects,
+and §4–§12 each cover one of them:
+
+|                    | The deployed configuration                          | The repo's own tooling                                   |
+| ------------------ | --------------------------------------------------- | -------------------------------------------------------- |
+| What it is         | `global/`: what every machine runs                  | Everything else: what lints, checks, and builds the repo |
+| Where it runs      | On each machine, through `~/.config/mise`           | In the dev clone and in CI                               |
+| Tool versions      | `latest`, with no lockfile                          | Exact pins, locked                                       |
+| What moves them    | Each machine, on every sync (§9)                    | Renovate pull requests                                   |
+| The standards      | Ships the machine setup they ask for (hk, fnox, git) | Takes their units by pin, unedited                       |
+| Sections           | §4–§11                                              | §12                                                      |
+
+Neither subject reaches into the other.
+Renovate finds nothing to move under `global/`,
+and nothing a machine does when it upgrades writes to the repo.
 
 ## 1. Goals
 
@@ -12,37 +30,53 @@ It describes the target system, not a path to it from the current repo.
 2. **Declare once, converge, detect drift.**
    Applying is idempotent,
    and the health check reads the same declarations the apply wrote from.
-3. **mise is the control plane.**
-   Tools, packages, apps, files, preferences, the git config, services, the login shell, and tasks are mise declarations.
+3. **Machines keep themselves current, and report back.**
+   Each machine applies new commits on `main` on its own when it is safe to,
+   and turns what changed on the machine into a pull request,
+   so the repo and every machine converge without anyone remembering to.
+4. **mise is the control plane.**
+   Tools, packages, apps, files, preferences, the git and SSH config, services, the login shell, and tasks are mise declarations.
    Custom code exists only for a gap mise cannot express, and §13 names every one.
-4. **XDG-clean `$HOME`.**
+5. **XDG-clean `$HOME`.**
    Nothing lives in `$HOME` that a tool can be told to put elsewhere,
    and each relocated path is classified by its data: config, data, state, or cache.
-5. **Layered variation: base → OS → machine.**
+6. **Layered variation: base → OS → machine.**
    Targets are Apple Silicon macOS and Linux desktops.
+   A shared machine, such as the family Mac mini, is configured through its admin account alone (§6).
    The Linux distribution is not yet chosen.
-6. **zsh is the interactive shell; bash runs scripts.**
+7. **zsh is the interactive shell; bash runs scripts.**
    Both get the environment and the tools,
    interactive or not.
-7. **No secret is ever committed.**
+8. **No secret is ever committed.**
    fnox holds secrets, and gitleaks scans every committed line.
-8. **App-owned files are never fought.**
+9. **App-owned files are never fought.**
    The repo holds only what we author,
    including just our keys of a file an app also writes.
-9. **The repo meets the boldlygo standards.**
-   Its own tooling follows them;
-   the configuration it ships answers to the machine that uses it.
-10. **Workstation tools track `latest`; the pipeline's tools are pinned.**
-    Updating a machine never writes to the repo.
-11. **Cross-project tooling ships here.**
+10. **The repo meets the boldlygo standards.**
+    Its own tooling takes the standards' units by pin and passes `check:standards` (§12).
+    The configuration it deploys sets each machine up as the standards ask —
+    `hk install --global`'s hooks, fnox for secrets, the git defaults —
+    and otherwise answers to the machine that uses it.
+    One deliberate departure:
+    `tooling.md` keeps a personal global config at the minor line,
+    and this one tracks `latest` (goal 11).
+11. **Machines run the latest; the repo's tooling is pinned.**
+    Every tool and package a machine installs is declared at `latest`,
+    and each machine upgrades itself on every sync (§9).
+    Machines may briefly differ in what they run, and nothing records it,
+    because nothing is built from a workstation.
+    The repo's own tooling is the opposite:
+    exact pins in a lockfile, moved only by Renovate pull requests.
+12. **Cross-project tooling ships here.**
     Global `worktree:*` and `ref:*` tasks, and the Claude Code configuration.
-12. **Fewer symlinks.**
+13. **Fewer symlinks.**
     A direction, not a rule:
     a link is used where it is the right tool, and nowhere by default.
 
 Servers, VMs, and containers are out of scope.
 The homelab org manages those with the same mise vocabulary,
-as `boldlygo/images` already does for container images.
+as `boldlygo/images` already does for container images,
+and is where mise's pull mode and `bootstrap remote` belong (§9).
 
 ## 2. Principles
 
@@ -63,34 +97,46 @@ as `boldlygo/images` already does for container images.
 - **Hooks are idempotent and cheap.**
   mise runs every hook on every bootstrap,
   so each one tests before it changes anything.
-- **mise 2026.11.15 is the floor.**
+- **Automation never overwrites what a person changed, until a review decides it.**
+  An unattended run captures a change made on the machine and proposes it before it applies anything,
+  and stops rather than overwrite it.
+  Once the proposal closes, merged or not, `main` wins on that machine.
+- **mise 2026.12.4 is the floor.**
   `min_version` in the base config enforces it.
 
 ## 3. Layout
 
 ```text
 ~/.local/share/dotfiles/           the checkout
+│
+│  The deployed configuration (§4–§11)
 ├── global/                        ← ~/.config/mise links here
 │   ├── miserc.toml                auto_env, ignored_config_paths
-│   ├── config.toml                settings, and tools that have no files to deploy
+│   ├── config.toml                settings, and tools that deploy no files
 │   ├── config.macos.toml          macOS-wide packages, preferences, login items
 │   ├── config.linux.toml          Linux-wide packages
 │   ├── config.caladan.toml        one file per machine
+│   ├── config.<mini>.toml         the family Mac mini
 │   ├── conf.d/
+│   │   ├── dotfiles/              the sync agent and its health checks
 │   │   ├── zsh/                   one folder per app
 │   │   │   ├── mise.toml
 │   │   │   ├── zshenv
 │   │   │   ├── zprofile
 │   │   │   └── zshrc
 │   │   ├── git/
+│   │   ├── ssh/
 │   │   ├── helix/
 │   │   ├── claude/
 │   │   └── …
-│   ├── libexec/                   executables that hooks and checks call
+│   ├── libexec/                   executables that hooks, checks, and tasks call
 │   └── tasks/                     global tasks
-├── .config/                       the repo's own tooling, per the standards
+│
+│  The repo's own tooling (§12)
+├── .config/                       mise, hk, and linter configs, from the standards' units
 ├── .claude/                       CLAUDE.md for working in this repo
-├── .forgejo/                      the pipeline workflow and the Renovate config
+├── .forgejo/                      the units' workflows and the Renovate config
+├── .typos.toml                    the repo's spelling allow-lists
 ├── docs/
 └── README.md
 ```
@@ -106,7 +152,8 @@ Changes are made in the dev clone, `~/Projects/dotfiles`, a worktree project lik
 and reach `main` by pull request.
 mise writes its global config into the checkout whenever `mise use -g` or `mise settings set` runs,
 so those leave it dirty;
-the health check reports that, and the change is redone in the dev clone.
+the sync agent turns that into a pull request (§9),
+and the checkout stays dirty only until `main` carries the change.
 
 `~/.config` is not a repository.
 It is a plain directory of deployed files and app-written state,
@@ -119,15 +166,9 @@ mise searches for those names as *project* config from any directory at or below
 and a project config found there outranks the repo's own pinned tools.
 `global/` matches no project pattern,
 so the global config and the repo's pipeline never see each other.
-
-### The repo's own tooling
-
-The checkout is a standards repo whose subject is `global/`.
-`.config/` holds its pipeline exactly as `setup.md` in the standards lays out:
-`.config/mise/config.toml` with `conf.d/` fragments per file type and a committed `mise.lock`,
-`.config/hk.pkl` with `hk.d/` modules,
-and the linter sidecars.
-`README.md`, `.claude/CLAUDE.md`, and `docs/` divide as `documentation.md` describes.
+The two subjects meet only in the checkout:
+the repo's tooling lints `global/` as its source,
+and never installs or runs it.
 
 ## 4. How mise loads it
 
@@ -158,16 +199,17 @@ Keep mise's data, state, and cache directories at their defaults for the same re
 `auto_env` also matches `macos-arm64`, `linux-x64`, and `linux-arm64`,
 for the rare entry that depends on architecture.
 Set it explicitly:
-mise warns about the implicit value from 2026.12.0 and turns it on by default in 2027.6.0.
+mise has warned about the implicit value since 2026.12.0, and turns it on by default in 2027.6.0.
 
 The machine layer is chosen once, at bootstrap,
 by `mise -E <machine> bootstrap … --save-env`,
 which writes `env = ["<machine>"]` to `~/.config/mise/miserc.local.toml`.
 It names the machine it sits on,
-so the standards' base `.gitignore` already keeps it out through `*.local.*`.
+so the base unit's `.config/.gitignore` and the repo's own `*.local.*` keep it out.
 mise reads it in every context,
 so the machine layer holds under cron, launchd, and `env -i` alike —
-which an exported variable cannot promise.
+which an exported variable cannot promise,
+and which the sync agent (§9) depends on.
 
 mise derives no machine name from the hostname,
 and nothing in this design derives one either.
@@ -192,6 +234,7 @@ zsh = "latest"
 
 [bootstrap.repos."{{ xdg_data_home }}/zsh/plugins/fzf-tab"]
 url = "https://github.com/Aloxaf/fzf-tab.git"
+optional = true
 ```
 
 The unprefixed `zsh` key installs through Homebrew on macOS and the distribution's manager on Linux (§6),
@@ -203,14 +246,15 @@ Machine-wide declarations that belong to no app go in `config.<machine>.toml`.
 Source files carry no leading dot — `zshrc`, not `.zshrc` —
 so the module reads plainly and no file is hidden from a listing.
 
-Tools that deploy no files stay in `config.toml`.
+Tools that deploy no files go in `config.toml`'s `[tools]`,
+the file `mise use -g` writes to,
+so a tool added on a machine lands where it would have been declared.
 A tool gains a folder when it gains a file.
 
 ### Module files are not project configs
 
 A module's `mise.toml` also matches mise's project config pattern.
-From a directory inside `global/`, mise would load it a second time, as project config,
-and a mise command typed in a terminal trusts it without asking.
+From a directory inside `global/`, mise would load it a second time, as project config.
 `miserc.toml` keeps the whole tree out of project discovery:
 
 ```toml
@@ -230,6 +274,7 @@ since only that file and the environment may name a path that global config also
 - `[dotfiles]` entries merge by target.
   A more local entry replaces the whole entry,
   and `enabled = false` drops an inherited one.
+- `[bootstrap.ssh.config]` entries merge by Host pattern, the most local whole.
 - Hooks from every loaded file run, global config first.
 - `[bootstrap] dotfile_groups` stays unset, so every declared group applies.
   Setting it in any layer would replace the list from every other layer.
@@ -237,6 +282,8 @@ since only that file and the environment may name a path that global config also
 Do not use `include`.
 It cannot carry `[dotfiles]`, `[tasks]`, or `[settings]`,
 which are most of what a module declares.
+Do not use `[bootstrap].config_roots` either:
+it is deprecated, removed in 2027.3.3, and `conf.d` folders are its replacement.
 
 ## 5. Deploying files
 
@@ -263,6 +310,7 @@ Every other method is chosen deliberately, by what the target is:
 | block or line edit         | Our lines inside a text file something else owns                 | —                                                |
 | `create_if_missing`        | A file seeded once, then owned by the machine                    | `~/.config/git/config`, seeded empty             |
 | `[bootstrap.settings.git]` | Our keys in the global git config                                | `init.defaultBranch`                             |
+| `[bootstrap.ssh.config]`   | Our `Host` entries in `~/.ssh/config`                            | the forge                                        |
 | `fnox`                     | A file that carries a secret                                     | a registry token file                            |
 | `symlink`                  | A target that must point outside the checkout                    | `~/Downloads` → iCloud Drive                     |
 | `absent`                   | A file a tool drops in `$HOME` despite its XDG redirect          | `~/.lesshst`, `~/.viminfo`                       |
@@ -278,31 +326,33 @@ Every other method is chosen deliberately, by what the target is:
   so its working tree can be mid-edit without the machine noticing.
 - A live edit is drift.
   `mise dot status` reports it,
-  and the health check fails on it until it is resolved.
+  the health check fails on it,
+  and the sync agent captures it (§9).
 
 ### The edit loop
 
-- **Change a file:** edit its source in the checkout,
-  review with `mise dot diff`,
-  then deploy with `mise dot apply`.
-- **Keep a change made in place:** `mise dot add --changed` copies edited targets back into their sources.
-  It refuses templates; edit a template's source instead.
-- **Discard a change made in place:** `mise dot apply` overwrites it.
+- **Change a file:** edit its source in the dev clone, and merge it;
+  every machine applies it on its next sync.
+  To try it first, edit the deployed copy and let the sync agent capture it.
+- **Keep a change made in place:** nothing to do;
+  the sync agent copies it back with `mise dot add --changed` and opens a pull request.
+  It refuses templates, which the agent reports instead; edit a template's source.
+- **Discard a change made in place:** close its sync pull request,
+  and the next run puts `main`'s version back;
+  or `mise dot apply` overwrites it at once, attended.
 
 mise guards a copy edited in place as it guards a template.
 An attended apply warns before overwriting one,
 and marks it in the confirmation list, which defaults to No.
 An apply without a terminal refuses to overwrite one unless it is given `--yes`,
 and with `--yes` it overwrites without asking.
-So no apply that may meet a live edit passes `--yes`:
-`dotfiles:update` runs attended (§9),
-and a person resolves each edit it marks.
+So the sync agent passes `--yes` only after it has found no live edit (§9).
 
 ### Trees
 
 A tree we author whole is a copy group,
 because a directory `copy` entry adds files and never removes them,
-while a group records what it deployed and prunes a file that leaves the tree:
+while a group records what it deployed and prunes a file that leaves the tree.
 
 A module whose files all deploy under one directory is one group,
 named after its folder:
@@ -331,7 +381,8 @@ and `{#` occurs in ordinary bash as `${#var}`.
 
 Templates never call `exec()`.
 `status` and `diff` render templates,
-so a command in a template runs on every health check.
+so a command in a template runs on every health check,
+and a config that calls `exec()` leaves `mise bootstrap status --last-applied` without counts.
 
 ### App-owned files
 
@@ -370,8 +421,22 @@ so a tool that stops honoring its variable fails the health check rather than qu
 - **`[tools]` first.**
   Every CLI tool and runtime a mise backend supplies is a tool,
   which is cross-platform by construction.
+- **Everything is `latest`.**
+  `ripgrep = "latest"`, and the same for every package.
+  The global config has no lockfile,
+  and each machine's sync runs `mise bootstrap --upgrade`,
+  which moves every tool and package to its newest release (§9).
+  `mise use -g ripgrep` writes `"latest"` too, as long as the `pin` setting stays off.
+  Renovate has no part in this:
+  a version under `global/` is never a pin for it to move (§12).
+- **A hold is the exception.**
+  A tool whose newest release breaks something is held at the last line that works,
+  with a comment naming the breakage,
+  and goes back to `latest` once it is fixed.
 - **`[bootstrap.packages]` for the rest:**
   shells, git, shared libraries, GUI apps, fonts, and App Store apps.
+  Homebrew and the App Store serve only their current release anyway,
+  so a pin there would name nothing a machine could install.
 - **Shared packages are unprefixed.**
   A package both systems need, such as `zsh`, `bash`, or `git`, is a key with no manager prefix,
   in a base file.
@@ -397,11 +462,12 @@ so a tool that stops honoring its variable fails the health check rather than qu
   font-only casks install into `$XDG_DATA_HOME/fonts` on Linux.
   `config.linux.toml` runs `fc-cache` from a `post-packages` hook.
 - **App Store apps:** `mas:<id>` entries, each with the app's name as a trailing comment.
+  `mas` itself is `brew:mas` in `config.macos.toml`,
+  so it installs in the packages step, before the `mas:` entries that need it.
 
-Versions are `latest` throughout.
-`mise bootstrap --upgrade` moves packages and tools forward,
-and removing an entry never uninstalls anything:
-`mise bootstrap packages prune` removes undeclared formulae and casks.
+Removing an entry never uninstalls anything:
+`mise bootstrap packages prune` removes undeclared formulae and casks,
+and `--zap` also removes a cask's support files.
 `macos-app` has no prune,
 so an app whose entry is removed is deleted by hand.
 
@@ -410,7 +476,7 @@ so an app whose entry is removed is deleted by hand.
 A GUI app prefers `macos-app:`, backed by its official cask:
 
 ```toml
-# global/config.macos.toml
+# global/config.caladan.toml
 [bootstrap.packages."macos-app:steam"]
 cask = "steam"
 ```
@@ -424,6 +490,17 @@ Only then is the app a `brew-cask:` entry,
 as Ghostty, Obsidian, cmux, and Tailscale are.
 No app needs an install hook.
 
+### Command Line Tools
+
+```toml
+# global/config.macos.toml
+[bootstrap.macos]
+command_line_tools = true
+```
+
+mise installs the Xcode Command Line Tools headlessly, before any package,
+so a fresh Mac needs no dialog and a formula without a bottle can build.
+
 ### macOS preferences
 
 `config.macos.toml` declares preferences natively, under `[bootstrap.settings.macos]`:
@@ -431,7 +508,8 @@ No app needs an install hook.
 the named `dock`, `finder`, `keyboard`, and `trackpad` tables,
 `[bootstrap.settings.macos.dock] apps` for the Dock's contents,
 `[bootstrap.settings.macos.login_items]`,
-and `[[bootstrap.settings.macos.defaults_entries]]` for `-currentHost` and nested keys.
+and `[[bootstrap.settings.macos.defaults_entries]]` for `-currentHost` and nested keys,
+and, with `scope = "system"`, for a machine-wide preference in `/Library/Preferences`.
 A machine's own preferences go in its machine file.
 
 Two needs remain outside mise:
@@ -455,6 +533,17 @@ The reset list and the app map are a data file in `conf.d/macos/`,
 and a `[doctor.checks]` entry asserts every listed key is absent.
 
 Settings with no `defaults` equivalent are documented in `docs/macos-manual.md`.
+
+### Host state
+
+`[bootstrap.settings.macos.power]` sets `pmset` values,
+and `[bootstrap.settings.macos.expect]` declares state mise can read but not set —
+FileVault, automatic login, the screen lock —
+which `mise bootstrap` fails on, with how to fix it by hand,
+after it has applied everything else.
+Each machine file declares what that machine expects:
+caladan expects FileVault on;
+the Mac mini expects FileVault on, no automatic login, and power settings that keep it reachable.
 
 ### Login shell
 
@@ -504,22 +593,59 @@ So the module seeds the XDG file empty —
 dotfiles apply before the settings step —
 and keeps `~/.gitconfig` absent.
 
-The `hook` entries that dispatch to hk (§11) are keys in this table too.
-`hk install --global` is not used,
-since it writes keys no declaration owns.
+### The hk hooks
+
+`git.md` in the standards has every machine run `hk install --global` once.
+This repo declares exactly the keys that command writes instead,
+in the git module's `[bootstrap.settings.git]`,
+so the health check sees them and no key is unowned.
+For each event — `commit-msg`, `pre-commit`, `pre-push`, `prepare-commit-msg` — that is:
+
+```toml
+[bootstrap.settings.git]
+hook.hk-pre-commit.event = ["pre-commit"]
+hook.hk-pre-commit.command = 'test "${HK:-1}" = "0" || ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged'
+```
+
+The other events have the same shape, without `--staged`.
+The command never forwards `"$@"`:
+git passes a config-based hook its arguments itself,
+so forwarding them passes each twice.
+`generate:hk-hooks` (§12) renders these keys from `hk install --global --dry-run`,
+and a `[doctor.checks]` entry fails when the two disagree,
+so a change in hk reaches the table through a pull request rather than by surprise.
+
+### SSH
+
+`~/.ssh` is a `[bootstrap.directories]` entry at `0700`.
+`~/.ssh/config` is declared, not deployed:
+`[bootstrap.ssh.config]` writes our `Host` entries into a marked region,
+creating the file when it is missing,
+and leaves anything outside the region alone.
+Each machine has its own key,
+which a `post-dotfiles` hook generates when it is missing,
+and which never leaves the machine.
+
+A machine that accepts logins declares who may log in
+with `[bootstrap.ssh.authorized_keys.<user>]` in its machine file,
+listing other machines' public keys from `conf.d/ssh/keys/`.
+The Mac mini accepts caladan's key, so it can be reached for help without a screen.
 
 ### Services
 
 A background agent is a `[bootstrap.services.<name>]` entry with `scope = "user"`,
 which mise writes as a LaunchAgent on macOS and a systemd user unit on Linux.
-`[bootstrap.macos.launchd.agents]` and `[bootstrap.linux.systemd.units]` are for features only one platform has,
-in that platform's file.
+A scheduled job needs a calendar, which `[bootstrap.services]` does not have,
+so it is a `[bootstrap.macos.launchd.agents]` entry in a module's `mise.macos.toml`
+and a `[bootstrap.linux.systemd.units]` timer in its `mise.linux.toml`,
+both running the same command (§9).
 
 ### Repositories
 
-zsh plugins are `[bootstrap.repos]` entries in the zsh module, with no `ref`.
+zsh plugins are `[bootstrap.repos]` entries in the zsh module, with no `ref`, and `optional = true`.
 Apply clones a missing checkout and leaves an existing one alone,
 `--update` fast-forwards it,
+an unreachable plugin fails only itself, not the run,
 and status needs no network.
 
 ### Hostname
@@ -542,13 +668,22 @@ hint = "Run `mise bootstrap`."
 or the static hostname with `hostnamectl`,
 and does nothing when they already match.
 
-### SSH
+### A shared machine
 
-`~/.ssh` is a `[bootstrap.directories]` entry at `0700`,
-and `~/.ssh/config` is a copy at `0600`.
-Each machine has its own key,
-which a `post-dotfiles` hook generates when it is missing,
-and which never leaves the machine.
+The family Mac mini is configured through its admin account,
+which is the user's own and runs the same bootstrap as caladan,
+with `config.<mini>.toml` as its machine layer.
+That account owns everything machine-wide:
+the Homebrew prefix, `/Applications`, the hostname, power and host checks,
+`scope = "system"` preferences, and the sync agent.
+Family members' accounts are standard users, created by hand;
+they see the shared apps and machine-wide settings,
+and nothing deploys into their homes.
+
+The machine file differs from caladan's in what it leaves out as much as what it adds:
+no development-only apps or App Store purchases tied to one Apple ID,
+and the family's own apps instead.
+Development tools still install, for the admin account only, since they live in its home.
 
 ## 7. Shells
 
@@ -585,7 +720,7 @@ Homebrew's paths are written out rather than read from `brew shellenv`.
 | Interactive zsh or bash                   | `mise activate`: tools, `[env]`, and directory hooks      |
 | A process started from a login shell      | mise's shims, on `PATH` from `env.sh`                     |
 | Non-interactive bash                      | `BASH_ENV` → `env.sh` → shims                             |
-| A `[bootstrap.services]` agent            | its declared `command`, by absolute path                  |
+| A `[bootstrap.services]` agent or launchd job | its declared command, by absolute path                |
 | `env -i`, cron                            | an absolute path, or `PATH` set in the crontab            |
 
 mise's `[bootstrap.mise_shell_activate]` is not used.
@@ -603,13 +738,15 @@ A tool's `postinstall` runs with `MISE_GLOBAL_CONFIG_FILE` pointing at `config.t
 so a hook that calls `mise` sees no `conf.d/` and no layers.
 Hooks read `$MISE_TOOL_INSTALL_PATH` and `$MISE_TOOL_VERSION` instead,
 and never `{{ vars }}`.
+A tool whose `postinstall` leaves files behind declares a `postuninstall` that removes them.
 
 ### Completions
 
 - mise's own: `mise completion zsh --install`, and the same for bash.
 - Tools mise installs from `packslip:` — hk, fnox, usage, pitchfork — ship completions mise loads itself.
 - Every other tool's `postinstall` calls `libexec/completions`,
-  which writes into `$XDG_DATA_HOME/zsh/site-functions` and `$XDG_DATA_HOME/bash/completions`.
+  which writes into `$XDG_DATA_HOME/zsh/site-functions` and `$XDG_DATA_HOME/bash/completions`,
+  and its `postuninstall` removes them.
 
 `.zshrc` adds `$XDG_DATA_HOME/zsh/site-functions` to `fpath`
 and runs `compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"`
@@ -627,29 +764,36 @@ a script never sees one.
 
 ## 8. Secrets
 
-- fnox holds every secret:
+- fnox holds every secret, as `secrets.md` in the standards lays out:
   the macOS Keychain for secrets that never leave the machine,
   age for anything committed.
+  Every secret has `if_missing = "error"`.
+- The forge token the sync agent and `init:forge` use is `FORGEJO_TOKEN`
+  in the global fnox config's `forge` profile, in the Keychain.
 - A file that carries a secret is a `mode = "fnox"` entry.
   Its content lives in fnox, never in the repo,
   and `mise dot add` refuses to capture it.
 - A template that needs a secret declares it in `[bootstrap.secrets]`
   and runs under `fnox exec -- mise bootstrap`.
 - fnox's own config is deployed by the fnox module.
-  Its age key stays on the machine and is never deployed.
-- gitleaks scans every committed blob (§11).
+  Its age key stays on the machine and is never deployed;
+  `*.age.txt` and `age.txt` are ignored.
+- gitleaks scans every committed blob (§12).
 
 A fresh machine has an empty Keychain and no fnox until the tools phase.
 So nothing on the first bootstrap's path may need a secret:
 an entry that does is resolved before any change is made,
 and a missing value stops the whole run.
+Secret-bearing entries live in a `secrets` environment,
+which a machine adds to its `miserc.local.toml` once its Keychain holds them,
+and the sync agent stays off until then.
 
 ## 9. Lifecycle
 
 ### A fresh machine
 
 ```sh
-curl -fsSL https://mise.run | MISE_VERSION=v2026.11.15 sh
+curl -fsSL https://mise.run | MISE_VERSION=v2026.12.4 sh
 ~/.local/bin/mise -E caladan bootstrap \
   --from https://github.com/sedalu/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
@@ -663,6 +807,7 @@ mise installs git first if the machine has none,
 clones the checkout,
 creates the config link,
 saves the machine's environment,
+installs the Command Line Tools,
 and applies every part in its own order.
 
 Then, by hand:
@@ -671,20 +816,20 @@ Then, by hand:
 2. Register the machine's SSH key with the forge and with GitHub.
 3. Point `origin` at the forge:
    `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
-4. Run `dotfiles:doctor`.
+4. Store `FORGEJO_TOKEN` with `fnox set --profile forge`,
+   and add `secrets` to the machine's `env`.
+5. Run `dotfiles:doctor`.
 
 A `[doctor.checks]` entry fails until `origin` is the forge,
-so a machine left on the mirror is reported, not forgotten.
+and another until the sync agent has run once,
+so a machine left half set up is reported, not forgotten.
 
-### Applying
+### Applying by hand
 
 `mise bootstrap` applies everything;
 `mise dot apply` applies files only.
 Both list their changes and ask first when attended.
-
-### Updating
-
-`dotfiles:update`, a global task, runs one command:
+`dotfiles:update` is the attended form of the sync agent's apply:
 
 ```sh
 mise bootstrap --self-update --update --upgrade
@@ -694,22 +839,122 @@ mise bootstrap --self-update --update --upgrade
   so the run meets the floor.
 - `--update` fast-forwards the checkout before loading its config,
   then the plugin repositories.
-- `--upgrade` moves packages and tools forward.
+- `--upgrade` moves every tool and package to its newest release.
+  This is how a machine stays current;
+  nothing in the repo changes when it does.
 
-It runs attended, without `--yes`:
+It runs without `--yes`:
 the confirmation marks any copy edited in place,
 and a person decides what to keep (§5).
 It runs from `$HOME`,
 so a trusted project's own `bootstrap` task never joins the run.
-Nothing in it writes to the repo:
-it only pulls.
+
+### Syncing
+
+`dotfiles:sync`, a global task, keeps a machine and `main` converged in both directions.
+A launchd agent on macOS and a systemd timer on Linux, declared in `conf.d/dotfiles/`,
+run it daily and after login,
+as the machine's own user, with no terminal.
+Each run does four things, in order:
+
+1. **Settle.**
+   It fetches `origin`,
+   and asks the forge about the pull request it last opened, which `sync.json` records.
+   While that pull request is open, this step does nothing.
+   Once it is closed, merged or not, `main` is the answer:
+   - Each path it proposed, whose content in the checkout is still what was proposed,
+     is discarded back to `HEAD`;
+     the apply's fast-forward then brings whatever `main` holds for it.
+   - Each deployed copy or preference it captured, whose value on the machine is still what was captured,
+     is *released*:
+     capture skips it, and the apply overwrites it.
+   - The branch and its worktree are deleted.
+
+   So a rejected change is undone on the machine,
+   and a change a reviewer edited before merging arrives as they edited it.
+   A path changed again on the machine since the proposal is left alone,
+   and becomes part of the next one.
+   A released item stays released in `sync.json` until an apply succeeds.
+
+2. **Capture.**
+   It collects every change made on the machine into the checkout's working tree:
+   - live edits to deployed copies, through `mise dot add --changed`;
+   - macOS preferences declared in our config whose value the machine now differs on,
+     rewritten in the file that declares them,
+     which `mise bootstrap plan --json` names as each resource's `origin.config`;
+   - what `mise use -g` and `mise settings set` already wrote there.
+
+   A template edited in place cannot be captured;
+   the run records it as a failure and goes no further.
+
+3. **Propose.**
+   The proposal is the checkout's difference from `HEAD`.
+   Each run rebuilds `sync/<machine>` from it:
+   a fresh branch from `origin/main`, with the difference as one commit,
+   in a linked worktree under `$XDG_STATE_HOME/dotfiles/sync`.
+   If the rebuilt tree differs from the pushed one,
+   it force-pushes the branch,
+   and opens the pull request on the forge with `FORGEJO_TOKEN`, or lets the push update the open one.
+   So an open pull request stays rebased on `main` and picks up later edits,
+   and an empty proposal closes it.
+   The run records the pull request, the commit it pushed, and what it captured, in `sync.json`.
+
+   The pull request is reviewed like any other and never automerges:
+   a change made on one machine reaches the others only once someone accepts it.
+   While it is open, the checkout keeps the change as uncommitted dirt,
+   so the machine keeps behaving as it was changed to.
+
+   The agent never overwrites someone else's work on the branch.
+   If its head is not the commit the run last pushed,
+   a reviewer has pushed to it,
+   and the run leaves the branch alone until the pull request closes.
+   If the difference does not apply cleanly onto `origin/main`,
+   the run records the conflict, notifies, and leaves the pushed branch as it was.
+
+4. **Apply.**
+   If the checkout is clean,
+   and every deployed copy and preference matches its source or is released,
+   it runs `mise bootstrap --self-update --update --upgrade --yes`.
+   Otherwise it applies nothing:
+   the open sync pull request is the reason, and the run says so.
+
+`--yes` is safe there because the run has just proved that the only changes it will overwrite are ones a closed pull request settled.
+A step that needs root fails without a terminal unless `sudo` needs no password,
+and a failed apply changes nothing it had not already applied;
+the run records the failure, and the next attended `dotfiles:update` finishes it.
+
+Each run writes its outcome to `$XDG_STATE_HOME/dotfiles/sync.json`
+and posts a desktop notification only when it fails or opens a pull request.
+`dotfiles:doctor` fails when the last successful run is more than two days old.
+
+An apply upgrades the machine's tools and packages whether or not `main` moved,
+so a machine with nothing pending is never more than a day behind a release.
+Renovate's pull requests change only the repo's own tooling (§12);
+a machine pulls them with everything else and has nothing to apply from them.
+
+### Why not mise's own sync mechanisms
+
+- **Pull mode** applies a repository as a root-run *project*,
+  and loads no account's global config,
+  so it cannot keep a `~/.config/mise` that is itself the configuration.
+  It also accepts only SSH-signed commits,
+  while every merge to `main` here is a squash the forge makes.
+  It is the right tool for the homelab's fleet hosts, not for these machines.
+- **`mise bootstrap remote`** pushes a project, or adopts a repository into `~/.config/mise` itself;
+  neither keeps the checkout and its link.
+  A machine here reaches the forge on its own, so it needs no one to push to it.
+- **Dotfile history sync** (`mise dot origin set`) shares tracked files in place between machines,
+  through a repository of its own, without review.
+  It answers a different question —
+  "keep my edits identical everywhere" rather than "propose my edits to a reviewed source" —
+  and would put a second source of truth beside `main`.
 
 ### Health
 
 `dotfiles:doctor`, a global task, fails if any of these fail:
 
 1. `mise bootstrap status --missing` —
-   every declared part, tools and files included, against the machine.
+   every declared part, tools, files, and host checks included, against the machine.
 2. `mise bootstrap settings status --missing` —
    the git keys, which the command above does not check.
 3. `mise doctor project` —
@@ -722,23 +967,24 @@ The checks cover what `status` cannot see:
 | --------------------- | ------------------------ | ---------------------------------------------------------------- |
 | `hostname`            | each machine file        | the OS hostname is the machine's name                            |
 | `macos:reset-keys`    | `conf.d/macos/`          | every reset-list key is absent                                   |
-| `dotfiles:origin`     | `config.toml`            | `origin` is the forge                                            |
-| `dotfiles:config`     | `config.toml`            | `mise dot status` prints no warning                              |
+| `dotfiles:origin`     | `conf.d/dotfiles/`       | `origin` is the forge                                            |
+| `dotfiles:config`     | `conf.d/dotfiles/`       | `mise dot status` prints no warning                              |
+| `dotfiles:sync`       | `conf.d/dotfiles/`       | the sync agent last succeeded within two days                    |
+| `git:hk-hooks`        | `conf.d/git/`            | the hook keys match what `hk install --global` would write       |
 | `ssh:key`             | `conf.d/ssh/`            | the machine's key exists                                         |
 | `claude:guards`       | `conf.d/claude/`         | each Claude Code guard loads and returns the expected decision   |
 
 `dotfiles:config` exists because mise skips an invalid `[dotfiles]` entry or an unknown key with only a warning,
 which `status --missing` does not count.
 
-## 10. Tasks
-
-### Global
+## 10. Global tasks
 
 `global/tasks/` is `$MISE_CONFIG_DIR/tasks`, so its tasks run from any directory:
 
 | Task               | Does                                       |
 | ------------------ | ------------------------------------------ |
-| `dotfiles:update`  | Update this machine (§9)                   |
+| `dotfiles:sync`    | Settle, capture, propose, and apply (§9)   |
+| `dotfiles:update`  | Apply, attended (§9)                       |
 | `dotfiles:doctor`  | Check this machine (§9)                    |
 | `worktree:*`       | Drive the sibling-worktree layout          |
 | `ref:*`            | Clone and refresh reference checkouts      |
@@ -752,66 +998,7 @@ No global task is named `bootstrap`.
 mise runs a task by that name on every `mise bootstrap`,
 so imperative steps live in hooks, owned by the module they serve.
 
-### Repo
-
-`.config/mise/tasks/` holds the standards' entry points,
-visible only inside the checkout:
-
-| Task                  | Does                                                                   |
-| --------------------- | ---------------------------------------------------------------------- |
-| `check`, `fix`        | The pipeline, with `:staged`, `:all`, and `:pr` scopes                 |
-| `pre-commit`, `pre-push` | What the git hooks invoke                                           |
-| `generate`            | Every generated file, through its children                             |
-| `generate:tasks`      | `docs/TASKS.md`, global tasks included                                 |
-| `generate:macos`      | The macOS reset list's catalog data                                    |
-| `test:e2e`            | The end-to-end tier, through its children                              |
-| `test:e2e:linux`      | A fresh bootstrap of the Linux layer in a container                    |
-
-`check`, `fix`, the hook tasks, and the `generate` and `test:e2e` aggregates come from the standards' base config unchanged;
-the repo adds only children.
-
-`generate:tasks` reads `mise tasks ls --json` for both scopes,
-since `mise generate task-docs` skips global tasks.
-
-`test:e2e:linux` proves goal 1 on Linux:
-it runs the fresh-machine command against the checkout in a Linux container
-and passes only if `dotfiles:doctor` does.
-It runs on a workstation, not in CI —
-see §11.
-
-## 11. Quality pipeline
-
-The pipeline is the standards' base with the Markdown, YAML, TOML, JSON, and shell modules.
-
-- **Pins.** `.config/mise/config.toml` pins every pipeline tool exactly,
-  with `lockfile = true`, `tool_config.locked = true`,
-  and `lockfile_platforms` covering `macos-arm64`, `linux-x64`, and `linux-arm64`.
-  The workstation's `latest` tools live in `global/` and never reach this lockfile.
-- **Hooks.** The git module declares the user's git config (§6),
-  whose `hook` keys dispatch to hk for every repo on the machine,
-  with `HK_MISE=1` set in the pipeline's config.
-- **Scope.** Everything under `global/` is ours, so every formatter and linter covers it.
-  App-owned files never enter the repo,
-  so `notOurs` holds only vendor-generated output.
-  Shell steps name their files explicitly — `global/libexec/`, both task directories, and the bash and shared shell sources —
-  and zsh sources stay out, since neither shellcheck nor shfmt reads zsh.
-- **Secrets.** gitleaks runs in `git` mode, over every committed blob.
-- **CI.** `.forgejo/workflows/pipeline.yaml` is the standards' file, copied unchanged:
-  the `pipeline` workflow, whose one job, `check`, runs `lint:all` and each test tier as steps of their own
-  in the shared `forge.cloud.boldlygo.dev/boldlygo/runner` image.
-  Every tool arrives from the lockfile, and Renovate bumps the image's tag.
-  The repo releases nothing, so it has no `release` job.
-  `test:e2e` belongs off the runner,
-  since an image that already carries mise is not a fresh machine,
-  but the copied file runs it as a step;
-  how the repo keeps it off is open.
-- **Protection.** `main` on the forge requires `pipeline / check (pull_request)`,
-  so Renovate's automerge waits for the check
-  instead of merging the moment the pull request opens.
-  Nothing pushes straight to `main`; `init:forge` in the standards disables pushes to it.
-- **Renovate.** `.forgejo/renovate.json5` only extends the standards' `base.json5` preset.
-
-## 12. Claude Code
+## 11. Claude Code
 
 `~/.claude` stays Claude Code's own directory:
 its sessions, projects, and caches are app state, not configuration.
@@ -823,14 +1010,111 @@ The claude module deploys our files into it as one copy group, `claude` (§5):
 | `settings.json`                                                | a merge edit in the group, our keys |
 
 A file removed from the module leaves `~/.claude` on the next apply.
+The guards' shared library deploys with them, under `hooks/`,
+so no guard reads from the checkout.
+`settings.json` names paths with `~`, never an account's home,
+so the module serves every machine unchanged.
 
-The `claude:guards` check drives each guard end to end,
+The `claude:guards` check drives each deployed guard end to end,
 because a guard that cannot load fails open,
 and an open guard looks exactly like a session with nothing to block.
 
-Leave `skills.auto_sync` off.
-It would link packslip tools' skills into `~/.claude/skills`,
-a directory the claude module owns.
+Leave `skills.auto_sync` off, and declare no `[skills]`.
+Both would link skills into `~/.claude/skills`,
+a directory the claude module owns;
+and `[skills]` is still experimental.
+A skill we want from elsewhere is vendored into the module instead.
+
+## 12. The repo's own tooling
+
+Everything outside `global/` is the repo's own:
+what lints and checks the deployed configuration as source,
+and never runs on a machine as part of it.
+
+### Units
+
+The checkout is a standards repo whose subject is `global/`.
+It takes the `base`, `pipeline`, `toml`, `markdown`, `yaml`, `json`, and `shell` units by pin,
+as `docs/distribution.md` in the standards lays out:
+one `packslip:` tool per unit in `.config/mise/config.toml`,
+whose `postinstall` writes the unit's files into the repo,
+and Renovate moves the pins.
+Nothing a unit ships is edited here;
+the repo's own entries go in the files `setup.md` reserves for them:
+
+| File                                | Holds                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| `.config/mise/config.toml`          | The unit pins, and the repo's own tools                               |
+| `.config/mise/conf.d/~<topic>.toml` | The repo's own tasks and environment, one file per topic              |
+| `.config/mise/tasks/`               | The repo's own file tasks, each a child of a standards verb           |
+| `.config/hk.d/project.pkl`          | The repo's own hk steps, and `notOurs`                                |
+| `.typos.toml`                       | Spelling allow-lists                                                  |
+| `.gitignore`                        | The repo's own ignores                                                |
+
+`README.md`, `.claude/CLAUDE.md`, and `docs/` divide as `documentation.md` describes.
+
+### Tasks
+
+The standards' base unit supplies the verbs —
+`check`, `lint` and `fix` with their `:staged`, `:all`, and `:pr` scopes,
+`check:standards`, `generate`, `test:e2e`, and the hook tasks —
+and the repo adds only children, each joining its verb by tag:
+
+| Task                  | Tag         | Does                                                       |
+| --------------------- | ----------- | ---------------------------------------------------------- |
+| `generate:tasks`      | `generate`  | `docs/TASKS.md`, global tasks included                     |
+| `generate:macos`      | `generate`  | The macOS reset list's catalog data                        |
+| `generate:hk-hooks`   | `generate`  | The git module's hk hook keys                              |
+| `test:e2e:linux`      | `test:e2e`  | A fresh bootstrap of the Linux layer in a container        |
+
+`generate:tasks` reads `mise tasks ls --json` for both scopes,
+since `mise generate task-docs` skips global tasks.
+Its output is the repo's own, so the pipeline lints it like any other file.
+
+`test:e2e:linux` proves goal 1 on Linux:
+it runs the fresh-machine command against the checkout in a Linux container
+and passes only if `dotfiles:doctor` does.
+It is container-marked, as `testing.md` defines,
+so CI runs it wherever the runner has a container runtime,
+and reports it skipped where `CONTAINER_TESTS=off`.
+
+### Pipeline
+
+The pipeline is the standards' units, unedited, and nothing else.
+
+- **Pins.** `.config/mise/config.toml` pins every unit and every pipeline tool exactly,
+  with `lockfile = true` and `tool_config.locked = true` from the base unit,
+  and `lockfile_platforms` covering `macos-arm64`, `linux-x64`, and `linux-arm64`.
+  These are the only pinned versions in the repo;
+  nothing under `global/` reaches this lockfile.
+- **Hooks.** The pipeline runs on commit through the hk hook keys the deployed git module declares (§6),
+  which dispatch to hk for every repo on the machine,
+  with `HK_MISE=1` from the base unit.
+- **Scope.** Everything under `global/` is ours, so every formatter and linter covers it.
+  The shell unit's steps find shell files by extension, shebang, and type;
+  `project.pkl` adds a step for the extensionless bash sources,
+  and lists the zsh sources in `notOurs`, since neither shellcheck nor shfmt reads zsh.
+  App-owned files never enter the repo,
+  so `notOurs` otherwise holds only vendor-generated output.
+- **Secrets.** gitleaks runs in `git` mode, over every committed blob.
+- **CI.** `.forgejo/workflows/` holds the pipeline unit's four workflows, as shipped:
+  `pipeline.yaml`, `check.yaml`, `release.yaml`, and `deploy.yaml`,
+  in the shared `artifacts.cloud.boldlygo.dev/boldlygo/runner` image.
+  `release` and `deploy` skip themselves, since no task carries their tag.
+  Every tool arrives from the lockfile.
+- **Drift.** `check:standards`, the "Standards" step of `check`,
+  fails while a file a pinned unit installed differs from the unit.
+- **Protection.** `init:forge` from the standards' checkout sets the branch rules `git.md` names:
+  no direct pushes, by anyone,
+  `pipeline / check (pull_request)` required,
+  and squash-only merges that delete the branch.
+  So Renovate's automerge and the sync agent's pull requests both wait for the check.
+- **Renovate.** `.forgejo/renovate.json5` only extends the standards' `base.json5` preset,
+  and moves the unit pins, the pipeline tools, and the runner image.
+  Its mise manager also matches the module files under `global/conf.d/`, since they are named `mise.toml`,
+  but finds nothing there to move:
+  it skips `latest`, which is every version declared there.
+  A hold (§6) is the one value it would bump (§15.5).
 
 ## 13. Remaining custom code
 
@@ -838,6 +1122,9 @@ Each entry is a gap in mise, and is retired when mise closes it.
 
 | Gap                                                | Code                                          | Retire when mise                                     |
 | -------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------- |
+| Proposing a machine's changes as a pull request    | `dotfiles:sync`, `libexec/dotfiles-sync`      | — the pull request is this repo's own workflow       |
+| Unattended apply of a global-config checkout       | the same                                      | pulls a global-config checkout as pull mode does a project |
+| Capturing changed macOS preferences                | `libexec/macos-defaults capture`              | writes observed values back to their declaration     |
 | Keys kept at their macOS default                   | `libexec/macos-defaults`, `pre`/`post-defaults` hooks | declares an absent default                   |
 | Restarting only apps whose preferences changed     | the same                                      | restarts on change, or tells hooks what changed      |
 | Setting the hostname                               | `libexec/hostname`, a `pre-packages` hook     | manages the hostname                                 |
@@ -846,14 +1133,21 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | `fc-cache` after Linux font installs               | a `post-packages` hook                        | refreshes the font cache                             |
 | A per-machine SSH key                              | a `post-dotfiles` hook                        | never — the key is the machine's own                 |
 | Keeping git's global config in XDG                 | an empty `create_if_missing` seed, `~/.gitconfig` absent | writes the XDG file when neither exists     |
+| hk's hook keys as declarations                     | `generate:hk-hooks`, `git:hk-hooks` check     | hk emits them as data, or mise declares hk hooks     |
 | A task catalog that includes global tasks          | `generate:tasks`                              | covers global tasks in `generate task-docs`          |
 | A service that runs from a versioned install       | the Apple `container` tool's `postinstall`    | — specific to that tool                              |
+| Helix's runtime queries                            | helix's `postinstall`                         | — specific to that tool                              |
+
+User scripts — `extract`, `genpass`, `path`, `port`, and the like — are not gaps;
+they are a `bin` module, a copy group into `~/.config/bin`.
+The worktree tasks' shared library moves to `libexec/`.
 
 ## 14. Upcoming mise changes
 
 | Version    | Change                                                          | Response                                        |
 | ---------- | --------------------------------------------------------------- | ----------------------------------------------- |
-| 2026.12.0  | Warns when `auto_env` is implicit                               | set explicitly in `miserc.toml`                 |
+| 2027.3.0   | Removes `script`/`scripts` in hook tables                       | hooks use `run`                                 |
+| 2027.3.3   | Removes `[bootstrap].config_roots`                              | not used; `conf.d` folders                      |
 | 2027.4.0   | Removes Tera v1                                                 | templates are written for v2                    |
 | 2027.5.0   | Warns about macOS preferences under `[bootstrap.macos]`         | declared under `[bootstrap.settings.macos]`     |
 | 2027.6.0   | `auto_env` on by default                                        | none; already set                               |
@@ -862,30 +1156,41 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | 2028.5.0   | Stops reading macOS preferences under `[bootstrap.macos]`       | none; already moved                             |
 | announced  | `*` in dotfiles `exclude` patterns stops crossing `/`           | write `**` where a pattern spans directories    |
 
+`[bootstrap.macos] command_line_tools` is not a preference,
+and stays under `[bootstrap.macos]`.
+
 ## 15. Open questions
 
-1. **App Store apps on the first run.**
-   Packages install before tools,
-   so `mas:` entries skip on a fresh machine when `mas` comes from `[tools]`.
-   Install `mas` as `brew:mas` instead, or accept a second run?
-2. **fnox-backed files on the first run.**
-   fnox installs in the tools phase, after files deploy.
-   Gate secret-bearing entries behind an environment that a machine adds once its keys exist?
+1. **Unattended confirmation.**
+   Confirm that `mise bootstrap --yes` with no terminal and no live edit applies everything that needs no root,
+   and that a root step without passwordless `sudo` fails that step cleanly,
+   rather than the whole run before it starts.
+2. **Rewriting a declared preference.**
+   `macos-defaults capture` must edit TOML in place and keep comments.
+   Confirm `mise config set --file` reaches `[bootstrap.settings.macos]` keys,
+   or choose `tombi` or a small TOML-preserving editor.
 3. **Executable bits.**
    Confirm a copy keeps its source's mode,
    or declare `permissions` on every script a group deploys.
-4. **Renovate and module files.**
-   Its mise manager matches `mise.toml` anywhere,
-   so it reads every module's `latest` entries.
-   Confirm it skips them, or ignore `global/`.
-5. **The templated `dotfiles.root`.**
+4. **The templated `dotfiles.root`.**
    Confirm groups resolve `{{ mise_config_dir }}/conf.d` through the config link.
-6. **Workstation versions.**
-   `tooling.md` in the standards holds a personal global config to the minor line,
-   where goal 10 says `latest`.
-   Keep `latest`, or adopt minor lines?
+5. **Keeping Renovate out of `global/`.**
+   Confirm Renovate proposes nothing for `global/` while every version there is `latest`.
+   A hold is a version it would bump, undoing the hold.
+   Either close that pull request each time a hold is added,
+   or have the standards let a repo exclude a path,
+   which `dependencies.md` does not allow today
+   ([boldlygo/standards#112](https://forge.cloud.boldlygo.dev/boldlygo/standards/issues/112)).
+6. **The Mac mini's name.**
+   Chosen from the list in `docs/TODO.md`; it names `config.<mini>.toml`.
 7. **The Linux distribution.**
    Its package manager, desktop apps, and services fill `config.linux.toml` once it is chosen.
-8. **End-to-end tests in CI.**
-   The standards define the end-to-end tier but give `pipeline` no job that runs it.
-   Until they do, `test:e2e:linux` proves goal 1 only when someone runs it.
+8. **The standards' exception for a global config.**
+   `tooling.md` keeps a personal global config at the minor line;
+   this design tracks `latest` instead (goal 11).
+   The exception's own reasoning —
+   nothing is reproduced from that config, and no second machine has to agree with it —
+   argues for `latest` as well,
+   so the standards are asked to amend it
+   ([boldlygo/standards#111](https://forge.cloud.boldlygo.dev/boldlygo/standards/issues/111))
+   rather than this repo carrying the departure.
