@@ -11,10 +11,3 @@
 # and mise reads it in every context — cron, launchd, and `env -i` included.
 # All [bootstrap.packages] tables union across whichever files load.
 auto_env = true
-
-# global/'s own files match no project config filename,
-# but a module's conf.d/<app>/mise.toml does,
-# so from a directory inside the system checkout mise would load it a second time, as project config.
-# mise matches global config by the link's path, ~/.config/mise, so this hides only the project copies.
-# It does nothing until the modules arrive (docs/MIGRATION.md, Phase 3).
-ignored_config_paths = ["~/.local/share/dotfiles/global"]

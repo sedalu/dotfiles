@@ -110,7 +110,7 @@ and is where mise's pull mode and `bootstrap remote` belong (§9).
 │
 │  The deployed configuration (§4–§11)
 ├── global/                        ← ~/.config/mise links here
-│   ├── miserc.toml                auto_env, ignored_config_paths
+│   ├── miserc.toml                auto_env
 │   ├── config.toml                settings, and tools that deploy no files
 │   ├── config.macos.toml          macOS-wide packages, preferences, login items
 │   ├── config.linux.toml          Linux-wide packages
@@ -132,7 +132,8 @@ and is where mise's pull mode and `bootstrap remote` belong (§9).
 │   └── tasks/                     global tasks
 │
 │  The repo's own tooling (§12)
-├── .config/                       mise, hk, and linter configs, from the standards' units
+├── .config/                       mise, hk, and linter configs, from the standards' units,
+│                                  and miserc.toml, which hides global/ from project discovery
 ├── .claude/                       CLAUDE.md for working in this repo
 ├── .forgejo/                      the units' workflows and the Renovate config
 ├── .typos.toml                    the repo's spelling allow-lists
@@ -254,18 +255,21 @@ A tool gains a folder when it gains a file.
 
 A module's `mise.toml` also matches mise's project config pattern.
 From a directory inside `global/`, mise would load it a second time, as project config.
-`miserc.toml` keeps the whole tree out of project discovery:
+The repo's tracked `.config/miserc.toml` keeps the whole tree out of project discovery:
 
 ```toml
-# global/miserc.toml
-auto_env = true
-ignored_config_paths = ["~/.local/share/dotfiles/global"]
+# .config/miserc.toml
+ignored_config_paths = ["../global/**"]
 ```
 
+mise reads a project's `.config/miserc.toml` from any directory inside its checkout,
+and that is the only place a module can be found as project config,
+so the one file covers every checkout: the system checkout, the dev clone's worktrees, any other clone.
+A project's list adds to the global one,
+and resolves relative paths from the file's own directory, hence the `../`.
+The trailing `/**` matters: a glob, unlike a plain path, matches only what it names.
 mise matches global config by the path it found it at, `~/.config/mise`, not by the link's target,
 so the entry hides only the project copies.
-It belongs in the global `miserc.toml`,
-since only that file and the environment may name a path that global config also loads from.
 
 ### Merging
 

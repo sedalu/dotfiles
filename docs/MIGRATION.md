@@ -63,7 +63,8 @@ Nothing else under `global/` deploys differently.
 **Subject:** the deployed configuration.
 
 - `min_version = "2026.12.4"`.
-- `miserc.toml`: `auto_env = true`, `ignored_config_paths`, and no `env`.
+- `miserc.toml`: `auto_env = true`, and no `env`.
+- `.config/miserc.toml`, tracked: `ignored_config_paths = ["../global/**"]`.
 - Write `~/.config/mise/miserc.local.toml` with `env = ["caladan"]` on caladan, by `mise -E caladan bootstrap --save-env --only files`.
 - Remove `DOTFILES_MACHINE`, `~/.dotfiles`, and the hostname derivation in `env.sh`.
 
