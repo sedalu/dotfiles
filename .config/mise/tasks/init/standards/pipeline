@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Put the pipeline unit's files in the repo, and pin its tools at least at the versions they need"
+#MISE hide=true
+set -euo pipefail
+
+# The pipeline pin's postinstall runs this on every mise install, from the unit's install directory — see docs/distribution.md.
+# The pin depends on the base pin, whose task has already put the helpers in the repo.
+# shellcheck source=/dev/null
+source "$MISE_PROJECT_ROOT/.config/mise/lib/pins.bash"
+standards_copy pipeline
+# Its tools were its fragment's only entries.
+standards_retire .config/mise/conf.d/pipeline.toml
+
+# Each version is the lowest this unit's files need, not the newest:
+# Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
+# What rotate:gh-pat needs to make CI's GitHub token and set it as the repo's secret,
+# and jq, which it reads the repo's id on the forge with.
+pin_at_least fnox 1.51.0
+pin_at_least jq 1.8.2
+pins_done

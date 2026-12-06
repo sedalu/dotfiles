@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Regenerate the task reference in docs/TASKS.md"
+#MISE tags=["generate"]
 #MISE sources=[".config/mise/tasks/**/*", "global/tasks/**/*"]
 #MISE outputs=["docs/TASKS.md"]
 set -euo pipefail
@@ -18,5 +19,9 @@ trap 'rm -rf "$scratch"' EXIT
 printf '[task_config]\nincludes = ["%s/.config/mise/tasks", "%s/global/tasks"]\n' \
 	"$MISE_PROJECT_ROOT" "$MISE_PROJECT_ROOT" >"$scratch/mise.toml"
 MISE_TRUSTED_CONFIG_PATHS="$scratch" mise -C "$scratch" generate task-docs --style detailed --inject --output "$DOC"
+
+# task-docs' spacing and tables are not the markdown unit's,
+# and the doc is the repo's own, linted like any other file.
+rumdl check --fix --quiet "$DOC" >/dev/null || true
 
 echo "📋 Wrote task reference to ${DOC#"$MISE_PROJECT_ROOT"/}"

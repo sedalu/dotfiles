@@ -1,25 +1,8 @@
-[settings]
-lockfile = true
+# This repo's own mise config.
+# Everything the standards' units ship is in conf.d/, which mise loads first;
+# this file holds the pins on those units and the tools they pin.
+# Nothing here deploys: the deployed configuration is mise config of its own.
 
-# An entry with no lockfile URL for this platform fails the install.
-[tool_config]
-locked = true
-
-[env]
-# Runs the git hooks under `mise x`,
-# so they resolve this config's tools even in a shell that has not activated mise.
-HK_MISE = "1"
-
-# Wrappers that supply a config flag their tool has no other way to receive.
-# `_.path` puts them ahead of the tool install dirs;
-# PROJECT_ROOT is how they name the config.
-_.path = [".config/mise/bin"]
-PROJECT_ROOT = "{{config_root}}"
-
-# shellcheck takes extra flags from here; its own search never looks in `.config/`.
-SHELLCHECK_OPTS = "--rcfile={{config_root}}/.config/shellcheckrc"
-
-# The toolchain the hk pipeline runs on.
 [tools]
 "aqua:owenlamont/ryl" = "0.30.0"
 gitleaks = "8.30.1"
@@ -32,3 +15,48 @@ tombi = "1.11.4"
 typos = "1.53.0"
 usage = "7.5.0"
 yamlfmt = "0.21.0"
+fnox = "1.51.0"
+
+# The standards' units this repo has, installed from their releases — see the standards' docs/distribution.md.
+# It releases and deploys nothing, so it takes no release unit.
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+version = "0.3.0"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/base"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]
+version = "0.2.3"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/pipeline"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"]
+version = "0.2.0"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/toml"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"]
+version = "0.2.1"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/markdown"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"]
+version = "0.2.1"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/yaml"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"]
+version = "0.2.0"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/json"', when = "always" }
+
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"]
+version = "0.2.0"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/shell"', when = "always" }

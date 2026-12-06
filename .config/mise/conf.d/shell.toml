@@ -1,0 +1,6 @@
+[env]
+# shellcheck takes extra flags from here; its own search never looks in `.config/`.
+SHELLCHECK_OPTS = "--rcfile={{config_root}}/.config/shellcheckrc"
+
+# This unit's tools are pinned in .config/mise/config.toml, which the repo owns,
+# by init:standards:shell — see docs/distribution.md.

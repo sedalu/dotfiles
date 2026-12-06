@@ -2,6 +2,7 @@
 # Discovered natively — `.config/ryl.toml` is one of the names ryl searches for.
 #
 # ryl enables no rules by default, so this file is the whole ruleset.
+# line-length stays off: there are no line-length limits (prose.md).
 # It is tuned to coexist with yamlfmt (the formatter):
 # each rule that overlaps a layout decision is set to match what yamlfmt emits,
 # so the two never fight (loop) or leave a standing complaint.
@@ -33,7 +34,7 @@ min-spaces-from-content = 1  # yamlfmt uses one space before inline comments
 type = "unix"
 
 [lint.rules.empty-lines]
-max = 2
+max = 1  # yamlfmt keeps single blank lines and collapses longer runs
 
 [lint.rules.indentation]
 spaces = 2
@@ -46,6 +47,3 @@ indent-sequences = true
 [lint.rules.quoted-strings]
 required = true
 quote-type = "double"
-
-[lint.rules.line-length]
-max = 120

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
-# typos names its config only by flag, so every invocation gets it here.
+# typos finds a repo's own `.typos.toml` itself,
+# but the shipped config only by flag, so every invocation gets it here.
 set -euo pipefail
-exec "$(mise which typos)" --config "$PROJECT_ROOT/.config/typos.toml" "$@"
+exec "$(mise which typos)" --config "$PROJECT_ROOT/.config/typos-base.toml" "$@"

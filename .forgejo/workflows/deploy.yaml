@@ -1,0 +1,38 @@
+# Deploys the default branch, then verifies what it deployed, called by pipeline.yaml — see deployment.md.
+name: "deploy"
+
+"on":
+  workflow_call:
+
+jobs:
+  deploy:
+    # Distinct from the calling job's name, `deploy`,
+    # which the forge would otherwise suffix on whichever of the two it reads second —
+    # see ci.md.
+    name: "deploy steps"
+    runs-on: "docker"
+    container:
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.3.7"
+    env:
+      MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+
+      - name: "Trust the workspace"
+        run: |
+          git config --global --add safe.directory "$PWD"
+
+      - name: "Install the project's OS packages"
+        run: "mise bootstrap packages apply --yes"
+
+      - name: "Deploy"
+        env:
+          # The repo's CI age key, one of the recipients in .config/fnox.toml — see secrets.md.
+          # Only this step decrypts.
+          FNOX_AGE_KEY: "${{ secrets.FNOX_AGE_KEY }}"
+        run: "mise run deploy"
+
+      - name: "Verify"
+        # Asks the running deploy whether it came up, so a deploy that started broken fails here.
+        # A repo with nothing to verify passes.
+        run: "mise run verify"

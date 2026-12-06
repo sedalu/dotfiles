@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # ~/.bashrc, a copy of shell/bash/.bashrc (see [dotfiles] in global/config.toml)
 #
 # Bash interactive non-login load order:

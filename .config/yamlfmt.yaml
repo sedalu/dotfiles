@@ -10,4 +10,8 @@ formatter:
   force_quote_style: "double"
   # Blank lines are authorial structure, not stray whitespace.
   # Without this the basic formatter strips every one of them.
-  retain_line_breaks: true
+  # A run of them collapses to one, which ryl's empty-lines enforces.
+  retain_line_breaks_single: true
+  # A folded scalar's line breaks are semantic line breaks.
+  # Without this the basic formatter joins the block onto one line.
+  scan_folded_as_literal: true

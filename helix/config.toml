@@ -35,8 +35,9 @@ C-q = ":quit-all"
 # and Helix has no super modifier — so it uses Control directly: the emacs-style C-a / C-e.
 # Word motions collapse the selection after moving (move_word_impl always selects),
 # so a plain motion only moves the caret.
-# collapse_selection lands on the range cursor (head-1 forward, head backward — no
-# collapse-to-head command exists), so A-f nudges right once to reach head.
+# collapse_selection lands on the range cursor
+# (head-1 forward, head backward — no collapse-to-head command exists),
+# so A-f nudges right once to reach head.
 # This optimizes for code; in whitespace-only prose it can sit one past the word start.
 "A-b" = ["move_prev_word_start", "collapse_selection"]
 "A-f" = ["move_next_word_start", "collapse_selection", "move_char_right"]
@@ -44,8 +45,8 @@ C-q = ":quit-all"
 "C-e" = "goto_line_end"
 
 # Shift extends the selection along the same motions.
-# Ghostty's shift+arrow / shift+home/end fall through to Helix when no terminal
-# selection is active, so these arrive as S-* via the kitty keyboard protocol.
+# Ghostty's shift+arrow / shift+home/end fall through to Helix when no terminal selection is active,
+# so these arrive as S-* via the kitty keyboard protocol.
 "S-left" = "extend_char_left"
 "S-right" = "extend_char_right"
 "S-up" = "extend_visual_line_up"
@@ -64,7 +65,8 @@ C-q = ":quit-all"
 "del" = "delete_selection_noyank"
 "backspace" = "delete_selection_noyank"
 
-# CUA-style clipboard. C-c displaces toggle_comments (still on space-c);
+# CUA-style clipboard.
+# C-c displaces toggle_comments (still on space-c);
 # C-a / C-x displace increment / decrement (relocated to +/- below).
 # Cut yanks to the system clipboard, then deletes without touching the yank register.
 # paste_clipboard_after lands at the caret on a collapsed cursor, after the selection otherwise.
@@ -141,8 +143,8 @@ e = "extend_to_file_end"
 # macOS-style navigation, insert mode.
 # Word motions always select in Helix (move_word_impl), which makes no sense mid-insert,
 # so collapse the selection back to a bare caret after moving.
-# collapse_selection lands on the range cursor, one grapheme behind head on a forward
-# motion, so A-f nudges right once to sit on the next word's start (A-b already lands right).
+# collapse_selection lands on the range cursor, one grapheme behind head on a forward motion,
+# so A-f nudges right once to sit on the next word's start (A-b already lands right).
 # goto_line_end_newline (not goto_line_end) so the cursor can sit past the last char,
 # matching Helix's own insert-mode End binding.
 [keys.insert]

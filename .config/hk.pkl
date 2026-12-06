@@ -1,63 +1,43 @@
-amends "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.15.0/hk@2.15.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
-// Files we don't own — app-managed, or emitted by a vendor's generator.
-// Formatters, hygiene *fixes*, and linters skip these
-// (they'd fight the owning app, or reformat bytes the vendor re-emits unchanged).
-// Secret scanners and non-destructive guards deliberately do NOT use this list:
-// they must see every staged/pushed file.
+// Each language or file type contributes its steps from .config/hk.d/<name>.pkl,
+// and the repo its own from .config/hk.d/project.pkl.
+// A module declares `formatters`, `linters`, and `prePush`, empty where it has none.
+local modules = import*("hk.d/*.pkl")
+
+// Files the repo does not own — app-managed, or emitted by a vendor's generator.
+// Formatters and linters skip these, a language's steps included;
+// output from a generator this repo owns stays linted.
+// Secret scanning and the non-destructive guards see everything.
+// A module may add its own as `notOurs`; project.pkl is where a repo's go.
 local notOurs = List(
-  "cmux/**",                // JSONC template cmux generates
-  "obsidian/**",            // obsidian-git plugin data
-  "docs/TASKS.md"           // `mise generate task-docs` emits this; catalog:tasks only injects it
-)
+  ".config/mise/mise.lock"  // mise writes this
+) + modules.fold(List(), (acc, _, mod) -> acc + (mod.getPropertyOrNull("notOurs") ?? List()))
 
-// The extensionless task and hook scripts the builtins' type clause would catch,
-// named here because the single selector below replaces that clause.
-// zsh is absent: shfmt and shellcheck cannot parse it.
-local shellGlob = List(
-  "**/*.sh",
-  "**/*.bash",
-  "bin/**",
-  ".config/mise/bin/**",
-  ".config/mise/tasks/**",
-  "global/tasks/**",
-  "global/hooks/**",
-  "global/bin/**",
-  "shell/bash/**"
-)
-
-// One selector, so the builtins' detected-type clause cannot pull zsh back in.
-local shellSelectors = List(new FileSelector { glob = shellGlob })
-
-// --- Owned-only linters (check, no fix) ---
-local shellcheck = (Builtins.shellcheck) {
-  match_any = shellSelectors
-  exclude = notOurs
+local langFormatters = new Mapping<String, Step> {
+  for (_, mod in modules) {
+    for (name, step in mod.formatters) {
+      [name] = (step) { exclude = notOurs }
+    }
+  }
 }
-local tombi = (Builtins.tombi) { exclude = notOurs }
-
-// --- Owned-only formatters/fixers (have a fix command) ---
-local shfmt = (Builtins.shfmt) {
-  match_any = shellSelectors
-  exclude = notOurs
+local langLinters = new Mapping<String, Step> {
+  for (_, mod in modules) {
+    for (name, step in mod.linters) {
+      [name] = (step) { exclude = notOurs }
+    }
+  }
 }
-local tombiFormat = (Builtins.tombi_format) { exclude = notOurs }
-local rumdl = (Builtins.rumdl) { exclude = notOurs }
-// ryl owns YAML rules; yamlfmt owns layout, and `-lint` is its own drift check.
-// See DESIGN.md §10.
-local yamlfmt = (Builtins.yamlfmt) { exclude = notOurs }
-// ryl is the YAML *rule* linter; yamlfmt's `-lint` covers layout, not rules.
-// The builtin's `check_after_diff` reruns `check` once the diff is applied,
-// so unfixable violations fail too, not just fixable drift.
-local ryl = (Builtins.ryl) { exclude = notOurs }
-local typos = (Builtins.typos) { exclude = notOurs }
-local jq = (Builtins.jq) { exclude = notOurs }
-local newlines = (Builtins.newlines) { exclude = notOurs }
-local mixedLineEnding = (Builtins.mixed_line_ending) { exclude = notOurs }
-local trailingWhitespace = (Builtins.trailing_whitespace) { exclude = notOurs }
+local langPrePush = new Mapping<String, Step> {
+  for (_, mod in modules) {
+    for (name, step in mod.prePush) {
+      [name] = (step) { exclude = notOurs }
+    }
+  }
+}
 
-// --- Non-destructive guards + secret scanning: ALL files (no exclude) ---
+// Non-destructive guards: every file, no exclude.
 local guards = new Mapping<String, Step> {
   ["check_merge_conflict"] = Builtins.check_merge_conflict
   ["check_added_large_files"] = Builtins.check_added_large_files
@@ -67,33 +47,30 @@ local guards = new Mapping<String, Step> {
   ["detect_private_key"] = Builtins.detect_private_key
 }
 
-// `git` mode, not the builtin's `dir` mode,
-// which would walk the multi-GB gitignored trees under this worktree. See DESIGN.md §10.
+// `git` mode reads committed blobs,
+// so untracked and gitignored trees are structurally invisible rather than walked and skipped.
+// `--platform none`: see linting.md.
 local gitleaks = (Builtins.gitleaks) {
-  check = "gitleaks git --redact --no-banner ."
+  check = "gitleaks git --redact --no-banner --platform none ."
 }
 
-// Owned formatters (run fix + restage in fix hooks).
+// The base steps read every file, whatever its type;
+// a step for one file type belongs to that type's module in hk.d/.
 local formatters = new Mapping<String, Step> {
-  ["newlines"] = newlines
-  ["mixed_line_ending"] = mixedLineEnding
-  ["trailing_whitespace"] = trailingWhitespace
-  ["shfmt"] = shfmt
-  ["tombi_format"] = tombiFormat
-  ["rumdl"] = rumdl
-  ["jq"] = jq
-  ["yamlfmt"] = yamlfmt
-  ["ryl"] = ryl
-  ["typos"] = typos
+  ["newlines"] = (Builtins.newlines) { exclude = notOurs }
+  ["mixed_line_ending"] = (Builtins.mixed_line_ending) { exclude = notOurs }
+  ["trailing_whitespace"] = (Builtins.trailing_whitespace) { exclude = notOurs }
+  ["typos"] = (Builtins.typos) { exclude = notOurs }
+  ...langFormatters
 }
 
 // `usage lint` takes one file,
-// and reads a task with no spec as raw KDL (exit 181),
+// and reads a task with no spec as raw KDL,
 // so the step loops and skips the tasks that declare none.
 // `--sorted` holds declaration order,
 // which is a convention rather than a correctness rule.
 local usageLint = new Step {
-  glob = List(".config/mise/tasks/**", "mise/tasks/**")
+  glob = List("**/.config/mise/tasks/**")
   exclude = notOurs
   check = """
     for f in {{files}}; do
@@ -103,16 +80,21 @@ local usageLint = new Step {
     """
 }
 
-// Owned check-only linters.
 local linters = new Mapping<String, Step> {
-  ["shellcheck"] = shellcheck
-  ["tombi"] = tombi
   ["usage"] = usageLint
+  ...langLinters
+}
+
+local prePush = new Mapping<String, Step> {
+  ["gitleaks"] = gitleaks
+  ...langPrePush
 }
 
 hooks {
   ["pre-commit"] {
     fix = true
+    // Fixes land in the working tree and block the commit;
+    // nothing reaches a commit that was not read and staged by hand.
     stage = false
     fail_on_fix = true
     stash = "git"
@@ -128,16 +110,15 @@ hooks {
     }
   }
   ["pre-push"] {
-    steps = new Mapping<String, Step> {
-      ["gitleaks"] = gitleaks
-    }
+    steps = prePush
   }
+  // What CI runs: every step any hook runs.
   ["check"] {
     steps = new Mapping<String, Step> {
       ...guards
       ...formatters
       ...linters
-      ["gitleaks"] = gitleaks
+      ...prePush
     }
   }
   ["fix"] {

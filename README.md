@@ -5,23 +5,23 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 
 ## Structure
 
-| Directory       | Purpose                                               |
-| --------------- | ----------------------------------------------------- |
-| `shell/`        | Bash and Zsh config (env, interactive, completions)   |
-| `global/`       | mise's global config, linked from `~/.config/mise`    |
-| `git/`          | Git config and ignore                                 |
-| `ghostty/`      | Ghostty terminal config                               |
-| `helix/`        | Helix editor config                                   |
-| `gh/`           | Our keys of the GitHub CLI config                     |
-| `bat/`          | Bat syntax highlighting config                        |
-| `lazygit/`      | Lazygit TUI config                                    |
-| `claude/`       | Claude Code config: settings, hooks, statusline       |
-| `lib/`          | Shell helper libraries + the macOS reset-catalog      |
-| `fnox/`         | Secret management config (macOS Keychain)             |
-| `ssh/`          | SSH config (copied to `~/.ssh/config`)                |
-| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`) |
-| `.config/`      | hk pipeline + linter sidecars (shellcheck, rumdl, …)  |
-| `starship.toml` | Starship prompt config                                |
+| Directory       | Purpose                                                                   |
+| --------------- | ------------------------------------------------------------------------- |
+| `shell/`        | Bash and Zsh config (env, interactive, completions)                       |
+| `global/`       | mise's global config, linked from `~/.config/mise`                        |
+| `git/`          | Git config and ignore                                                     |
+| `ghostty/`      | Ghostty terminal config                                                   |
+| `helix/`        | Helix editor config                                                       |
+| `gh/`           | Our keys of the GitHub CLI config                                         |
+| `bat/`          | Bat syntax highlighting config                                            |
+| `lazygit/`      | Lazygit TUI config                                                        |
+| `claude/`       | Claude Code config: settings, hooks, statusline                           |
+| `lib/`          | Shell helper libraries + the macOS reset-catalog                          |
+| `fnox/`         | Secret management config (macOS Keychain)                                 |
+| `ssh/`          | SSH config (copied to `~/.ssh/config`)                                    |
+| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)                     |
+| `.config/`      | hk pipeline + linter sidecars (shellcheck, rumdl, …)                      |
+| `starship.toml` | Starship prompt config                                                    |
 | `docs/`         | [Design rationale](docs/DESIGN.md), dev standards, and the task reference |
 
 ## Setup
@@ -71,15 +71,15 @@ mise run doctor       # run health checks
 
 ## Mise Tasks
 
-| Task               | Description                                |
-| ------------------ | ------------------------------------------ |
-| `install` | Install dotfiles (system packages, deployed files, plugins) |
+| Task      | Description                                                                           |
+| --------- | ------------------------------------------------------------------------------------- |
+| `install` | Install dotfiles (system packages, deployed files, plugins)                           |
 | `update`  | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
-| `doctor`  | Run all dotfiles health checks             |
+| `doctor`  | Run all dotfiles health checks                                                        |
 
 See [`docs/TASKS.md`](docs/TASKS.md) for the complete, auto-generated reference of every task
 (including the `worktree:` namespace);
-regenerate it with `mise run catalog:tasks`.
+regenerate it with `mise run generate:tasks`.
 
 ## Adding Packages
 
@@ -127,18 +127,20 @@ settings with no `defaults` equivalent are documented in [`docs/macos-manual.md`
 ## Linting & Git Hooks
 
 [hk](https://hk.jdx.dev) orchestrates formatting, linting, and secret scanning.
-Config lives in `.config/` (`hk.pkl` plus `shellcheckrc`, `rumdl.toml`, `typos.toml` sidecars);
-every tool installs via mise.
+The pipeline comes from the [standards](https://forge.cloud.boldlygo.dev/boldlygo/standards)' units,
+pinned in `.config/mise/config.toml` and written into `.config/` by `mise install`;
+the repo's own steps and exclusions are in `.config/hk.d/project.pkl`.
 
 ```sh
-hk check         # lint staged files, non-destructive (default scope)
-hk fix           # auto-format staged files
-hk check --all   # lint the whole tree — drift check / CI
-hk fix --all     # format the whole tree
+mise run lint       # lint the staged set, non-destructive
+mise run fix        # fix the staged set
+mise run lint:all   # lint the whole tree
+mise run check      # every check CI runs, drift from the standards included
 ```
 
 Git hooks delegate to hk via `git/config`:
 `pre-commit` formats and lints staged files, and `pre-push` runs the secret scan.
+No hook fires on clone, checkout, merge, or rewrite.
 Export `HK=0` to bypass a hook.
 
 Formatters and linters only touch files we own (app-managed and generated files are excluded),

@@ -1,0 +1,134 @@
+# mise writes a new lockfile in format version 5, which it reads from 2026.11.15 on,
+# and a verb finds its children by tag, which needs 2026.11.9.
+# An older mise stops here rather than failing on a lockfile or a dependency it cannot parse.
+min_version = "2026.11.15"
+
+[settings]
+lockfile = true
+
+[tool_config]
+locked = true
+
+[env]
+HK_MISE = "1"
+_.path = [".config/mise/bin"]
+PROJECT_ROOT = "{{config_root}}"
+
+# This unit's tools are pinned in .config/mise/config.toml, which the repo owns,
+# by init:standards:base — see docs/distribution.md.
+# Everything else a repo has of its own — tools, tasks, environment — goes there too,
+# or in conf.d/~<topic>.toml fragments, which sort after every unit's.
+# mise loads both after this fragment, so they can add to and override what is here.
+
+[tasks.check]
+description = "Run every check CI runs: lint, build, each test tier, the preflight check, and drift from the standards"
+depends = [
+  "lint:all",
+  "build",
+  "test:unit",
+  "test:feature",
+  "test:e2e",
+  "check:preflight",
+  "check:standards",
+]
+
+# Every verb below finds its children by the tag that is its own name — see tasks.md.
+# `optional` makes a verb with no children yet a no-op rather than an error.
+
+[tasks."check:preflight"]
+description = "Fail while a merge could not deploy — see deployment.md"
+depends = [{ tag = "check:preflight", optional = true }]
+
+[tasks.build]
+description = "Build every deployable artifact into dist/"
+usage = 'arg "[target]" help="The artifact to build; every one when omitted"'
+depends = [{ tag = "build", args = ["{{ usage.target }}"], optional = true }]
+
+[tasks.lint]
+description = "Lint the default scope — the staged set"
+depends = ["lint:staged"]
+
+[tasks."lint:staged"]
+description = "Lint the staged set"
+run = "hk check"
+
+[tasks."lint:all"]
+description = "Lint the whole tree"
+run = "hk check --all"
+
+[tasks."lint:pr"]
+description = "Lint the diff against the default branch"
+run = "hk check --pr"
+
+[tasks.fix]
+description = "Fix the default scope — the staged set"
+depends = ["fix:staged"]
+
+[tasks."fix:staged"]
+description = "Fix the staged set"
+run = "hk fix"
+
+[tasks."fix:all"]
+description = "Fix the whole tree"
+run = "hk fix --all"
+
+[tasks."fix:pr"]
+description = "Fix the diff against the default branch"
+run = "hk fix --pr"
+
+[tasks.pre-commit]
+description = "Run what the pre-commit hook runs"
+run = "hk run pre-commit"
+
+[tasks.pre-push]
+description = "Run what the pre-push hook runs"
+run = "hk run pre-push"
+
+[tasks.test]
+description = "Run the default tier — unit"
+depends = ["test:unit"]
+
+[tasks."test:unit"]
+description = "Run the unit tier in every language"
+depends = [{ tag = "test:unit", optional = true }]
+
+[tasks."test:feature"]
+description = "Run the feature tier in every language"
+depends = [{ tag = "test:feature", optional = true }]
+
+[tasks."test:e2e"]
+description = "Run the end-to-end tier in every language"
+depends = [{ tag = "test:e2e", optional = true }]
+
+[tasks.generate]
+description = "Regenerate every generated file"
+depends = [{ tag = "generate", optional = true }]
+
+[tasks.clean]
+description = "Remove build output and generated caches"
+depends = [{ tag = "clean", optional = true }]
+run = "rm -rf dist"
+
+[tasks.deploy]
+description = "Deploy what this repo deploys — see deployment.md"
+depends = [{ tag = "deploy", optional = true }]
+
+[tasks.verify]
+description = "Fail unless what deploy deployed is up and answering — see deployment.md"
+depends = [{ tag = "verify", optional = true }]
+
+# A language's build is a child of build because the template tags it.
+# Its output is the executable dist/<target>_<os>_<arch>/<target>;
+# a release artifact is a file directly in dist/, so it is no build output.
+[task_templates."build:lang"]
+usage = 'arg "[target]" help="The artifact to build; every one this language owns when omitted"'
+tags = "build"
+outputs = [
+  "{% if usage.target %}dist/{{ usage.target }}_*/{{ usage.target }}{% else %}dist/*_*/*{% endif %}",
+]
+
+[task_templates."run:lang"]
+usage = '''
+arg "<target>" help="What to run, named the language's way"
+arg "[args]..." help="Arguments passed to the program; put them after --"
+'''

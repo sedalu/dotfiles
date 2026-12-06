@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # Defines: default_branch <repo-dir>, which prints the remote's default branch.
 # Sourced by worktree:branch — not a standalone task.
 

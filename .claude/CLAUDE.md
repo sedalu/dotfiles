@@ -14,23 +14,23 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 
 ## Directory layout
 
-| Directory       | Purpose                                                         |
-| --------------- | --------------------------------------------------------------- |
-| `shell/`        | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs         |
+| Directory       | Purpose                                                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `shell/`        | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs                                                                     |
 | `global/`       | mise's global config (`~/.config/mise` links here): tools, packages, deployed files, global tasks, hooks, wrappers (`bin/`) |
-| `git/`          | User-level git config and ignore                                |
-| `ghostty/`      | Ghostty terminal config                                         |
-| `helix/`        | Helix editor config and language servers                        |
-| `gh/`           | Our keys of the GitHub CLI config (a merge edit)                |
-| `bat/`          | Bat syntax highlighting config and themes                       |
-| `claude/`       | Claude Code config: settings keys, hooks, statusline (copied into `~/.claude`) |
-| `fnox/`         | fnox secret management config (macOS Keychain)                  |
-| `lazygit/`      | Lazygit TUI config and Catppuccin theme                         |
-| `lib/`          | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`) |
-| `ssh/`          | SSH config (copied to `~/.ssh/config`)                          |
-| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)           |
-| `.config/`      | Project scope: hk pipeline (`hk.pkl`), linter sidecars, `mise/` pins, tasks, and wrappers |
-| `starship.toml` | Starship prompt config                                          |
+| `git/`          | User-level git config and ignore                                                                                            |
+| `ghostty/`      | Ghostty terminal config                                                                                                     |
+| `helix/`        | Helix editor config and language servers                                                                                    |
+| `gh/`           | Our keys of the GitHub CLI config (a merge edit)                                                                            |
+| `bat/`          | Bat syntax highlighting config and themes                                                                                   |
+| `claude/`       | Claude Code config: settings keys, hooks, statusline (copied into `~/.claude`)                                              |
+| `fnox/`         | fnox secret management config (macOS Keychain)                                                                              |
+| `lazygit/`      | Lazygit TUI config and Catppuccin theme                                                                                     |
+| `lib/`          | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`)                                             |
+| `ssh/`          | SSH config (copied to `~/.ssh/config`)                                                                                      |
+| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)                                                                       |
+| `.config/`      | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks                 |
+| `starship.toml` | Starship prompt config                                                                                                      |
 
 ## Tooling: mise-first approach
 
@@ -136,55 +136,47 @@ that calls `global/hooks/install-fonts` to move the font files to the user's fon
 ## Code quality (hk)
 
 [hk](https://hk.jdx.dev) runs the formatters, linters, and secret scanning.
-Config lives in `.config/`:
+The pipeline is the standards' units, taken by pin and never edited here:
+`.config/mise/config.toml` pins each unit as a `packslip:` tool,
+and `mise install` writes its files —
+`.config/hk.pkl`, `.config/hk.d/<type>.pkl`, the sidecars under `.config/`,
+the verbs in `.config/mise/conf.d/_base.toml`, and `.forgejo/workflows/`.
+`check:standards` fails while a committed copy differs from its unit,
+so a change to a unit's file is made in the standards repo.
+Run `mise lock && mise install` after moving a pin, and commit what it wrote.
 
-- **`hk.pkl`** — pipeline definition (steps + `check`/`fix`/`pre-commit`/`pre-push` hooks),
-  pkl amending hk's `Config.pkl`.
-  hk discovers this itself — `.config/hk.pkl` is in its default search path, so no `HK_FILE` needed.
-- **`shellcheckrc`, `rumdl.toml`, `ryl.toml`, `yamlfmt.yaml`, `typos.toml`, `tombi.toml`** — per-tool sidecars.
-  No step passes one as a flag.
-  Each reaches its tool by the highest rung it supports on the `repo-layout.md` ladder:
-  `tombi.toml`/`rumdl.toml`/`ryl.toml` are found natively,
-  `shellcheckrc` comes from `SHELLCHECK_OPTS` in `.config/mise/config.toml`,
-  and `yamlfmt.yaml`/`typos.toml` come from wrappers in `.config/mise/bin/`
-  that `_.path` puts ahead of the tools.
-  Adding a flag at a call site would configure only that one command of the step,
-  leaving the step's other commands on the tool's defaults.
-  A sidecar that stops arriving puts its tool back on its defaults,
-  and `lint:all` in CI then fails on the rules that sidecar relaxes.
+The repo's own entries go only where the standards' `setup.md` reserves:
 
-The pipeline's tools (`hk`, `shellcheck`, `shfmt`, `tombi`, `rumdl`, `ryl`, `yamlfmt`, `typos`, `gitleaks`, `jq`)
-are pinned in `.config/mise/config.toml` — the project scope, separate from the workstation
-toolchain this repo ships in `global/config.toml`.
-`global/` matches no project config filename, so the two never see each other;
-`doctor:pins` fails if a pin is ever shadowed.
+- **`.config/hk.d/project.pkl`** — `notOurs` (`cmux/`, `obsidian/`, and `shell/zsh/`, since shfmt/shellcheck can't read zsh).
+- **`.typos.toml`** — the spelling allow-list.
+- **`.config/mise/config.toml`** — the unit pins and the tools they pin.
+
 Run the pipeline through its tasks, never `hk` directly:
 `lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree,
 `lint:pr` and `fix:pr` the diff against the default branch.
 `check` runs every check CI runs.
-Git hooks are wired in `git/config` (`[hook]` entries → `hk run <event> --from-hook`);
-export `HK=0` to bypass.
+Git hooks are the keys `hk install --global` writes, declared in `git/config`,
+for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg` only:
+never add one that fires on clone, checkout, merge, or rewrite,
+since hk runs whatever `hk.pkl` the repo carries, unasked.
+Export `HK=0` to bypass.
 
-- **Scope is only files we own** — formatters and linters carry an `exclude` list (`notOurs` in `hk.pkl`):
-  app-managed and generated files (`obsidian/`, `docs/TASKS.md`)
-  are skipped so we don't fight the owning app or churn generated output.
-  Shell steps use an explicit glob (extensionless `bin/`, mise tasks/hooks).
-  zsh is excluded — shfmt/shellcheck don't support it.
-- **Secret scanning is the exception — it scans everything.**
+- **Secret scanning scans everything.**
   `gitleaks` runs in `git` mode (reads committed blobs),
   so it covers every committed line.
 - **shellcheck overrides go at the call site, not the rcfile.**
-  `shellcheckrc` carries only `external-sources=true` (illegal in-file).
-  Everything else stays a local directive so the check stays live elsewhere:
   `# shellcheck source=SCRIPTDIR/…` (or `=/dev/null`) before each `source`,
-  `# shellcheck shell=bash` atop shebang-less sourced files,
+  a `#!/usr/bin/env bash` shebang atop each extensionless sourced file
+  (hk picks files up by extension or shebang, so it is how the shell steps find them),
+  `# shellcheck shell=bash` atop sourced `.sh` files that use bash,
   and targeted `# shellcheck disable=` with a reason.
 
 See [`docs/DESIGN.md`](../docs/DESIGN.md) §10 for the full rationale.
 
 ## Sensitive files
 
-Never commit secrets. Use `.gitignore` to exclude them.
+Never commit secrets.
+Use `.gitignore` to exclude them.
 
 Secrets are managed at runtime through `fnox` (macOS Keychain),
 and `gitleaks` (via hk) blocks committed/pushed secrets — see [Code quality (hk)](#code-quality-hk).
@@ -194,17 +186,18 @@ and `gitleaks` (via hk) blocks committed/pushed secrets — see [Code quality (h
 Automation uses `mise run` with tasks defined in `.config/mise/tasks/` —
 a project-local mise scope, available inside a checkout but not globally
 (see [`docs/DESIGN.md`](../docs/DESIGN.md) §9).
-The global `worktree:*` and `ref:*` tasks stay in `global/tasks/`. Key tasks:
+The global `worktree:*` and `ref:*` tasks stay in `global/tasks/`.
+Key tasks:
 
-| Task               | Purpose                                    |
-| ------------------ | ------------------------------------------ |
-| `install`      | Install dotfiles (system packages, deployed files, plugins) |
-| `update`       | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
-| `doctor`       | Run all dotfiles health checks             |
-| `catalog:tasks` | Regenerate `docs/TASKS.md` from task Usage specs       |
-| `check` / `fix` | Lint or format the staged set (`:all`, `:pr` for other scopes) |
+| Task             | Purpose                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `install`        | Install dotfiles (system packages, deployed files, plugins)                           |
+| `update`         | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
+| `doctor`         | Run all dotfiles health checks                                                        |
+| `generate:tasks` | Regenerate `docs/TASKS.md` from task Usage specs                                      |
+| `check` / `fix`  | Lint or format the staged set (`:all`, `:pr` for other scopes)                        |
 
 User-facing tasks carry a `#MISE description`;
 a task taking arguments declares them with `#USAGE arg`/`flag` and reads them as `$usage_<name>`;
 internal subtasks set `#MISE hide=true` so only top-level tasks surface in `mise tasks` and the generated reference.
-`docs/TASKS.md` is the full auto-generated listing — regenerate it with `catalog:tasks`, never by hand.
+`docs/TASKS.md` is the full auto-generated listing — regenerate it with `generate:tasks`, never by hand.

@@ -1,0 +1,13 @@
+// TOML's steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+formatters: Mapping<String, Config.Step> = new {
+  ["tombi_format"] = Builtins.tombi_format
+}
+
+linters: Mapping<String, Config.Step> = new {
+  ["tombi"] = Builtins.tombi
+}
+
+prePush: Mapping<String, Config.Step> = new {}

@@ -1,14 +1,9 @@
-# ShellCheck configuration for the dotfiles repo.
-# Named by `SHELLCHECK_OPTS` in .config/mise/config.toml,
+# ShellCheck configuration.
+# Named by `SHELLCHECK_OPTS` in .config/mise/conf.d/shell.toml,
 # since shellcheck's own search looks beside each script and in `$XDG_CONFIG_HOME`,
-# never in this subdir.
+# never in `.config/`.
 
 # Follow `# shellcheck source=...` directives so sourced libraries resolve.
-# This is the only setting that *must* live here: external-sources is rejected
-# (SC1144) inside individual files. Everything else is handled at the call site:
-#   SC1090/SC1091 (sourced path) → `# shellcheck source=...` before each `source`
-#   SC2148 (no shebang)          → `# shellcheck shell=bash` atop each sourced file
-#   SC2154 (mise usage_* vars)   → file-level `# shellcheck disable=SC2154` in tasks
-#   SC2034 (export-for-sourcing) → targeted `# shellcheck disable=SC2034`
-# keeping every check live everywhere except the specific, documented site.
+# This is the only setting that must live here: external-sources is rejected
+# (SC1144) inside individual files. Every other override is a local directive.
 external-sources=true

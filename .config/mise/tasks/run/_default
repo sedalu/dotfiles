@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="Build a target, then run it"
+#MISE depends=[{ task = "build", args = ["{{ usage.target }}"] }]
+#MISE raw=true
+#USAGE arg "<target>" help="The artifact in dist/ to run"
+#USAGE arg "[args]..." help="Arguments passed to the artifact; put them after --"
+set -euo pipefail
+
+# shellcheck source=SCRIPTDIR/../../lib/target.bash
+source "$PROJECT_ROOT/.config/mise/lib/target.bash"
+
+# A -h or --help after -- makes mise skip parsing (src/task/mod.rs, should_bypass_usage_parser),
+# leaving usage_target unset, so the positional argument backs it.
+target="${usage_target:-${1:-}}"
+require_target run "$target"
+dir="dist/${target}_$(host_platform)"
+artifact="$dir/$target"
+
+# Only a file build wrote into the directory for this target and this host runs.
+# A symlink is refused, for the directory or the file, since it can point anywhere.
+if [ -L "$dir" ] || [ -L "$artifact" ] || [ ! -f "$artifact" ] || [ ! -x "$artifact" ]; then
+	echo "run: $artifact is not an executable file" >&2
+	exit 1
+fi
+
+# `raw` hands the process the terminal, stdin included.
+shift
+exec "$artifact" "$@"

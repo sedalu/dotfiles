@@ -20,7 +20,8 @@ worktree_root() {
 	return 1
 }
 
-# Emits one worktree path per line. Requires MAIN.
+# Emits one worktree path per line.
+# Requires MAIN.
 list_worktrees() {
 	# sed rather than awk $2, so a path containing spaces survives.
 	git -C "$MAIN" worktree list --porcelain | sed -n 's/^worktree //p'

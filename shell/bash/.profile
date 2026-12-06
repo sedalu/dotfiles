@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # $XDG_CONFIG_HOME/shell/bash/.profile
 #
 # Bash login shell load order:

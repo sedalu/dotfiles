@@ -1,4 +1,6 @@
 # CI enters through the same task a hook does — see ci.md.
+# Every repo carries this file and the jobs it calls, from the standards' `pipeline` unit,
+# so a repo's CI changes only when it moves that pin.
 # `name:` is what the required-status context is built from;
 # without it the status posts as `/ check (pull_request)` and matches no rule.
 name: "pipeline"
@@ -7,40 +9,36 @@ name: "pipeline"
   pull_request:
   push:
     branches: ["main"]
+  # Re-deploying the current main is otherwise reachable only by pushing to it — see deployment.md.
+  workflow_dispatch:
 
 # A superseded pull request check is wasted work,
-# but a push to main may be releasing, and a release cancelled halfway has published part of itself,
+# but a push to main may be releasing or deploying, and cancelling either halfway leaves it half done,
 # so pushes queue instead.
 concurrency:
   group: "ci-${{ github.ref }}"
   cancel-in-progress: "${{ github.event_name == 'pull_request' }}"
 
+# A job here only says when the job it calls runs.
+# A called job whose `if:` is false is skipped,
+# and the job here that called it still reports success.
 jobs:
   check:
-    runs-on: "docker"
-    container:
-      # The shared image carries mise and what a job needs before mise can run — see ci.md.
-      # Every other tool arrives pinned, from the lockfile.
-      image: "forge.cloud.boldlygo.dev/boldlygo/runner:0.3.5"
-    steps:
-      - uses: "actions/checkout@v7.0.1"
+    uses: "./.forgejo/workflows/check.yaml"
+    secrets: "inherit"
 
-      - name: "Trust the workspace"
-        # actions/checkout marks the workspace safe under a temporary HOME
-        # that it then discards,
-        # so libgit2 meets a repository it considers foreign-owned and refuses to open.
-        run: |
-          git config --global --add safe.directory "$PWD"
+  # Releasing and deploying happen on main alone, by a merge or a dispatch there;
+  # a pull request's run, or a dispatch on any other branch, does neither.
+  release:
+    needs: ["check"]
+    if: "needs.check.outputs.releases == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"
+    uses: "./.forgejo/workflows/release.yaml"
+    secrets: "inherit"
 
-      - name: "Install the project's OS packages"
-        # Each language fragment declares its own in [bootstrap.packages].
-        run: "mise bootstrap packages apply --yes"
-
-      - name: "Lint"
-        env:
-          # Forgejo injects its own GITHUB_TOKEN,
-          # which the GitHub API rejects outright;
-          # mise reads it when resolving release assets.
-          # GH_PAT is this repo's own token, which rotate:gh-pat sets.
-          MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
-        run: "mise run lint:all"
+  # After release, so a deploy can run what was just released;
+  # a release that failed skips it, and one with nothing to do does not.
+  deploy:
+    needs: ["check", "release"]
+    if: "needs.check.outputs.deploys == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"
+    uses: "./.forgejo/workflows/deploy.yaml"
+    secrets: "inherit"

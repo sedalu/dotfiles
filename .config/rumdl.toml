@@ -2,13 +2,25 @@
 # Discovered natively — `.config/rumdl.toml` is one of the names rumdl searches for.
 # Disabled rules:
 #   MD013 (line length):
-#     our docs use semantic line breaks (one clause per line)
-#     that exceed 80 columns by design.
-#   MD041 (first line must be a top-level heading):
-#     every violation here is a frontmatter-led file with a mandated format (Claude skills/memory),
-#     which can't carry an H1 —
-#     the rule only ever false-positives in this repo.
-# Every other rule stays on to keep markdown structurally consistent.
+#     prose uses semantic line breaks (one clause per line),
+#     which exceed 80 columns by design.
+# Enabled opt-in rules, which rumdl ships turned off:
+#   MD060 (table format):
+#     columns padded to align, so a table reads as one in the source.
+#     With MD013 off, a wide table stays aligned rather than compacted.
+# Tightened defaults:
+#   MD046 (code block style):
+#     fenced only, rather than whichever style a file uses first,
+#     so every block can carry a language tag and reads as code in the source.
+# Every other default rule stays on to keep markdown structurally consistent;
+# every other opt-in rule stays off.
 
 [global]
-disable = ["MD013", "MD041"]
+disable = ["MD013"]
+extend-enable = ["MD060"]
+
+[MD060]
+style = "aligned"
+
+[MD046]
+style = "fenced"

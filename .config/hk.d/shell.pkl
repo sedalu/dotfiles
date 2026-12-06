@@ -1,0 +1,16 @@
+// Shell's steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// Both builtins match an extensionless script by its shebang,
+// so task files and wrappers need no glob here.
+formatters: Mapping<String, Config.Step> = new {
+  ["shfmt"] = Builtins.shfmt
+}
+
+// SHELLCHECK_OPTS, set in .config/mise/conf.d/shell.toml, carries the rcfile.
+linters: Mapping<String, Config.Step> = new {
+  ["shellcheck"] = Builtins.shellcheck
+}
+
+prePush: Mapping<String, Config.Step> = new {}

@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # ~/.bash_profile, a copy of shell/bash/.bash_profile (see [dotfiles] in global/config.toml)
 #
 # Bash login shell load order:

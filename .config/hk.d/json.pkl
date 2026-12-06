@@ -1,0 +1,11 @@
+// JSON's steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+formatters: Mapping<String, Config.Step> = new {
+  ["jq"] = Builtins.jq
+}
+
+linters: Mapping<String, Config.Step> = new {}
+
+prePush: Mapping<String, Config.Step> = new {}

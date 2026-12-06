@@ -1,0 +1,11 @@
+// Markdown's steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+formatters: Mapping<String, Config.Step> = new {
+  ["rumdl"] = Builtins.rumdl
+}
+
+linters: Mapping<String, Config.Step> = new {}
+
+prePush: Mapping<String, Config.Step> = new {}

@@ -9,14 +9,14 @@ It describes the target system, not a path to it from the current repo;
 The repo has two subjects,
 and §4–§12 each cover one of them:
 
-|                    | The deployed configuration                          | The repo's own tooling                                   |
-| ------------------ | --------------------------------------------------- | -------------------------------------------------------- |
-| What it is         | `global/`: what every machine runs                  | Everything else: what lints, checks, and builds the repo |
-| Where it runs      | On each machine, through `~/.config/mise`           | In the dev clone and in CI                               |
-| Tool versions      | `latest`, with no lockfile                          | Exact pins, locked                                       |
-| What moves them    | Each machine, on every sync (§9)                    | Renovate pull requests                                   |
-| The standards      | Ships the machine setup they ask for (hk, fnox, git) | Takes their units by pin, unedited                       |
-| Sections           | §4–§11                                              | §12                                                      |
+|                 | The deployed configuration                           | The repo's own tooling                                   |
+| --------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| What it is      | `global/`: what every machine runs                   | Everything else: what lints, checks, and builds the repo |
+| Where it runs   | On each machine, through `~/.config/mise`            | In the dev clone and in CI                               |
+| Tool versions   | `latest`, with no lockfile                           | Exact pins, locked                                       |
+| What moves them | Each machine, on every sync (§9)                     | Renovate pull requests                                   |
+| The standards   | Ships the machine setup they ask for (hk, fnox, git) | Takes their units by pin, unedited                       |
+| Sections        | §4–§11                                               | §12                                                      |
 
 Neither subject reaches into the other.
 Renovate finds nothing to move under `global/`,
@@ -189,11 +189,11 @@ Keep mise's data, state, and cache directories at their defaults for the same re
 
 ### Layers
 
-| Layer   | Selected by                                       | Files                                                                    |
-| ------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| Base    | always                                            | `config.toml`, `conf.d/*.toml`, `conf.d/<app>/mise.toml`                 |
-| OS      | `auto_env = true` in `miserc.toml`                | `config.{unix,macos,linux}.toml`, `conf.d/<app>/mise.{unix,macos,linux}.toml` |
-| Machine | `env` in the untracked `miserc.local.toml`        | `config.<machine>.toml`, `conf.d/<app>/mise.<machine>.toml`              |
+| Layer   | Selected by                                | Files                                                                         |
+| ------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
+| Base    | always                                     | `config.toml`, `conf.d/*.toml`, `conf.d/<app>/mise.toml`                      |
+| OS      | `auto_env = true` in `miserc.toml`         | `config.{unix,macos,linux}.toml`, `conf.d/<app>/mise.{unix,macos,linux}.toml` |
+| Machine | `env` in the untracked `miserc.local.toml` | `config.<machine>.toml`, `conf.d/<app>/mise.<machine>.toml`                   |
 
 `auto_env` also matches `macos-arm64`, `linux-x64`, and `linux-arm64`,
 for the rare entry that depends on architecture.
@@ -299,22 +299,22 @@ With that default, an entry for a file we author is one line:
 `"~/.config/helix/config.toml" = "config.toml"`.
 Every other method is chosen deliberately, by what the target is:
 
-| Method                     | Use it for                                                       | Example                                          |
-| -------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
-| `copy`                     | A file we author whole                                           | `~/.config/helix/config.toml`                    |
-| copy group                 | A tree we author whole, pruned when a file leaves it             | `~/.claude/`                                     |
-| `template`                 | Content that varies by OS or machine, or embeds a resolved path  | `~/.config/go/env`                               |
-| merge edit                 | Our keys inside a JSON, TOML, YAML, or INI file an app also writes | `~/.claude/settings.json`                      |
-| `merge = "missing"`        | A default the app may change afterward                           | first-run preferences                            |
-| block or line edit         | Our lines inside a text file something else owns                 | —                                                |
-| `create_if_missing`        | A file seeded once, then owned by the machine                    | `~/.config/git/config`, seeded empty             |
-| `[bootstrap.settings.git]` | Our keys in the global git config                                | `init.defaultBranch`                             |
-| `[bootstrap.ssh.config]`   | Our `Host` entries in `~/.ssh/config`                            | the forge                                        |
-| `fnox`                     | A file that carries a secret                                     | a registry token file                            |
-| `symlink`                  | A target that must point outside the checkout                    | `~/Downloads` → iCloud Drive                     |
-| `absent`                   | A file a tool drops in `$HOME` despite its XDG redirect          | `~/.lesshst`, `~/.viminfo`                       |
-| `[bootstrap.directories]`  | A directory's existence and mode                                 | `~/.ssh` at `0700`                               |
-| `[bootstrap.files]`        | A path outside `$HOME`, or one that needs an owner               | —                                                |
+| Method                     | Use it for                                                         | Example                              |
+| -------------------------- | ------------------------------------------------------------------ | ------------------------------------ |
+| `copy`                     | A file we author whole                                             | `~/.config/helix/config.toml`        |
+| copy group                 | A tree we author whole, pruned when a file leaves it               | `~/.claude/`                         |
+| `template`                 | Content that varies by OS or machine, or embeds a resolved path    | `~/.config/go/env`                   |
+| merge edit                 | Our keys inside a JSON, TOML, YAML, or INI file an app also writes | `~/.claude/settings.json`            |
+| `merge = "missing"`        | A default the app may change afterward                             | first-run preferences                |
+| block or line edit         | Our lines inside a text file something else owns                   | —                                    |
+| `create_if_missing`        | A file seeded once, then owned by the machine                      | `~/.config/git/config`, seeded empty |
+| `[bootstrap.settings.git]` | Our keys in the global git config                                  | `init.defaultBranch`                 |
+| `[bootstrap.ssh.config]`   | Our `Host` entries in `~/.ssh/config`                              | the forge                            |
+| `fnox`                     | A file that carries a secret                                       | a registry token file                |
+| `symlink`                  | A target that must point outside the checkout                      | `~/Downloads` → iCloud Drive         |
+| `absent`                   | A file a tool drops in `$HOME` despite its XDG redirect            | `~/.lesshst`, `~/.viminfo`           |
+| `[bootstrap.directories]`  | A directory's existence and mode                                   | `~/.ssh` at `0700`                   |
+| `[bootstrap.files]`        | A path outside `$HOME`, or one that needs an owner                 | —                                    |
 
 ### Why copy
 
@@ -705,17 +705,17 @@ Development tools still install, for the admin account only, since they live in 
 
 ### Files
 
-| File                          | Read by                          | Holds                                                     |
-| ----------------------------- | -------------------------------- | --------------------------------------------------------- |
-| `~/.zshenv`                   | every zsh                        | `ZDOTDIR`, then the shared environment                    |
-| `~/.config/zsh/.zprofile`     | login zsh                        | `PATH` restored after macOS's `path_helper`               |
-| `~/.config/zsh/.zshrc`        | interactive zsh                  | `compinit`, then `mise activate zsh`, plugins, prompt     |
-| `~/.bash_profile`             | login bash                       | the shared environment, then `.bashrc`                    |
-| `~/.bashrc`                   | interactive bash                 | `mise activate bash`, completions, prompt                 |
-| `~/.config/shell/env.sh`      | both, through the files above    | XDG variables, tool relocations, `PATH`, `BASH_ENV`       |
-| `~/.config/bash/env`          | non-interactive bash, through `BASH_ENV` | the shared environment                            |
-| `~/.config/shell/os.sh`       | `env.sh`, when present           | the OS layer                                              |
-| `~/.config/shell/machine.sh`  | `env.sh`, when present           | the machine layer                                         |
+| File                         | Read by                                  | Holds                                                 |
+| ---------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `~/.zshenv`                  | every zsh                                | `ZDOTDIR`, then the shared environment                |
+| `~/.config/zsh/.zprofile`    | login zsh                                | `PATH` restored after macOS's `path_helper`           |
+| `~/.config/zsh/.zshrc`       | interactive zsh                          | `compinit`, then `mise activate zsh`, plugins, prompt |
+| `~/.bash_profile`            | login bash                               | the shared environment, then `.bashrc`                |
+| `~/.bashrc`                  | interactive bash                         | `mise activate bash`, completions, prompt             |
+| `~/.config/shell/env.sh`     | both, through the files above            | XDG variables, tool relocations, `PATH`, `BASH_ENV`   |
+| `~/.config/bash/env`         | non-interactive bash, through `BASH_ENV` | the shared environment                                |
+| `~/.config/shell/os.sh`      | `env.sh`, when present                   | the OS layer                                          |
+| `~/.config/shell/machine.sh` | `env.sh`, when present                   | the machine layer                                     |
 
 `~/.zshenv`, `~/.bash_profile`, and `~/.bashrc` are the only shell files in `$HOME`:
 bash has no relocation, and zsh needs one file to learn `ZDOTDIR`.
@@ -731,13 +731,13 @@ Homebrew's paths are written out rather than read from `brew shellenv`.
 
 ### Tools in every context
 
-| Context                                   | Tools arrive through                                      |
-| ----------------------------------------- | --------------------------------------------------------- |
-| Interactive zsh or bash                   | `mise activate`: tools, `[env]`, and directory hooks      |
-| A process started from a login shell      | mise's shims, on `PATH` from `env.sh`                     |
-| Non-interactive bash                      | `BASH_ENV` → `env.sh` → shims                             |
-| A `[bootstrap.services]` agent or launchd job | its declared command, by absolute path                |
-| `env -i`, cron                            | an absolute path, or `PATH` set in the crontab            |
+| Context                                       | Tools arrive through                                 |
+| --------------------------------------------- | ---------------------------------------------------- |
+| Interactive zsh or bash                       | `mise activate`: tools, `[env]`, and directory hooks |
+| A process started from a login shell          | mise's shims, on `PATH` from `env.sh`                |
+| Non-interactive bash                          | `BASH_ENV` → `env.sh` → shims                        |
+| A `[bootstrap.services]` agent or launchd job | its declared command, by absolute path               |
+| `env -i`, cron                                | an absolute path, or `PATH` set in the crontab       |
 
 mise's `[bootstrap.mise_shell_activate]` is not used.
 It writes to fixed `~/.zshrc` and `~/.zprofile` paths and ignores `ZDOTDIR`,
@@ -1032,10 +1032,10 @@ so imperative steps live in hooks, owned by the module they serve.
 its sessions, projects, and caches are app state, not configuration.
 The claude module deploys our files into it as one copy group, `claude` (§5):
 
-| Target                                                         | Method                          |
-| -------------------------------------------------------------- | ------------------------------- |
-| `CLAUDE.md`, `statusline-command.sh`, `hooks/`, `skills/`      | the group's walk                |
-| `settings.json`                                                | a merge edit in the group, our keys |
+| Target                                                    | Method                              |
+| --------------------------------------------------------- | ----------------------------------- |
+| `CLAUDE.md`, `statusline-command.sh`, `hooks/`, `skills/` | the group's walk                    |
+| `settings.json`                                           | a merge edit in the group, our keys |
 
 A file removed from the module leaves `~/.claude` on the next apply.
 The guards' shared library deploys with them, under `hooks/`,
@@ -1120,8 +1120,8 @@ The pipeline is the standards' units, unedited, and nothing else.
   with `HK_MISE=1` from the base unit.
 - **Scope.** Everything under `global/` is ours, so every formatter and linter covers it.
   The shell unit's steps find shell files by extension, shebang, and type;
-  `project.pkl` adds a step for the extensionless bash sources,
-  and lists the zsh sources in `notOurs`, since neither shellcheck nor shfmt reads zsh.
+  the extensionless bash sources carry a shebang so they are found too,
+  and `project.pkl` lists the zsh sources in `notOurs`, since neither shellcheck nor shfmt reads zsh.
   App-owned files never enter the repo,
   so `notOurs` otherwise holds only vendor-generated output.
 - **Secrets.** gitleaks runs in `git` mode, over every committed blob.
@@ -1151,24 +1151,24 @@ The pipeline is the standards' units, unedited, and nothing else.
 
 Each entry is a gap in mise, and is retired when mise closes it.
 
-| Gap                                                | Code                                          | Retire when mise                                     |
-| -------------------------------------------------- | --------------------------------------------- | ---------------------------------------------------- |
-| Proposing a machine's changes as a pull request    | `dotfiles:sync`, `libexec/dotfiles-sync`      | — the pull request is this repo's own workflow       |
-| Unattended apply of a global-config checkout       | the same                                      | pulls a global-config checkout as pull mode does a project |
-| Capturing changed macOS preferences                | `libexec/macos-defaults capture`              | writes observed values back to their declaration     |
-| Rewriting a TOML value and keeping its comments    | `macos-defaults capture`'s tomlkit edit       | `mise config set` keeps a replaced key's comments    |
-| Keys kept at their macOS default                   | `libexec/macos-defaults`, `pre`/`post-defaults` hooks | declares an absent default                   |
-| Restarting only apps whose preferences changed     | the same                                      | restarts on change, or tells hooks what changed      |
-| Setting the hostname                               | `libexec/hostname`, a `pre-packages` hook     | manages the hostname                                 |
-| Completions for tools outside `packslip:`          | `libexec/completions`, tool `postinstall`     | installs completions for every backend               |
-| Cached shell init                                  | tool `postinstall`                            | caches init output                                   |
-| `fc-cache` after Linux font installs               | a `post-packages` hook                        | refreshes the font cache                             |
-| A per-machine SSH key                              | a `post-dotfiles` hook                        | never — the key is the machine's own                 |
-| Keeping git's global config in XDG                 | an empty `create_if_missing` seed, `~/.gitconfig` absent | writes the XDG file when neither exists     |
-| hk's hook keys as declarations                     | `generate:hk-hooks`, `git:hk-hooks` check     | hk emits them as data, or mise declares hk hooks     |
-| A task catalog that includes global tasks          | `generate:tasks`                              | covers global tasks in `generate task-docs`          |
-| A service that runs from a versioned install       | the Apple `container` tool's `postinstall`    | — specific to that tool                              |
-| Helix's runtime queries                            | helix's `postinstall`                         | — specific to that tool                              |
+| Gap                                             | Code                                                     | Retire when mise                                           |
+| ----------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
+| Proposing a machine's changes as a pull request | `dotfiles:sync`, `libexec/dotfiles-sync`                 | — the pull request is this repo's own workflow             |
+| Unattended apply of a global-config checkout    | the same                                                 | pulls a global-config checkout as pull mode does a project |
+| Capturing changed macOS preferences             | `libexec/macos-defaults capture`                         | writes observed values back to their declaration           |
+| Rewriting a TOML value and keeping its comments | `macos-defaults capture`'s tomlkit edit                  | `mise config set` keeps a replaced key's comments          |
+| Keys kept at their macOS default                | `libexec/macos-defaults`, `pre`/`post-defaults` hooks    | declares an absent default                                 |
+| Restarting only apps whose preferences changed  | the same                                                 | restarts on change, or tells hooks what changed            |
+| Setting the hostname                            | `libexec/hostname`, a `pre-packages` hook                | manages the hostname                                       |
+| Completions for tools outside `packslip:`       | `libexec/completions`, tool `postinstall`                | installs completions for every backend                     |
+| Cached shell init                               | tool `postinstall`                                       | caches init output                                         |
+| `fc-cache` after Linux font installs            | a `post-packages` hook                                   | refreshes the font cache                                   |
+| A per-machine SSH key                           | a `post-dotfiles` hook                                   | never — the key is the machine's own                       |
+| Keeping git's global config in XDG              | an empty `create_if_missing` seed, `~/.gitconfig` absent | writes the XDG file when neither exists                    |
+| hk's hook keys as declarations                  | `generate:hk-hooks`, `git:hk-hooks` check                | hk emits them as data, or mise declares hk hooks           |
+| A task catalog that includes global tasks       | `generate:tasks`                                         | covers global tasks in `generate task-docs`                |
+| A service that runs from a versioned install    | the Apple `container` tool's `postinstall`               | — specific to that tool                                    |
+| Helix's runtime queries                         | helix's `postinstall`                                    | — specific to that tool                                    |
 
 User scripts — `extract`, `genpass`, `path`, `port`, and the like — are not gaps;
 they are a `bin` module, a copy group into `~/.config/bin`.

@@ -3,6 +3,9 @@ name: macos-defaults-diff
 description: Capture before/after snapshots of ALL macOS defaults, diff them to discover what changed after making changes in System Settings or any app, and interactively track meaningful changes into the dotfiles settings files. Use this skill whenever the user wants to capture, track, record, or save macOS system preference changes, settings changes, or defaults changes to their dotfiles. Also trigger when the user wants to snapshot their macOS state before making changes, or when they say things like "capture settings changes", "snapshot defaults", "track what I just changed in System Settings", or "add this to my dotfiles".
 ---
 
+<!-- A skill opens with frontmatter, never a heading. -->
+<!-- rumdl-disable-file MD041 -->
+
 ## Context
 
 The `defaults read` command (no arguments) dumps all user defaults for all domains at once in a plist-like text format.
@@ -13,17 +16,17 @@ Diffing two such snapshots shows exactly what changed — including system setti
 The dotfiles track macOS settings in three layers.
 Pick the layer by what *kind* of value it is, not by which file looks closest.
 
-| Layer         | Holds                                                   | Location                                                                                |
-| ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Preferences   | Scalar values (string, bool, int, float)                | `[bootstrap.macos.defaults]` in `global/config.toml`; per-machine in `global/config.<machine>.toml` |
-| Reset-catalog | Keys kept at their macOS default (`defaults delete`)    | `lib/dotfiles/macos-settings.sh`                                                          |
-| Manual        | Anything with no `defaults write` form                  | `docs/macos-manual.md`                                                                    |
+| Layer         | Holds                                                | Location                                                                                            |
+| ------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Preferences   | Scalar values (string, bool, int, float)             | `[bootstrap.macos.defaults]` in `global/config.toml`; per-machine in `global/config.<machine>.toml` |
+| Reset-catalog | Keys kept at their macOS default (`defaults delete`) | `lib/dotfiles/macos-settings.sh`                                                                    |
+| Manual        | Anything with no `defaults write` form               | `docs/macos-manual.md`                                                                              |
 
 Applied by `mise run install:macos`, checked by `mise run doctor:macos`.
 
 Two rules that override the obvious guess:
 
-- **`lib/dotfiles/macos-settings.sh` is generated.** `mise run catalog:macos` syncs it from macos-defaults.com.
+- **`lib/dotfiles/macos-settings.sh` is generated.** `mise run generate:macos` syncs it from macos-defaults.com.
   Never hand-add a `defaults write` line to it — a capture belongs in `[bootstrap.macos.defaults]` instead.
 - **`lib/dotfiles/macos-settings.<machine>.sh` does not exist.**
   Machine-specific values are TOML, in `global/config.<machine>.toml` (`caladan` on this machine),
@@ -47,11 +50,14 @@ Run:
 macos-snapshot
 ```
 
-Save the output path. Tell the user the path and ask them to make their changes:
+Save the output path.
+Tell the user the path and ask them to make their changes:
 
-> "Before snapshot captured at `<path>`. Make your changes in System Settings or any app, then let me know when you're done."
+> "Before snapshot captured at `<path>`.
+> Make your changes in System Settings or any app, then let me know when you're done."
 
-**Stop here and wait for the user to confirm they've made their changes.** Do not proceed to the next step.
+**Stop here and wait for the user to confirm they've made their changes.**
+Do not proceed to the next step.
 
 ### Step 2: After Snapshot
 
@@ -71,7 +77,8 @@ Run:
 macos-snapshot-diff <BEFORE> <AFTER>
 ```
 
-This strips obvious noise (timestamps, window positions/sizes, UUIDs, date strings, large floats that look like unix timestamps)
+This strips obvious noise
+(timestamps, window positions/sizes, UUIDs, date strings, large floats that look like unix timestamps)
 and outputs only the meaningful changed lines.
 Lines prefixed with `<` are the old/before value; `>` are the new/after value.
 

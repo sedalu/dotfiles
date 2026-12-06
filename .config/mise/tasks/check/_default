@@ -1,4 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Run every check CI runs: the whole tree's lint"
-#MISE depends=["lint:all"]
-set -euo pipefail

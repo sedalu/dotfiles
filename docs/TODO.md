@@ -68,7 +68,7 @@
 | **Pandora's Star** (Hamilton)           | Secondchance | Ship    | Second Chance, first starship to the Dyson Pair       |
 | **Project Hail Mary** (Weir)            | Hailmary     | Ship    | Last-hope interstellar vessel to Tau Ceti             |
 | **Pushing Ice** (Reynolds)              | Rockhopper   | Ship    | Comet-mining vessel diverted to chase Janus           |
-| **Rendezvous with Rama** (Clarke)       | Endeavour    | Ship    | Solar survey vessel that discovers Rama               |
+| **Rendezvous with Rama** (Clarke)       | Endeavor     | Ship    | Solar survey vessel that discovers Rama               |
 | **Rendezvous with Rama** (Clarke)       | Rama         | Ship    | Alien cylindrical worldship entering the solar system |
 | **Revelation Space** (Reynolds)         | Ararat       | Planet  | Ocean world refuge for Resurgam colonists             |
 | **Revelation Space** (Reynolds)         | Felicity     | Planet  | Peripheral colony world                               |

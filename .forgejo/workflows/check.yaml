@@ -1,0 +1,121 @@
+# The checks every merge needs, called by pipeline.yaml — see ci.md.
+name: "check"
+
+"on":
+  workflow_call:
+    # Which of the jobs after this one have anything to do in the calling repo.
+    outputs:
+      releases:
+        value: "${{ jobs.check.outputs.releases }}"
+      deploys:
+        value: "${{ jobs.check.outputs.deploys }}"
+
+jobs:
+  check:
+    # Distinct from the calling job's name, `check`,
+    # which the forge would otherwise suffix on whichever of the two it reads second —
+    # see ci.md.
+    name: "check steps"
+    runs-on: "docker"
+    outputs:
+      releases: "${{ steps.jobs.outputs.releases }}"
+      deploys: "${{ steps.jobs.outputs.deploys }}"
+    container:
+      # The shared image carries mise and what a job needs before mise can run — see ci.md.
+      # Every other tool arrives pinned, from the lockfile.
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.3.7"
+    env:
+      # Forgejo injects its own GITHUB_TOKEN,
+      # which the GitHub API rejects outright;
+      # mise reads it when resolving release assets.
+      # GH_PAT is this repo's own token, which rotate:gh-pat sets — see secrets.md.
+      MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+
+      - name: "Trust the workspace"
+        # actions/checkout marks the workspace safe under a temporary HOME
+        # that it then discards,
+        # so libgit2 meets a repository it considers foreign-owned and refuses to open.
+        run: |
+          git config --global --add safe.directory "$PWD"
+
+      - name: "Find the jobs that follow"
+        # A job runs only where a task carries its verb's tag — see ci.md.
+        # Listing tasks installs nothing, where `mise run` installs every tool first,
+        # so a job with nothing to do is skipped rather than started.
+        id: "jobs"
+        run: |
+          [ -z "$(mise tasks ls --tag release --hidden --no-header)" ] || echo "releases=true" >> "$GITHUB_OUTPUT"
+          [ -z "$(mise tasks ls --tag deploy --hidden --no-header)" ] || echo "deploys=true" >> "$GITHUB_OUTPUT"
+
+      - name: "Restore the caches"
+        # What every language installs, kept between runs — see ci.md.
+        # A path a repo's languages leave empty is skipped.
+        id: "cache"
+        uses: "actions/cache/restore@v6.1.0"
+        with:
+          # /mise/installs: every tool; the image sets MISE_DATA_DIR=/mise.
+          # ~/go/pkg/mod: Go modules.
+          # ~/.cache: Go's build cache, golangci-lint's, and mise's downloads.
+          # ~/.docker/cli-plugins: the docker-compose link.
+          # compose's postinstall makes it, outside /mise/installs,
+          # and a restored install never runs postinstall again,
+          # so without it `docker compose` fails as "unknown flag".
+          path: |
+            /mise/installs
+            ~/go/pkg/mod
+            ~/.cache
+            ~/.docker/cli-plugins
+          key: "check-${{ hashFiles('**/mise.lock', '**/go.sum') }}"
+          # A moved pin restores the last entry, so only what changed installs.
+          restore-keys: "check-"
+
+      - name: "Install the project's OS packages"
+        # Each language fragment declares its own in [bootstrap.packages].
+        run: "mise bootstrap packages apply --yes"
+
+      # One step per kind of check, so a failure names its kind — see ci.md.
+      # The steps after the first run even when one before them failed,
+      # so a single run reports every failure.
+      - name: "Lint"
+        run: "mise run lint:all"
+
+      # Before the tests, so a broken build fails as itself.
+      # A test that needs an artifact still depends on build, which skips it as fresh.
+      - name: "Build"
+        if: "!cancelled()"
+        run: "mise run build"
+
+      - name: "Unit tests"
+        if: "!cancelled()"
+        run: "mise run test:unit"
+
+      - name: "Feature tests"
+        if: "!cancelled()"
+        run: "mise run test:feature"
+
+      - name: "End-to-end tests"
+        if: "!cancelled()"
+        run: "mise run test:e2e"
+
+      - name: "Preflight"
+        if: "!cancelled()"
+        run: "mise run check:preflight"
+
+      - name: "Standards"
+        # A file a standards unit installed, changed here rather than in the unit — see setup.md.
+        if: "!cancelled()"
+        run: "mise run check:standards"
+
+      - name: "Save the caches"
+        # Only the default branch writes the entries every run restores.
+        if: "github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'"
+        uses: "actions/cache/save@v6.1.0"
+        with:
+          path: |
+            /mise/installs
+            ~/go/pkg/mod
+            ~/.cache
+            ~/.docker/cli-plugins
+          key: "${{ steps.cache.outputs.cache-primary-key }}"

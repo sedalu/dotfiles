@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Sync macOS defaults catalog from macos-defaults.com"
+#MISE tags=["generate"]
 set -euo pipefail
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -59,6 +60,21 @@ _in_set() {
 # --- Title-case a section slug ---
 _title_case() {
 	echo "$1" | tr '-' ' ' | awk '{for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2)}1'
+}
+
+# --- Comment a description one sentence per line ---
+# Upstream descriptions run several sentences together on one line;
+# each is split where a sentence ends and a capitalized one begins,
+# and after each semicolon.
+# Breaks at commas and parentheses need judgment, so they are left to an edit of the catalog.
+_sembr_comment() {
+	local rest="$1" lines=""
+	while [[ "$rest" =~ ^(.*[[:lower:]\)][.?!])\ +([[:upper:]].*)$ ]]; do
+		lines="# ${BASH_REMATCH[2]}"$'\n'"$lines"
+		rest="${BASH_REMATCH[1]}"
+	done
+	lines="$(printf '# %s\n%s' "$rest" "$lines")"
+	printf '%s' "${lines//; /;$'\n'# }"
 }
 
 # --- Parse upstream repo into per-section blocks ---
@@ -150,7 +166,7 @@ for section_dir in "$docs_dir"/*/; do
 
 		# Build the entry block
 		url="https://macos-defaults.com/${section_name}/${fname}.html"
-		entry="# ${description}"$'\n'"# ${url}"$'\n'"${delete_part}"
+		entry="$(_sembr_comment "$description")"$'\n'"# ${url}"$'\n'"${delete_part}"
 
 		# Collect killall target (skip generic domains that map to multiple targets)
 		killall_entry=""
@@ -291,6 +307,10 @@ done
 
 # Replace original
 mv "$tmp_file" "$SETTINGS_FILE"
+
+# macos-defaults.com writes British spellings, which the base unit's en-us typos config corrects,
+# so the catalog passes the lint as it is written.
+typos --write-changes "$SETTINGS_FILE" || true
 
 # --- Summary ---
 echo "📋 Catalog sync complete:"

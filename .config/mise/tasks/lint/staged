@@ -1,5 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Lint the staged set"
-set -euo pipefail
-
-hk check

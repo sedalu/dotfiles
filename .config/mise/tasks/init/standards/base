@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE description="Put the base unit's files in the repo, and pin its tools at least at the versions they need"
+#MISE hide=true
+set -euo pipefail
+
+# The base pin's postinstall runs this on every mise install, from the unit's install directory,
+# since on a first install the repo has no copy of it yet — see docs/distribution.md.
+# Run as a task, it finds that directory through the pin.
+# Every other unit's pin depends on this one, so the helpers are in the repo before their tasks run.
+unit=${MISE_TOOL_INSTALL_PATH:-$(mise where "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base")}
+# shellcheck source=SCRIPTDIR/../../../lib/pins.bash
+source "$unit/files/.config/mise/lib/pins.bash"
+standards_copy base
+# Its fragment used to be conf.d/base.toml.
+# It is _base.toml now, since _ sorts before every unit's name, so mise loads it first.
+standards_retire .config/mise/conf.d/base.toml
+
+# Each version is the lowest this unit's files need, not the newest:
+# Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
+pin_at_least gitleaks 8.30.1
+# hk serves the hk:/ modules every hk.pkl and hk.d/ module imports from 2.15.0 on.
+pin_at_least hk 2.15.0
+pin_at_least typos 1.53.0
+pin_at_least usage 7.5.0
+pins_done

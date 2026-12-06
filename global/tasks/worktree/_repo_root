@@ -1,4 +1,4 @@
-# shellcheck shell=bash
+#!/usr/bin/env bash
 # Sets: MAIN (the main checkout, which holds the git directory), ROOT (its parent).
 # Defines: list_worktrees.
 # Sourced by worktree:* tasks — not a standalone task.

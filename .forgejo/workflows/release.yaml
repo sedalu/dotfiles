@@ -1,0 +1,62 @@
+# Releases what a commit's conventional commits call for, called by pipeline.yaml — see releases.md.
+name: "release"
+
+"on":
+  workflow_call:
+
+# An ID token for OpenArtifact, which publishing trades for an upload token.
+# Set here, not on the job:
+# the forge drops a job's own setting when another workflow calls this one.
+enable-openid-connect: true
+
+jobs:
+  release:
+    # Distinct from the calling job's name, `release`,
+    # which the forge would otherwise suffix on whichever of the two it reads second —
+    # see ci.md.
+    name: "release steps"
+    runs-on: "docker"
+    container:
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.3.7"
+    env:
+      MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
+    steps:
+      - uses: "actions/checkout@v7.0.1"
+        with:
+          # git-cliff reads every commit since the last tag.
+          fetch-depth: 0
+
+      - name: "Trust the workspace"
+        run: |
+          git config --global --add safe.directory "$PWD"
+
+      # No cache: this job publishes,
+      # so it installs from the lockfile, which checks every checksum — see ci.md.
+
+      - name: "Install the project's OS packages"
+        run: "mise bootstrap packages apply --yes"
+
+      - name: "Tag the release"
+        # Made locally, so what release builds can read each version.
+        # Nothing to release leaves the tags empty, and the steps below skip.
+        id: "tag"
+        run: "mise run tag"
+
+      - name: "Build each artifact"
+        if: "steps.tag.outputs.tags != ''"
+        run: "mise run release"
+
+      - name: "Push the tag"
+        # Claims each version before anything is published.
+        if: "steps.tag.outputs.tags != ''"
+        run: "mise run tag --push"
+
+      - name: "Publish each artifact"
+        # Reads the versions from the tags on HEAD,
+        # and ends by recording each forge release, once every artifact is published.
+        if: "steps.tag.outputs.tags != ''"
+        env:
+          # The key a repo that signs its releases signs with — see secrets.md.
+          # A step sees only the secrets its env names; it is empty in a repo that keeps none.
+          PACKSLIP_KEY: "${{ secrets.PACKSLIP_KEY }}"
+        run: "mise run publish"

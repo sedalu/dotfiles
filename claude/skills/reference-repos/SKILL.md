@@ -3,9 +3,13 @@ name: reference-repos
 description: Read upstream source, docs, and implementation details from local git checkouts under $REF_REPOS_DIR instead of fetching over the network. Use whenever a question is best answered by a project's own source — how a tool or library actually behaves, what a CLI's flags really are, what a config schema accepts, whether an API exists in the installed version — or when an answer should cite upstream code by file and line. Also use before answering from memory about any third-party tool, and when a needed repo is not checked out yet.
 ---
 
+<!-- A skill opens with frontmatter, never a heading. -->
+<!-- rumdl-disable-file MD041 -->
+
 ## Why
 
-Answering from memory about a third-party tool is how stale flags, invented options, and behavior that was true two releases ago get presented as fact.
+Answering from memory about a third-party tool is how stale flags, invented options,
+and behavior that was true two releases ago get presented as fact.
 Upstream source is the authority.
 These checkouts make consulting it cheap enough that there is no excuse not to.
 
@@ -29,7 +33,9 @@ The output is `<host>/<owner>/<repo>`, one per line.
 
 **Get a repo, whether or not it exists yet** — `mise run ref:get <repo>`.
 Name it by its checkout path — `github.com/jdx/mise`, `codeberg.org/forgejo/forgejo` — or pass a full clone URL.
-It clones if absent, otherwise resets it to the remote's default branch and removes anything local, and prints the checkout path either way.
+It clones if absent,
+otherwise resets it to the remote's default branch and removes anything local,
+and prints the checkout path either way.
 Run it before reading a repo you did not just clone:
 a checkout that has sat for a month answers questions about a month-old release.
 

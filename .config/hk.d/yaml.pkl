@@ -1,0 +1,13 @@
+// YAML's steps, merged into every hook by .config/hk.pkl.
+// yamlfmt owns layout and ryl owns rules; ryl.toml is tuned to what yamlfmt emits.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+formatters: Mapping<String, Config.Step> = new {
+  ["yamlfmt"] = Builtins.yamlfmt
+  ["ryl"] = Builtins.ryl
+}
+
+linters: Mapping<String, Config.Step> = new {}
+
+prePush: Mapping<String, Config.Step> = new {}

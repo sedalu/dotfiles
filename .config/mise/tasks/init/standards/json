@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Put the json unit's files in the repo, and pin its tools at least at the versions they need"
+#MISE hide=true
+set -euo pipefail
+
+# The json pin's postinstall runs this on every mise install, from the unit's install directory — see docs/distribution.md.
+# The pin depends on the base pin, whose task has already put the helpers in the repo.
+# shellcheck source=/dev/null
+source "$MISE_PROJECT_ROOT/.config/mise/lib/pins.bash"
+standards_copy json
+# Its tools were its fragment's only entries.
+standards_retire .config/mise/conf.d/json.toml
+
+# Each version is the lowest this unit's files need, not the newest:
+# Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
+pin_at_least jq 1.8.2
+pins_done

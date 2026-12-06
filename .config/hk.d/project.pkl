@@ -1,0 +1,16 @@
+// This repo's own hk steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+
+// Files the repo does not own.
+// zsh is here because neither shfmt nor shellcheck reads it.
+notOurs = List(
+  "cmux/**",      // JSONC cmux generates
+  "obsidian/**",  // obsidian-git plugin data
+  "shell/zsh/**"
+)
+
+formatters: Mapping<String, Config.Step> = new {}
+
+linters: Mapping<String, Config.Step> = new {}
+
+prePush: Mapping<String, Config.Step> = new {}

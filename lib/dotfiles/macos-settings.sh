@@ -2,7 +2,7 @@
 # lib/dotfiles/macos-settings.sh — macOS reset-catalog + restart targets
 #
 # `defaults delete` entries track keys we keep at their macOS default,
-# synced from macos-defaults.com by `mise run catalog:macos`.
+# synced from macos-defaults.com by `mise run generate:macos`.
 # Scalar preferences live in [bootstrap.macos.defaults] (global/config*.toml);
 # settings with no defaults equivalent are documented in docs/macos-manual.md.
 # Apply:  mise run install:macos
@@ -10,7 +10,8 @@
 
 # --- Restart targets ---
 # Maps domains to the app that must be restarted when settings change.
-# Format: "domain:target" — install task only killalls targets whose domains changed.
+# Format: "domain:target" —
+# install task only killalls targets whose domains changed.
 # shellcheck disable=SC2034  # consumed by install:macos, which sources this file
 killall_targets=(
 	"com.apple.dock:Dock"
@@ -38,7 +39,8 @@ defaults delete com.apple.dock "mineffect"
 # Only show opened apps in Dock.
 # https://macos-defaults.com/dock/static-only.html
 defaults delete com.apple.dock "static-only"
-# Scroll up on a Dock icon to show all Space's opened windows for an app, or open stack.
+# Scroll up on a Dock icon to show all Space's opened windows for an app,
+# or open stack.
 # https://macos-defaults.com/dock/scroll-to-open.html
 defaults delete com.apple.dock "scroll-to-open"
 
@@ -52,7 +54,8 @@ defaults delete com.apple.finder "_FXSortFoldersFirst"
 # Show all file extensions in the Finder.
 # https://macos-defaults.com/finder/appleshowallextensions.html
 defaults delete NSGlobalDomain "AppleShowAllExtensions"
-# Show hidden files in the Finder. You can toggle the value using `⌘ cmd`+`⇧ shift`+`.`.
+# Show hidden files in the Finder.
+# You can toggle the value using `⌘ cmd`+`⇧ shift`+`.`.
 # https://macos-defaults.com/finder/appleshowallfiles.html
 defaults delete com.apple.finder "AppleShowAllFiles"
 # Set whether folders open in a new tab or a new window
@@ -75,7 +78,8 @@ defaults delete NSGlobalDomain "NSDocumentSaveNewDocumentsToCloud"
 # Choose the delay of the auto-hidden document-proxy icon.
 # https://macos-defaults.com/finder/nstoolbartitleviewrolloverdelay.html
 defaults delete NSGlobalDomain "NSToolbarTitleViewRolloverDelay"
-# Add a quit option to the Finder. Behaves strangely when activated, would not recommend.
+# Add a quit option to the Finder.
+# Behaves strangely when activated, would not recommend.
 # https://macos-defaults.com/finder/quitmenuitem.html
 defaults delete com.apple.finder "QuitMenuItem"
 # Show path bar in the bottom of the Finder windows
@@ -119,7 +123,8 @@ defaults delete com.apple.finder "CreateDesktop"
 defaults delete com.apple.finder "ShowMountedServersOnDesktop"
 
 # --- Feedback Assistant ---
-# Choose whether to autogather large files when submitting a feedback report. Can result in a slow Mac and important upload metrics.
+# Choose whether to autogather large files when submitting a feedback report.
+# Can result in a slow Mac and important upload metrics.
 # https://macos-defaults.com/feedback-assistant/autogather.html
 defaults delete com.apple.appleseed.FeedbackAssistant "Autogather"
 
@@ -145,7 +150,10 @@ defaults delete com.apple.menuextra.clock "DateFormat"
 # (caladan flashes the clock's colon separator), so it is not reset here.
 
 # --- Messages ---
-# Show the subject field which appears above the iMessage/Text Message field in Messages. Text entered in the subject field will be sent in bold (unless there is no text in the iMessage/Text Message field; in this case, the text in the subject field will be sent without the bold effect).
+# Show the subject field which appears above the iMessage/Text Message field in Messages.
+# Text entered in the subject field will be sent in bold
+# (unless there is no text in the iMessage/Text Message field;
+# in this case, the text in the subject field will be sent without the bold effect).
 # https://macos-defaults.com/messages/show-subject-field.html
 defaults delete com.apple.MobileSMS "MMSShowSubject"
 
@@ -153,22 +161,28 @@ defaults delete com.apple.MobileSMS "MMSShowSubject"
 # Toggle Apple Intelligence from command line interface.
 # https://macos-defaults.com/misc/apple-intelligence.html
 defaults delete com.apple.CloudSubscriptionFeatures.optIn "545129924"
-# Clear all recently used time zones from the time zone selector in Calendar when time zone support is enabled (Calendar → Settings → Advanced → Turn on time zone support).
+# Clear all recently used time zones from the time zone selector in Calendar
+# when time zone support is enabled
+# (Calendar → Settings → Advanced → Turn on time zone support).
 # https://macos-defaults.com/misc/calendar-timezones.html
 defaults delete com.apple.iCal "RecentlyUsedTimeZones"
 # Choose whether the Help Menu should be always-on-top.
 # https://macos-defaults.com/misc/devmode.html
 defaults delete com.apple.helpviewer "DevMode"
-# Drag a file over an icon in the Dock, hover, and the application will open. The behaviour is unchanged if the app is already open. This behaviour has been observed with Preview, Quicktime, and iWork (Keynote, Pages, Numbers).
+# Drag a file over an icon in the Dock, hover, and the application will open.
+# The behavior is unchanged if the app is already open.
+# This behavior has been observed with Preview, Quicktime, and iWork (Keynote, Pages, Numbers).
 # https://macos-defaults.com/misc/enable-spring-load-actions-on-all-items.html
 defaults delete com.apple.dock "enable-spring-load-actions-on-all-items"
 # Turn off the “Application Downloaded from Internet” quarantine warning.
 # https://macos-defaults.com/misc/lsquarantine.html
 defaults delete com.apple.LaunchServices "LSQuarantine"
-# Should you be asked to keep changes when closing documents or just have changes saved automatically.
+# Should you be asked to keep changes when closing documents
+# or just have changes saved automatically.
 # https://macos-defaults.com/misc/nsclosealwaysconfirmschanges.html
 defaults delete NSGlobalDomain "NSCloseAlwaysConfirmsChanges"
-# When enabled, open documents and windows will be restored when you re-open an application.
+# When enabled, open documents and windows will be restored
+# when you re-open an application.
 # https://macos-defaults.com/misc/nsquitalwayskeepwindows.html
 defaults delete NSGlobalDomain "NSQuitAlwaysKeepsWindow"
 # Display a notification when a new song starts in the Music app.
@@ -179,18 +193,21 @@ defaults delete com.apple.Music "userWantsPlaybackNotifications"
 # When switching to an app, switch to a space with open windows for this app.
 # https://macos-defaults.com/mission-control/applespacesswitchonactivate.html
 defaults delete NSGlobalDomain "AppleSpacesSwitchOnActivate"
-# If you have several windows from multiple apps open simultaneously, have the windows organised by app in Mission Control.
+# If you have several windows from multiple apps open simultaneously,
+# have the windows organized by app in Mission Control.
 # https://macos-defaults.com/mission-control/expose-group-apps.html
 defaults delete com.apple.dock "expose-group-apps"
 # Choose whether to rearrange Spaces automatically.
 # https://macos-defaults.com/mission-control/mru-spaces.html
 defaults delete com.apple.dock "mru-spaces"
-# Set up separate spaces for each display (if you use Spaces and have multiple displays).
+# Set up separate spaces for each display
+# (if you use Spaces and have multiple displays).
 # https://macos-defaults.com/mission-control/spans-displays.html
 defaults delete com.apple.spaces "spans-displays"
 
 # --- Mouse ---
-# Focus of the Terminal windows when the mouse cursor hovers over them. The focus change only works between the Terminal windows.
+# Focus of the Terminal windows when the mouse cursor hovers over them.
+# The focus change only works between the Terminal windows.
 # https://macos-defaults.com/mouse/focusfollowsmouse.html
 defaults delete com.apple.Terminal "FocusFollowsMouse"
 # Disable mouse acceleration.
@@ -223,7 +240,8 @@ defaults delete com.apple.screencapture "show-thumbnail"
 defaults delete com.apple.screencapture "type"
 
 # --- Simulator ---
-# Set default location for Simulator screenshots. Note that the folder has to exist in the filesystem.
+# Set default location for Simulator screenshots.
+# Note that the folder has to exist in the filesystem.
 # https://macos-defaults.com/simulator/screenshotsavelocation.html
 defaults delete com.apple.iphonesimulator "ScreenShotSaveLocation"
 
@@ -255,9 +273,11 @@ defaults delete com.apple.AppleMultitouchTrackpad "FirstClickThreshold"
 defaults delete com.apple.AppleMultitouchTrackpad "TrackpadThreeFingerDrag"
 
 # --- Xcode ---
-# Add additional counterpart suffixes that Xcode should consider in the "Related Items > Counterparts" menu.
+# Add additional counterpart suffixes
+# that Xcode should consider in the "Related Items > Counterparts" menu.
 # https://macos-defaults.com/xcode/ideadditionalcounterpartsuffixes.html
 defaults delete com.apple.dt.Xcode "IDEAdditionalCounterpartSuffixes"
-# Show build durations in the Activity Viewer in Xcode's toolbar at the top of the workspace window.
+# Show build durations in the Activity Viewer
+# in Xcode's toolbar at the top of the workspace window.
 # https://macos-defaults.com/xcode/showbuildoperationduration.html
 defaults delete com.apple.dt.Xcode "ShowBuildOperationDuration"

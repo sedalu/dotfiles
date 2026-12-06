@@ -7,10 +7,10 @@ System architecture and design rationale for the dotfiles repo.
 The repo is never read in place.
 Two clones of it play different roles:
 
-| Checkout        | Path                                    | Role                                                    |
-| --------------- | --------------------------------------- | ------------------------------------------------------- |
-| System checkout | `$DOTFILES_DIR` (`~/.local/share/dotfiles`) | What this machine deploys from. A plain clone of `main`; it only pulls. |
-| Dev clone       | `~/Projects/dotfiles`                   | A worktree project (`main/` plus one worktree per branch), where changes are made. |
+| Checkout        | Path                                        | Role                                                                               |
+| --------------- | ------------------------------------------- | ---------------------------------------------------------------------------------- |
+| System checkout | `$DOTFILES_DIR` (`~/.local/share/dotfiles`) | What this machine deploys from. A plain clone of `main`; it only pulls.            |
+| Dev clone       | `~/Projects/dotfiles`                       | A worktree project (`main/` plus one worktree per branch), where changes are made. |
 
 Changes reach `main` only by pull request,
 so the forge's required `pipeline / check` gates every one of them,
@@ -171,16 +171,16 @@ Avoids subprocess overhead on every shell start.
 
 `DOTFILES_OS` is derived from `uname -s` lowercased (`darwin`, `linux`).
 
-| Concern              | macOS                                               | Linux                                       |
-| -------------------- | --------------------------------------------------- | ------------------------------------------- |
-| Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                     | `/home/linuxbrew/.linuxbrew`                |
-| Hostname retrieval   | `scutil --get LocalHostName`                        | `hostname`                                  |
-| Machine name setting | `scutil --set` (3 names: Computer, Local, Hostname) | `hostnamectl set-hostname`                  |
-| App installation     | `global/hooks/install-app` (DMG → `~/Applications`)   | N/A                                         |
-| Font installation    | `global/hooks/install-fonts` (→ `~/Library/Fonts`)    | N/A                                         |
-| ACL handling         | Strips deny-delete ACLs before replacing dirs       | N/A                                         |
-| App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]` | Skipped (manager unavailable)               |
-| System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet)  |
+| Concern              | macOS                                                           | Linux                          |
+| -------------------- | --------------------------------------------------------------- | ------------------------------ |
+| Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                                 | `/home/linuxbrew/.linuxbrew`   |
+| Hostname retrieval   | `scutil --get LocalHostName`                                    | `hostname`                     |
+| Machine name setting | `scutil --set` (3 names: Computer, Local, Hostname)             | `hostnamectl set-hostname`     |
+| App installation     | `global/hooks/install-app` (DMG → `~/Applications`)             | N/A                            |
+| Font installation    | `global/hooks/install-fonts` (→ `~/Library/Fonts`)              | N/A                            |
+| ACL handling         | Strips deny-delete ACLs before replacing dirs                   | N/A                            |
+| App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]`             | Skipped (manager unavailable)  |
+| System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet) |
 
 Homebrew paths are hardcoded in `env.sh` to avoid a `brew shellenv` subprocess on every shell start.
 
@@ -207,11 +207,11 @@ Example: `My-MacBook Pro (2)` → `my-macbook-pro-2`
 
 Machine-specific config files are loaded alongside base config when a sidecar file matching the machine name exists:
 
-| Base file                  | Sidecar pattern                            | Example                        |
-| -------------------------- | ------------------------------------------ | ------------------------------ |
-| `shell/env.sh`             | `shell/env.${MACHINE}.sh`                  | `env.caladan.sh`               |
-| `shell/interactive.sh`     | `shell/interactive.${MACHINE}.sh`          | `interactive.caladan.sh`       |
-| `global/config.toml`         | `global/config.${MACHINE}.toml`              | `config.caladan.toml`          |
+| Base file              | Sidecar pattern                   | Example                  |
+| ---------------------- | --------------------------------- | ------------------------ |
+| `shell/env.sh`         | `shell/env.${MACHINE}.sh`         | `env.caladan.sh`         |
+| `shell/interactive.sh` | `shell/interactive.${MACHINE}.sh` | `interactive.caladan.sh` |
+| `global/config.toml`   | `global/config.${MACHINE}.toml`   | `config.caladan.toml`    |
 
 The `global/config.${MACHINE}.toml` layer is loaded by mise itself, not a shell `source`:
 `global/miserc.toml` sets `env = ["{{ env.DOTFILES_MACHINE }}"]` so mise loads `config.<machine>.toml`,
@@ -229,10 +229,10 @@ and caladan's scalar preferences (24-hour clock, menu-bar clock options, …) to
 
 ### Separate Directories
 
-| Shell | Config dir     | Cache dir                   | State dir                  |
-| ----- | -------------- | --------------------------- | -------------------------- |
-| Bash  | `shell/bash/`  | `$XDG_CACHE_HOME/bash/`    | `$XDG_STATE_HOME/bash/`   |
-| Zsh   | `shell/zsh/`   | `$XDG_CACHE_HOME/zsh/`     | `$XDG_STATE_HOME/zsh/`    |
+| Shell | Config dir    | Cache dir               | State dir               |
+| ----- | ------------- | ----------------------- | ----------------------- |
+| Bash  | `shell/bash/` | `$XDG_CACHE_HOME/bash/` | `$XDG_STATE_HOME/bash/` |
+| Zsh   | `shell/zsh/`  | `$XDG_CACHE_HOME/zsh/`  | `$XDG_STATE_HOME/zsh/`  |
 
 ### Per-Shell Directories
 
@@ -272,16 +272,16 @@ macOS configuration is split by what mise can express:
   stays in `lib/dotfiles/macos-settings.sh`, because mise can express neither an absent key nor an app restart.
   Arrays and dictionaries are not the dividing line —
   mise has converted those recursively since 2026.9.3.
-  It is synced from macos-defaults.com by `catalog:macos`.
+  It is synced from macos-defaults.com by `generate:macos`.
 - **Manual-only settings** with no `defaults` equivalent (Tips, Mail, Spotlight categories)
   are documented in `docs/macos-manual.md`.
 
-| Config file                         | Defines                                                  | Used by                                     |
-| ----------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
-| `[bootstrap.macos.defaults]`        | Scalar `defaults write` preferences (base + per-machine) | install:macos, doctor:macos                 |
-| `lib/dotfiles/macos-settings.sh`    | `defaults delete` reset-catalog + `killall_targets` map  | install:macos, doctor:macos, catalog:macos  |
-| `lib/dotfiles/macos.sh`             | Reset-catalog parsing helpers                            | install:macos, doctor:macos, catalog:macos  |
-| `[bootstrap.user].login_shell`      | Login shell (Homebrew zsh), per macOS machine            | install:login-shell, doctor:login-shell     |
+| Config file                      | Defines                                                  | Used by                                     |
+| -------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
+| `[bootstrap.macos.defaults]`     | Scalar `defaults write` preferences (base + per-machine) | install:macos, doctor:macos                 |
+| `lib/dotfiles/macos-settings.sh` | `defaults delete` reset-catalog + `killall_targets` map  | install:macos, doctor:macos, generate:macos |
+| `lib/dotfiles/macos.sh`          | Reset-catalog parsing helpers                            | install:macos, doctor:macos, generate:macos |
+| `[bootstrap.user].login_shell`   | Login shell (Homebrew zsh), per macOS machine            | install:login-shell, doctor:login-shell     |
 
 `install:macos` applies the preferences via mise, sources the reset-catalog for the deletes,
 and restarts only the apps whose domains actually changed —
@@ -308,16 +308,16 @@ so a group's `root` names a top-level directory of the repo.
 
 ### Declared Files
 
-| Target                         | Method                                         |
-| ------------------------------ | ---------------------------------------------- |
-| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory |
-| `~/.claude/`                   | the `claude` copy group                        |
-| `~/.claude/settings.json`      | a merge edit in that group: only our keys      |
-| `~/.config/gh/config.yml`      | a merge edit: only our keys                    |
-| `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml` | a copy each |
-| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv` | a copy each                       |
-| `~/.ssh/config`                | a copy, `0600`                                 |
-| `~/.config/go/env`             | a template of `go/env.tmpl`                    |
+| Target                                                                                            | Method                                    |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory                |
+| `~/.claude/`                                                                                      | the `claude` copy group                   |
+| `~/.claude/settings.json`                                                                         | a merge edit in that group: only our keys |
+| `~/.config/gh/config.yml`                                                                         | a merge edit: only our keys               |
+| `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml`               | a copy each                               |
+| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`                                                       | a copy each                               |
+| `~/.ssh/config`                                                                                   | a copy, `0600`                            |
+| `~/.config/go/env`                                                                                | a template of `go/env.tmpl`               |
 
 A group copies its directory under the target and records what it deployed,
 so `mise dot apply --prune` removes a file that leaves the directory,
@@ -440,7 +440,7 @@ and the machines and CI would stop agreeing on the versions the lockfile exists 
 
 Renovate is the pins' one writer (`.forgejo/renovate.json5`):
 it opens a pull request per bump,
-the required check runs `lint:all` against the new tools,
+the required check runs `check`'s steps against the new tools,
 and every machine's next `update` pulls the merged result.
 
 ### Doctor Dependencies
@@ -476,83 +476,40 @@ Full fresh-machine sequence (`.config/mise/tasks/bootstrap`):
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 
-[hk](https://hk.jdx.dev) drives all code quality.
-The pipeline is declared in `.config/hk.pkl` (pkl, amending hk's `Config.pkl`),
-with the per-tool sidecars beside it.
-Every tool — `hk` itself plus `shellcheck`, `shfmt`, `tombi`, `rumdl`, `ryl`, `yamlfmt`, `typos`, `jq`, and `gitleaks` —
-is pinned in `.config/mise/config.toml` with a lockfile beside it,
-which is the project scope: the workstation toolchain this repo *ships* lives in `global/config.toml`
+[hk](https://hk.jdx.dev) drives all code quality,
+through the [standards](https://forge.cloud.boldlygo.dev/boldlygo/standards)' units, taken by pin, unedited.
+`.config/mise/config.toml` pins `base`, `pipeline`, `toml`, `markdown`, `yaml`, `json`, and `shell` as `packslip:` tools,
+and each pin's `postinstall` writes its unit's files into the repo:
+`.config/hk.pkl` and a module per file type under `.config/hk.d/`,
+the tools' sidecars under `.config/`,
+the verbs in `.config/mise/conf.d/_base.toml`,
+and the workflows under `.forgejo/workflows/`.
+The same file pins every tool the units run, with a lockfile beside it.
+That is the project scope: the workstation toolchain this repo *ships* lives in `global/`
 and is a different thing entirely.
+`check:standards`, part of `check`, fails while a committed file differs from the unit that installed it,
+so a change to one of them is made in the standards, never here.
+See the standards' `setup.md` and `docs/distribution.md` for how the units are laid out and updated.
 
-### Reaching the Sidecars
+### The Repo's Own Entries
 
-No step passes its config as a flag.
-Each sidecar reaches its tool by the highest rung it supports on the ladder in
-[`repo-layout.md`](https://forge.cloud.boldlygo.dev/boldlygo/standards/src/branch/main/repo-layout.md#where-a-config-file-goes):
+What is this repo's own goes only in the files `setup.md` reserves for it:
 
-| Sidecar                                    | Rung | How the tool finds it                                                  |
-| ------------------------------------------ | ---- | ---------------------------------------------------------------------- |
-| `tombi.toml`, `rumdl.toml`, `ryl.toml`     | 1    | native search — each already looks under `.config/`                    |
-| `shellcheckrc`                             | 2    | `SHELLCHECK_OPTS` in `.config/mise/config.toml`                        |
-| `yamlfmt.yaml`, `typos.toml`               | 3    | a wrapper in `.config/mise/bin/`, put ahead of the tool on `PATH`      |
+| File                       | Holds                                |
+| -------------------------- | ------------------------------------ |
+| `.config/mise/config.toml` | The unit pins and the tools they pin |
+| `.config/hk.d/project.pkl` | `notOurs`                            |
+| `.typos.toml`              | The spelling allow-list              |
+| `.gitignore`               | The repo's own ignores               |
 
-The flags this replaced were not merely verbose, they were partial.
-An hk builtin carries several commands per step — `check`, `check_diff`, `check_list_files`, `fix` —
-and a flag added to one leaves the rest reading the tool's defaults:
-the shellcheck step flagged `check` and left the builtin's `check_diff`,
-so the path that runs under `fix` and `pre-commit` saw no `external-sources` at all.
-Moving the config off the call site makes every command of every step read the same settings by construction,
-and makes an interactive run in a terminal read them too.
-
-`_.path` and `PROJECT_ROOT` in `.config/mise/config.toml` are what put the wrappers in front:
-mise places `_.path` ahead of the tool install directories,
-and each wrapper resolves its real binary with `mise which`,
-which reads the toolset rather than `PATH` and so cannot find the wrapper again.
-Because this repo's mise scope is the whole checkout,
-that shadowing is in effect for any run anywhere under it, not just for hk —
-which is the intent, since these are the repo's own linters.
-
-A config that is not found does not fail; the tool silently uses its defaults.
-Each sidecar relaxes rules the tree relies on —
-MD013 off, `Zeon` accepted, blank lines kept by yamlfmt, SC1091 quiet on `source=` directives —
-and ryl, which enables no rules by default, exits 2 without its config,
-so losing any of them fails `lint:all`, which CI runs over the whole tree.
-
-### Step Classes
-
-`hk.pkl` groups steps into three classes by what each is allowed to touch:
-
-| Class            | Steps                                                                                        | Scope         | Hook role            |
-| ---------------- | -------------------------------------------------------------------------------------------- | ------------- | -------------------- |
-| Formatters       | newlines, mixed_line_ending, trailing_whitespace, shfmt, tombi_format, rumdl, jq, yamlfmt, ryl, typos | owned files   | run `fix`, never stage |
-| Linters          | shellcheck, tombi                                                                            | owned files   | check only           |
-| Guards + secrets | merge-conflict / large-file / case / shebang / symlink / private-key checks, gitleaks        | **all files** | check only           |
-
-### Owned-Files Scope
-
-Formatters and linters carry an `exclude` list (`notOurs`):
-files written by another app or generated by a task —
-`obsidian/` and `docs/TASKS.md`.
-Files an app also writes are otherwise not tracked whole (§8), so nothing else needs excluding.
-Excluding them keeps the pipeline from fighting the owning tool or churning generated output.
-The shell steps select through a single `match_any` clause carrying an explicit glob
-(`**/*.sh`, `**/*.bash`, `bin/**`, `.config/mise/tasks/**`, `global/tasks/**`, `global/hooks/**`, `shell/bash/**`).
-One clause replaces both of the builtin's:
-its own glob, and a detected-type selector that would pull zsh into the tools that cannot parse it.
-That type selector is what would otherwise match our extensionless scripts
-(`bin/`, mise tasks/hooks) by their shebang,
-so dropping it is what obliges the glob to name them.
-zsh is deliberately absent — shfmt/shellcheck don't support it.
-
-YAML is split between two tools.
-`ryl` owns the rules and `yamlfmt` owns the layout.
-Each rule in `ryl.toml` that overlaps a layout decision is set to match what yamlfmt emits,
-so the two never fight.
-yamlfmt's `-lint` is not a second linter but its own format-drift check,
-so the builtin's `check_diff` is left in place — without it `check` would see no YAML at all,
-and drift would surface only when `fix` rewrote the file.
-Both halves read `yamlfmt.yaml` through the wrapper,
-since a check reading different settings than the fix is worse than no check.
+`notOurs` holds what another app writes, `cmux/` and `obsidian/`,
+and the zsh sources, which neither shfmt nor shellcheck reads.
+The shell unit's steps find a script by its extension or its shebang,
+so the extensionless bash sources, sourced rather than run, carry a bash shebang too;
+without the executable bit, mise does not take one under a task directory for a task.
+`docs/TASKS.md` and `lib/dotfiles/macos-settings.sh` are generated by tasks this repo owns,
+so they are linted like any other file,
+and each generator leaves its output passing.
 
 ### Secrets See Everything
 
@@ -572,26 +529,34 @@ because that is the one directive shellcheck rejects inside a file (SC1144),
 and it is required so `# shellcheck source=` directives resolve across files.
 Everything else is a *local* directive at the point it applies, keeping each check live everywhere else:
 
-| Finding                           | Fix                                                                                                              |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| SC1090/SC1091 (sourced path)      | `# shellcheck source=SCRIPTDIR/…` (in-repo — doubles as a cross-file analysis hint) or `=/dev/null` (dynamic/external) before each `source` |
-| SC2148 (no shebang)               | `# shellcheck shell=bash` atop each shebang-less sourced file (declares the dialect rather than disabling)       |
-| SC2154 / SC2034 / SC2016 / SC2329 | targeted `# shellcheck disable=` with a documented reason                                                        |
+| Finding                           | Fix                                                                                                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SC1090/SC1091 (sourced path)      | `# shellcheck source=SCRIPTDIR/…` (in-repo — doubles as a cross-file analysis hint) or `=/dev/null` (dynamic/external) before each `source`                     |
+| SC2148 (no shebang)               | `#!/usr/bin/env bash` atop each extensionless sourced file, so hk's shell steps find it too; `# shellcheck shell=bash` atop a sourced `.sh` file that uses bash |
+| SC2154 / SC2034 / SC2016 / SC2329 | targeted `# shellcheck disable=` with a documented reason                                                                                                       |
 
 `source=` paths resolve against the *caller's* CWD (the repo root under hk),
 so the robust form is the `SCRIPTDIR` token, which shellcheck expands to each script's own directory.
 
 ### Git Hooks
 
-`git/config` registers hk for each git event via `[hook]` entries that run `mise x -- hk run <event> --from-hook`,
+`git/config` declares exactly the keys `hk install --global` writes,
+for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg`,
+each running `~/.local/bin/mise x hk -- hk run <event> --from-hook`,
 gated on `${HK:-1}` (export `HK=0` to bypass).
-`pre-commit` runs guards + formatters + linters, with `stage = false` and `fail_on_fix = true`:
+No hook fires when code arrives —
+on clone, checkout, merge, or rewrite —
+since hk evaluates whatever `hk.pkl` the repo it fires in carries, and asks no trust first.
+`pre-commit` runs guards, formatters, and linters on the staged set, with `stage = false` and `fail_on_fix = true`:
 a fix lands in the working tree and *blocks* the commit rather than being staged into it,
 so nothing reaches a commit that was not read and staged by hand;
 `commit-msg` enforces conventional commits;
 `pre-push` runs the secret scan.
 
-Outside the hooks the pipeline is entered through mise tasks, never `hk` directly:
-`lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree, and `lint:pr`/`fix:pr` the
-diff against the default branch.
-`check` runs every check CI runs, and CI runs `lint:all` — the same task, so what a check does is decided once rather than restated per caller.
+Outside the hooks the pipeline is entered through the base unit's tasks, never `hk` directly:
+`lint` and `fix` take the staged set,
+`lint:all` and `fix:all` the whole tree,
+and `lint:pr`/`fix:pr` the diff against the default branch.
+`check` runs every check CI runs,
+and CI runs each of its steps as a step of its own —
+the same tasks, so what a check does is decided once rather than restated per caller.

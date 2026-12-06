@@ -13,8 +13,9 @@ fi
 echo "🐚 Configuring login shell..."
 mise bootstrap user status
 
-# apply converges: registers the shell in /etc/shells (one-time sudo) and chsh's
-# this account. Already-correct state is a no-op — no sudo prompt on re-runs.
+# apply converges: registers the shell in /etc/shells (one-time sudo)
+# and chsh's this account.
+# Already-correct state is a no-op — no sudo prompt on re-runs.
 mise bootstrap user apply --yes
 
 echo "✔ Done."

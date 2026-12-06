@@ -1,0 +1,14 @@
+# typos spell-checker config, shipped with the standards.
+# Its name is one typos never looks for,
+# so `.config/mise/bin/typos` passes it on every invocation,
+# layered over the repo's own `.typos.toml` at the root, where one exists.
+# A repo's allow-lists go there, not here:
+# seed them as false positives surface from `hk check --all`,
+# keyed on the token typos reports, not the word as written.
+
+[default]
+locale = "en-us"
+
+[files]
+# Path-level excludes are hk's per-step `exclude` (see hk.pkl);
+# add patterns here only for typos-specific skips.

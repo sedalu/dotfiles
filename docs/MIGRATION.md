@@ -18,13 +18,13 @@ so every merged phase is applied by hand in the system checkout:
 Done, on mise 2026.12.4 and hk 2.15.0, in an isolated `HOME` under the session's scratchpad.
 Each answer is written into the design, and its open question removed.
 
-| Spike | Question | Answer | Design |
-| ----- | -------- | ------ | ------ |
-| A | Unattended `mise bootstrap --yes`: does a root step without passwordless `sudo` fail only itself? | No: the run stops at that part and skips every later one. A part whose root state already matches needs no `sudo`. So the agent applies in two passes, root-capable parts last. | §9 |
-| B | Can `mise config set --file` rewrite a `[bootstrap.settings.macos]` key and keep comments? | It reaches every key, quoted domains included, but drops the comments on a key it replaces. tomlkit keeps them. | §9, §13 |
-| C | Does a copy group keep a script's executable bit? | Yes, when it writes the file. A mode-only change is not seen until the content changes. | §5 |
-| D | Does a group resolve `dotfiles.root = "{{ mise_config_dir }}/conf.d"` through the link? | Yes: it renders to the link's path, and the group walks it. | §5 |
-| E | The exact hook keys `hk install --global` writes. | No `--dry-run` exists; a scratch `GIT_CONFIG_GLOBAL` captures them. With `HK_MISE=1` they carry a `PATH="$PATH":~/.local/bin` prefix. | §6 |
+| Spike | Question                                                                                          | Answer                                                                                                                                                                          | Design  |
+| ----- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| A     | Unattended `mise bootstrap --yes`: does a root step without passwordless `sudo` fail only itself? | No: the run stops at that part and skips every later one. A part whose root state already matches needs no `sudo`. So the agent applies in two passes, root-capable parts last. | §9      |
+| B     | Can `mise config set --file` rewrite a `[bootstrap.settings.macos]` key and keep comments?        | It reaches every key, quoted domains included, but drops the comments on a key it replaces. tomlkit keeps them.                                                                 | §9, §13 |
+| C     | Does a copy group keep a script's executable bit?                                                 | Yes, when it writes the file. A mode-only change is not seen until the content changes.                                                                                         | §5      |
+| D     | Does a group resolve `dotfiles.root = "{{ mise_config_dir }}/conf.d"` through the link?           | Yes: it renders to the link's path, and the group walks it.                                                                                                                     | §5      |
+| E     | The exact hook keys `hk install --global` writes.                                                 | No `--dry-run` exists; a scratch `GIT_CONFIG_GLOBAL` captures them. With `HK_MISE=1` they carry a `PATH="$PATH":~/.local/bin` prefix.                                           | §6      |
 
 ## Phase 1 — Adopt the standards' units
 
