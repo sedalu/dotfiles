@@ -25,8 +25,7 @@ and its answer is written into the design before the phase that depends on it.
 | B | Can `mise config set --file` rewrite a `[bootstrap.settings.macos]` key and keep comments? Otherwise, which editor? (§15.2) | 7 |
 | C | Does a copy group keep a script's executable bit? (§15.3) | 3 |
 | D | Does a group resolve `dotfiles.root = "{{ mise_config_dir }}/conf.d"` through the link? (§15.4) | 3 |
-| E | With every version under `global/` at `latest`, does Renovate propose nothing there? Run Renovate locally with `--platform=local`. (§15.5) | 5 |
-| F | `hk install --global --dry-run` output for hk 2.15, to fix the exact hook keys (§6). | 1, 5 |
+| E | `hk install --global --dry-run` output for hk 2.15, to fix the exact hook keys (§6). | 1, 5 |
 
 ## Phase 1 — Adopt the standards' units
 
@@ -46,9 +45,10 @@ Nothing else under `global/` deploys differently.
   and `ryl`'s `line-length` exception goes.
 - Rename `catalog:tasks` to `generate:tasks` and `catalog:macos` to `generate:macos`, tagged `generate`;
   stop excluding `docs/TASKS.md` from lint.
-- Replace `.forgejo/renovate.json5` with the single `extends` line.
+- Replace `.forgejo/renovate.json5` with the `extends` line
+  and a mise-scoped `ignorePaths: ["global/**"]`, as `dependencies.md` allows (§12).
 - Fix the hk hook keys in `git/config`:
-  no `"$@"`, `--staged` on `pre-commit`, the four events hk installs (spike F).
+  no `"$@"`, `--staged` on `pre-commit`, the four events hk installs (spike E).
 - Run `mise run init:forge seth/dotfiles` from the standards checkout after the workflows land.
 
 **Verify:**
@@ -56,6 +56,8 @@ Nothing else under `global/` deploys differently.
 - `mise run check` passes locally, `check:standards` included.
 - The pull request's `pipeline / check` passes on the forge.
 - A commit in another repo runs its hooks once, with no doubled arguments.
+- Renovate run locally with `--platform=local` proposes nothing under `global/`,
+  and still proposes the unit pins.
 
 ## Phase 2 — Floor and machine selection
 
@@ -119,9 +121,8 @@ Split into three pull requests if it reviews better.
 - **Tools:**
   every tool with no files into `config.toml`'s `[tools]`,
   OS-only tools into their module's `mise.macos.toml`,
-  every version `latest` (spike E);
+  every version `latest`, as `tooling.md` has a personal global config declare;
   `postinstall` hooks read `$MISE_TOOL_*`, with a matching `postuninstall`.
-  This departs from `tooling.md` until boldlygo/standards#111 lands (§15.8).
 - **Preferences:**
   `[bootstrap.macos.defaults]` moves to `[bootstrap.settings.macos]` in `config.macos.toml` and `config.caladan.toml`;
   `lib/dotfiles/macos*.sh` becomes `libexec/macos-defaults` with its data in `conf.d/macos/`;

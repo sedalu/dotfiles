@@ -57,9 +57,8 @@ and nothing a machine does when it upgrades writes to the repo.
     The configuration it deploys sets each machine up as the standards ask —
     `hk install --global`'s hooks, fnox for secrets, the git defaults —
     and otherwise answers to the machine that uses it.
-    One deliberate departure:
-    `tooling.md` keeps a personal global config at the minor line,
-    and this one tracks `latest` (goal 11).
+    Its versions track `latest` (goal 11),
+    as `tooling.md`'s one exception has a personal global config do.
 11. **Machines run the latest; the repo's tooling is pinned.**
     Every tool and package a machine installs is declared at `latest`,
     and each machine upgrades itself on every sync (§9).
@@ -1109,12 +1108,15 @@ The pipeline is the standards' units, unedited, and nothing else.
   `pipeline / check (pull_request)` required,
   and squash-only merges that delete the branch.
   So Renovate's automerge and the sync agent's pull requests both wait for the check.
-- **Renovate.** `.forgejo/renovate.json5` only extends the standards' `base.json5` preset,
+- **Renovate.** `.forgejo/renovate.json5` extends the standards' `base.json5` preset,
   and moves the unit pins, the pipeline tools, and the runner image.
-  Its mise manager also matches the module files under `global/conf.d/`, since they are named `mise.toml`,
-  but finds nothing there to move:
-  it skips `latest`, which is every version declared there.
-  A hold (§6) is the one value it would bump (§15.5).
+  It adds the one thing `dependencies.md` lets a repo add,
+  a mise-scoped `ignorePaths: ["global/**"]`,
+  because `global/` is mise config the repo ships rather than uses.
+  Without it the mise manager would match the module files under `global/conf.d/`, since they are named `mise.toml`,
+  and bump a hold (§6) as if it were a pin.
+  None of `config:recommended`'s default ignore paths holds a mise file here,
+  so replacing that list for the mise manager drops nothing the repo needs.
 
 ## 13. Remaining custom code
 
@@ -1174,23 +1176,7 @@ and stays under `[bootstrap.macos]`.
    or declare `permissions` on every script a group deploys.
 4. **The templated `dotfiles.root`.**
    Confirm groups resolve `{{ mise_config_dir }}/conf.d` through the config link.
-5. **Keeping Renovate out of `global/`.**
-   Confirm Renovate proposes nothing for `global/` while every version there is `latest`.
-   A hold is a version it would bump, undoing the hold.
-   Either close that pull request each time a hold is added,
-   or have the standards let a repo exclude a path,
-   which `dependencies.md` does not allow today
-   ([boldlygo/standards#112](https://forge.cloud.boldlygo.dev/boldlygo/standards/issues/112)).
-6. **The Mac mini's name.**
+5. **The Mac mini's name.**
    Chosen from the list in `docs/TODO.md`; it names `config.<mini>.toml`.
-7. **The Linux distribution.**
+6. **The Linux distribution.**
    Its package manager, desktop apps, and services fill `config.linux.toml` once it is chosen.
-8. **The standards' exception for a global config.**
-   `tooling.md` keeps a personal global config at the minor line;
-   this design tracks `latest` instead (goal 11).
-   The exception's own reasoning —
-   nothing is reproduced from that config, and no second machine has to agree with it —
-   argues for `latest` as well,
-   so the standards are asked to amend it
-   ([boldlygo/standards#111](https://forge.cloud.boldlygo.dev/boldlygo/standards/issues/111))
-   rather than this repo carrying the departure.
