@@ -280,7 +280,7 @@ for i in "${!_dw_domains[@]}"; do
 		"^defaults delete ${domain} ${key}"; do
 		if grep -q "$pattern" "$tmp_file"; then
 			# Only mark if not already stale
-			if ! grep -B1 "$pattern" "$tmp_file" | grep -q '# stale'; then
+			if ! grep -q '# stale' <<<"$(grep -B1 "$pattern" "$tmp_file")"; then
 				sed -i '' "/${pattern}/s|^|# stale: |" "$tmp_file"
 				((stale_marked++))
 			fi
