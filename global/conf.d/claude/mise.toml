@@ -1,0 +1,10 @@
+# ~/.claude is Claude Code's own directory;
+# the group deploys only our files into it,
+# and owns only our keys of settings.json, which Claude Code also writes.
+[dotfile_groups.claude]
+target = "~/.claude"
+mode = "copy"
+exclude = ["/mise*.toml"]
+
+[dotfile_groups.claude.entries."~/.claude/settings.json/ours"]
+merge = true

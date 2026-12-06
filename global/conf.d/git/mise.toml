@@ -1,0 +1,4 @@
+[dotfile_groups.git]
+target = "~/.config/git"
+mode = "copy"
+exclude = ["/mise*.toml"]

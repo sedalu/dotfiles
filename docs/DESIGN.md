@@ -23,7 +23,7 @@ The system checkout reaches the machine two ways:
   so mise's global config is the checkout's `global/` directory.
   `bootstrap` creates it, and `doctor:repo` checks it.
 - **Copies.** Every other file the repo authors is copied to where its app reads it,
-  by the `[dotfile_groups]` and `[dotfiles]` tables in `global/config.toml` (§8).
+  by the `[dotfile_groups]` and `[dotfiles]` tables in each app's module, `global/conf.d/<app>/mise.toml` (§8).
 
 `~/.config` is not a repository.
 It holds deployed copies beside app-written state, so it needs no ignore rules,
@@ -43,7 +43,7 @@ so its `.gitignore` names only machine-local files.
 
 ### XDG Base Directories
 
-Set unconditionally in `shell/env.sh` — always `$HOME/.config`, etc.
+Set unconditionally in `~/.config/shell/env.sh` — always `$HOME/.config`, etc.
 
 | Variable           | Value                |
 | ------------------ | -------------------- |
@@ -54,11 +54,11 @@ Set unconditionally in `shell/env.sh` — always `$HOME/.config`, etc.
 
 ### DOTFILES_DIR
 
-`shell/env.sh` sets `DOTFILES_DIR` to the system checkout, `$XDG_DATA_HOME/dotfiles`,
-for the hooks and tasks that still reach into it.
+`~/.config/shell/env.sh` sets `DOTFILES_DIR` to the system checkout, `$XDG_DATA_HOME/dotfiles`,
+for the tasks that act on the checkout itself: `bootstrap`, `update`, and `doctor:repo`.
 It is the only `DOTFILES_*` variable left:
-the OS and the machine are mise's layers (§4, §5), not variables,
-and it goes once its callers name `~/.config/mise/libexec/…` instead.
+the OS and the machine are mise's layers (§4, §5), not variables.
+Hooks and wrappers never use it; they name `~/.config/mise/libexec/…`, through the link.
 
 ### Reference Repos
 
@@ -66,7 +66,7 @@ and it goes once its callers name `~/.config/mise/libexec/…` instead.
 | ---------------- | ---------------------- | ------------------------------------ |
 | `REF_REPOS_DIR`  | `$XDG_CACHE_HOME/ref`  | Upstream checkouts for source lookup |
 
-Set conditionally in `shell/env.sh` with `${REF_REPOS_DIR:-…}`,
+Set conditionally in `~/.config/shell/env.sh` with `${REF_REPOS_DIR:-…}`,
 so the environment can move it.
 The tree is keyed by remote as `<host>/<owner>/<repo>`,
 which makes the path derivable from a clone URL rather than a name someone picked,
@@ -81,11 +81,12 @@ That also keeps hundreds of megabytes of upstream git history out of Time Machin
 
 ## 3. Shell Load Order
 
-The shell config is split into two shared files:
+The shell config is split into two shared files,
+deployed from `shell/` by the `shell` group:
 
-- **`shell/env.sh`** — environment variables only
+- **`~/.config/shell/env.sh`** — environment variables only
   (sourced by both `.zshenv` and `bash_env`)
-- **`shell/interactive.sh`** — aliases, functions, pager/fzf config
+- **`~/.config/shell/interactive.sh`** — aliases, functions, pager/fzf config
   (sourced by both `.zshrc` and `.bashrc`)
 
 ### Bash Chain
@@ -110,7 +111,7 @@ The shell config is split into two shared files:
 ```text
 .zshenv
 ├── source env.sh               (XDG, PATH, DOTFILES_DIR)
-├── export ZDOTDIR=shell/zsh
+├── export ZDOTDIR=~/.config/shell/zsh
 ├── mkdir state/cache dirs
 └── export HISTFILE
 
@@ -142,8 +143,8 @@ Avoids subprocess overhead on every shell start.
 | Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                                 | `/home/linuxbrew/.linuxbrew`   |
 | Hostname retrieval   | `scutil --get LocalHostName`                                    | `hostname`                     |
 | Machine name setting | `scutil --set` (3 names: Computer, Local, Hostname)             | `hostnamectl set-hostname`     |
-| App installation     | `global/hooks/install-app` (DMG → `~/Applications`)             | N/A                            |
-| Font installation    | `global/hooks/install-fonts` (→ `~/Library/Fonts`)              | N/A                            |
+| App installation     | `libexec/install-app` (DMG → `~/Applications`)                  | N/A                            |
+| Font installation    | `libexec/install-fonts` (→ `~/Library/Fonts`)                   | N/A                            |
 | ACL handling         | Strips deny-delete ACLs before replacing dirs                   | N/A                            |
 | App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]`             | Skipped (manager unavailable)  |
 | System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet) |
@@ -260,11 +261,16 @@ Both skip when no `[bootstrap.user]` entry loads (non-macOS), so the path stays 
 ## 8. Deployed Files
 
 Files are declared in mise's `[dotfile_groups]` and `[dotfiles]` tables and applied by `mise dotfiles apply`.
-The base set lives in `global/config.toml`;
-per-machine entries in `config.${MACHINE}.toml` union with it (see §5).
+Each app is a module, `global/conf.d/<app>/`, holding its files and, in its `mise.toml`, the entries that deploy them;
+mise loads every module's `mise.toml` as part of the global config,
+and its OS and machine files (`mise.macos.toml`, `mise.<machine>.toml`) with the matching layer.
+The shell files stay in `shell/`, declared in `global/config.toml`, until they become modules.
+Per-machine entries in `config.${MACHINE}.toml` union with the rest (see §5).
 `settings.dotfiles.default_mode` is `copy`,
-and `settings.dotfiles.root` is the checkout that holds `global/`,
-so a group's `root` names a top-level directory of the repo.
+and `settings.dotfiles.root` is `{{ mise_config_dir }}/conf.d`,
+so a group's `root` defaults to its own module,
+and a relative entry `source` resolves from the declaring file's folder.
+A module's copy group excludes `/mise*.toml`, so its own declarations stay out of the target.
 
 ### Declared Files
 
@@ -277,12 +283,12 @@ so a group's `root` names a top-level directory of the repo.
 | `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml`               | a copy each                               |
 | `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`                                                       | a copy each                               |
 | `~/.ssh/config`                                                                                   | a copy, `0600`                            |
-| `~/.config/go/env`                                                                                | a template of `go/env.tmpl`               |
+| `~/.config/go/env`                                                                                | a template of `conf.d/go/env.tmpl`        |
 
 A group copies its directory under the target and records what it deployed,
 so `mise dot apply --prune` removes a file that leaves the directory,
 and a file the app writes beside ours is never touched.
-`fnox/config.toml` is a single entry because `~/.config/fnox` also holds this machine's age keys.
+The fnox module's `config.toml` is a single entry because `~/.config/fnox` also holds this machine's age keys.
 
 A file an app also writes is never tracked whole.
 Its source holds only our keys, and a merge edit asserts them on every apply:
@@ -356,7 +362,7 @@ The root of such a project is not itself a repo, so git tooling cannot open ther
 which is where you land after `cd`-ing to a project.
 `global/bin/lazygit` closes that gap: outside a repo it walks up to the enclosing project
 and offers its worktrees, and everywhere else it hands straight off to the real binary.
-`lib/worktree.sh` holds the discovery both it and the `worktree:*` tasks share.
+`global/libexec/worktree.sh` holds the discovery both it and the `worktree:*` tasks share.
 
 The dotfiles dev clone, `~/Projects/dotfiles`, is one of those projects.
 The system checkout is not: it is a plain clone that only pulls,
@@ -461,7 +467,7 @@ What is this repo's own goes only in the files `setup.md` reserves for it:
 | `.typos.toml`              | The spelling allow-list              |
 | `.gitignore`               | The repo's own ignores               |
 
-`notOurs` holds what another app writes, `cmux/` and `obsidian/`,
+`notOurs` holds what another app writes, `global/conf.d/cmux/`,
 and the zsh sources, which neither shfmt nor shellcheck reads.
 The shell unit's steps find a script by its extension or its shebang,
 so the extensionless bash sources, sourced rather than run, carry a bash shebang too;
@@ -499,7 +505,7 @@ so the robust form is the `SCRIPTDIR` token, which shellcheck expands to each sc
 
 ### Git Hooks
 
-`git/config` declares exactly the keys `hk install --global` writes,
+The global git config, `~/.config/git/config`, deployed from the git module, holds exactly the keys `hk install --global` writes,
 for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg`,
 each running `~/.local/bin/mise x hk -- hk run <event> --from-hook`,
 gated on `${HK:-1}` (export `HK=0` to bypass).

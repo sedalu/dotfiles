@@ -1,0 +1,4 @@
+[dotfile_groups.bat]
+target = "~/.config/bat"
+mode = "copy"
+exclude = ["/mise*.toml"]

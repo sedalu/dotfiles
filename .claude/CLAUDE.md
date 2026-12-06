@@ -14,23 +14,19 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 
 ## Directory layout
 
-| Directory       | Purpose                                                                                                                     |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `shell/`        | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs                                                                     |
-| `global/`       | mise's global config (`~/.config/mise` links here): tools, packages, deployed files, global tasks, hooks, wrappers (`bin/`) |
-| `git/`          | User-level git config and ignore                                                                                            |
-| `ghostty/`      | Ghostty terminal config                                                                                                     |
-| `helix/`        | Helix editor config and language servers                                                                                    |
-| `gh/`           | Our keys of the GitHub CLI config (a merge edit)                                                                            |
-| `bat/`          | Bat syntax highlighting config and themes                                                                                   |
-| `claude/`       | Claude Code config: settings keys, hooks, statusline (copied into `~/.claude`)                                              |
-| `fnox/`         | fnox secret management config (macOS Keychain)                                                                              |
-| `lazygit/`      | Lazygit TUI config and Catppuccin theme                                                                                     |
-| `lib/`          | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`)                                             |
-| `ssh/`          | SSH config (copied to `~/.ssh/config`)                                                                                      |
-| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)                                                                       |
-| `.config/`      | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks                 |
-| `starship.toml` | Starship prompt config                                                                                                      |
+| Directory              | Purpose                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `global/`              | mise's global config (`~/.config/mise` links here): tools, packages, global tasks, wrappers (`bin/`)           |
+| `global/conf.d/<app>/` | One module per app: its files, and the `[dotfiles]` or `[dotfile_groups]` that deploy them, in its `mise.toml` |
+| `global/libexec/`      | Executables that hooks, wrappers, and tasks call, always as `~/.config/mise/libexec/…`                         |
+| `shell/`               | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs, still declared in `global/config.toml`                |
+| `lib/`                 | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`)                                |
+| `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
+
+The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`), `cmux` (macOS only, `mise.macos.toml`),
+`dlv`, `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
+A module that deploys a whole directory is a copy group with `exclude = ["/mise*.toml"]`,
+so its own declarations stay out of the target.
 
 ## Tooling: mise-first approach
 
@@ -82,11 +78,11 @@ When adding a new CLI tool or runtime:
 Most tools live in `global/config.toml`.
 
 If the tool supports shell completions,
-add a `postinstall` hook in `global/config.toml` that calls `global/hooks/completions`
+add a `postinstall` hook in `global/config.toml` that calls `~/.config/mise/libexec/completions`
 to generate bash and zsh completions.
 
 If installing a macOS GUI app,
-add a `postinstall` hook in `global/config.toml` that calls `global/hooks/install-app`
+add a `postinstall` hook in `global/config.toml` that calls `~/.config/mise/libexec/install-app`
 to move the .app to `~/Applications`.
 
 If installing a font available as a Homebrew cask,
@@ -95,7 +91,7 @@ declare it as a `brew-cask:font-*` entry in `[bootstrap.packages]`
 This is how the JetBrains Mono Nerd Font installs.
 For a font with no Homebrew cask,
 fall back to a `github:`/`http:` tool with a `postinstall` hook in `global/config.toml`
-that calls `global/hooks/install-fonts` to move the font files to the user's font store.
+that calls `~/.config/mise/libexec/install-fonts` to move the font files to the user's font store.
 
 ## Conventions
 
@@ -147,7 +143,7 @@ Run `mise lock && mise install` after moving a pin, and commit what it wrote.
 
 The repo's own entries go only where the standards' `setup.md` reserves:
 
-- **`.config/hk.d/project.pkl`** — `notOurs` (`cmux/`, `obsidian/`, and `shell/zsh/`, since shfmt/shellcheck can't read zsh).
+- **`.config/hk.d/project.pkl`** — `notOurs` (`global/conf.d/cmux/` and `shell/zsh/`, since shfmt/shellcheck can't read zsh).
 - **`.typos.toml`** — the spelling allow-list.
 - **`.config/mise/config.toml`** — the unit pins and the tools they pin.
 - **`.config/miserc.toml`** — no unit ships one; it keeps a checkout's `global/` modules out of project discovery.
@@ -156,7 +152,8 @@ Run the pipeline through its tasks, never `hk` directly:
 `lint` and `fix` take the staged set, `lint:all` and `fix:all` the whole tree,
 `lint:pr` and `fix:pr` the diff against the default branch.
 `check` runs every check CI runs.
-Git hooks are the keys `hk install --global` writes, declared in `git/config`,
+Git hooks are the keys `hk install --global` writes, in the global git config `~/.config/git/config`,
+which the git module deploys from `global/conf.d/git/config`,
 for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg` only:
 never add one that fires on clone, checkout, merge, or rewrite,
 since hk runs whatever `hk.pkl` the repo carries, unasked.

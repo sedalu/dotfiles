@@ -1,0 +1,8 @@
+# Go environment file (GOPATH/GOMODCACHE/GOCACHE, and GOPROXY), rendered from env.tmpl.
+# GOPROXY prefers the homelab's OpenArtifact and, on any error, such as off its networks, falls back to proxy.golang.org;
+# a project's mise [env] overrides it.
+# `go` reads this file natively in every context (interactive or not, mise or not),
+# which a mise [env] block — scoped to mise-activated shells only — would miss.
+[dotfiles."~/.config/go/env"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
+source = "env.tmpl"
+mode = "template"

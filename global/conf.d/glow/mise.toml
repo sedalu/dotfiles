@@ -1,0 +1,4 @@
+[dotfile_groups.glow]
+target = "~/.config/glow"
+mode = "copy"
+exclude = ["/mise*.toml"]

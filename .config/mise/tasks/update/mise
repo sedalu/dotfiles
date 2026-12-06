@@ -29,4 +29,4 @@ mise bootstrap packages upgrade --yes
 # --- environment ------------------------
 
 # completions stays silent on success and only speaks up on failure.
-"$MISE_PROJECT_ROOT/global/hooks/completions" --tool mise completions {}
+"$HOME/.config/mise/libexec/completions" --tool mise completions {}

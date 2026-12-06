@@ -1,0 +1,4 @@
+[dotfile_groups.helix]
+target = "~/.config/helix"
+mode = "copy"
+exclude = ["/mise*.toml"]

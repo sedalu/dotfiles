@@ -1,0 +1,3 @@
+# A single file: ~/.config/fnox also holds this machine's age keys, which never leave it.
+[dotfiles]
+"~/.config/fnox/config.toml" = "config.toml"

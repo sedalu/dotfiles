@@ -1,7 +1,7 @@
+# This is the dotfiles' own config; the global one every project reads is ~/.config/fnox/config.toml, deployed from the fnox module.
 # CI's GitHub token, the one secret this repo holds — see the standards' secrets.md.
 # It is this repo's own and never copied.
 # Only CI reads it: on this machine, mise takes its GitHub token from gh (global/config.toml).
-# This is the dotfiles' own config; fnox/config.toml is the global one every project reads.
 
 [providers.vault]
 type = "age"

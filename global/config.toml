@@ -11,11 +11,11 @@ verbose = false
 [settings.github]
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
-# Relative group roots start at dotfiles.root, the checkout that holds this directory;
-# relative entry sources start at this directory.
+# Relative group roots start at dotfiles.root, the modules' folder;
+# relative entry sources start at the declaring file's directory.
 [settings.dotfiles]
 default_mode = "copy"
-root = "{{ mise_config_dir }}/.."
+root = "{{ mise_config_dir }}/conf.d"
 
 # Machine-global system packages (shared libs and bootstrap tools),
 # poured by mise's built-in Homebrew bottle installer — no `brew` required.
@@ -95,69 +95,13 @@ NSAutomaticPeriodSubstitutionEnabled = true
 
 # Every file this repo authors deploys from the checkout as a copy,
 # applied by `install:dotfiles` and checked by `doctor:dotfiles`.
-# Per-machine entries live in config.<machine>.toml.
-# A group deploys its directory of the checkout under its target,
-# and `mise dot apply --prune` removes a file that leaves the directory.
-[dotfile_groups.bat]
-target = "~/.config/bat"
-mode = "copy"
-
-[dotfile_groups.bin]
-target = "~/.config/bin"
-mode = "copy"
-
-[dotfile_groups.dlv]
-target = "~/.config/dlv"
-mode = "copy"
-
-[dotfile_groups.ghostty]
-target = "~/.config/ghostty"
-mode = "copy"
-
-[dotfile_groups.git]
-target = "~/.config/git"
-mode = "copy"
-
-[dotfile_groups.glow]
-target = "~/.config/glow"
-mode = "copy"
-
-[dotfile_groups.helix]
-target = "~/.config/helix"
-mode = "copy"
-
-[dotfile_groups.lazygit]
-target = "~/.config/lazygit"
-mode = "copy"
-
+# Each app's entries live in its module, conf.d/<app>/mise.toml;
+# per-machine entries live in config.<machine>.toml.
+# The shell files stay here until they become modules (docs/MIGRATION.md, Phase 4).
 [dotfile_groups.shell]
 target = "~/.config/shell"
 mode = "copy"
-
-# ~/.claude is Claude Code's own directory;
-# the group deploys only our files into it,
-# and owns only our keys of settings.json, which Claude Code also writes.
-[dotfile_groups.claude]
-target = "~/.claude"
-mode = "copy"
-
-[dotfile_groups.claude.entries."~/.claude/settings.json/ours"]
-merge = true
-
-[dotfiles."~/.config/starship.toml"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../starship.toml"
-
-[dotfiles."~/.config/user-dirs.dirs"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../user-dirs.dirs"
-
-# A single file: fnox/ also holds this machine's age keys, which never leave it.
-[dotfiles."~/.config/fnox/config.toml"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../fnox/config.toml"
-
-# gh rewrites its config.yml, so only our keys are asserted.
-[dotfiles."~/.config/gh/config.yml/ours"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../gh/config.yml"
-merge = true
+root = "../../shell"
 
 # bash has no relocation, and zsh needs one file in $HOME to learn ZDOTDIR.
 [dotfiles."~/.bash_profile"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
@@ -168,19 +112,6 @@ source = "../shell/bash/.bashrc"
 
 [dotfiles."~/.zshenv"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
 source = "../shell/zsh/.zshenv"
-
-[dotfiles."~/.ssh/config"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../ssh/config"
-permissions = "0600"
-
-# Go environment file (GOPATH/GOMODCACHE/GOCACHE, and GOPROXY), rendered from go/env.tmpl.
-# GOPROXY prefers the homelab's OpenArtifact and, on any error, such as off its networks, falls back to proxy.golang.org;
-# a project's mise [env] overrides it.
-# `go` reads this file natively in every context (interactive or not, mise or not),
-# which a mise [env] block — scoped to mise-activated shells only — would miss.
-[dotfiles."~/.config/go/env"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../go/env.tmpl"
-mode = "template"
 
 [shell_alias]
 # eza -> ls
@@ -255,63 +186,63 @@ yamlfmt = "latest"
 # ryl — the YAML rule linter (layout drift is yamlfmt's -lint; see hk.pkl).
 [tools."aqua:owenlamont/ryl"]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --tool ryl --generate-completions {}"
+postinstall = "~/.config/mise/libexec/completions --tool ryl --generate-completions {}"
 
 [tools."go:github.com/go-delve/delve/cmd/dlv"]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --tool dlv completion {}"
+postinstall = "~/.config/mise/libexec/completions --tool dlv completion {}"
 
 [tools.bat]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --completion {}"
+postinstall = "~/.config/mise/libexec/completions --completion {}"
 
 [tools.fd]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --gen-completions {}"
+postinstall = "~/.config/mise/libexec/completions --gen-completions {}"
 
 [tools.fzf]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --{}"
+postinstall = "~/.config/mise/libexec/completions --{}"
 
 [tools.gitleaks]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completion {}"
+postinstall = "~/.config/mise/libexec/completions completion {}"
 
 [tools.golangci-lint]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completion {}"
+postinstall = "~/.config/mise/libexec/completions completion {}"
 
 [tools.helix]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/helix-postinstall {}"
+postinstall = "~/.config/mise/libexec/helix-postinstall {}"
 
 # [tools.ollama]
 # version = "latest"
-# postinstall = "$DOTFILES_DIR/global/hooks/ollama-postinstall"
+# postinstall = "~/.config/mise/libexec/ollama-postinstall"
 
 [tools.ripgrep]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --tool rg --generate complete-{}"
+postinstall = "~/.config/mise/libexec/completions --tool rg --generate complete-{}"
 
 [tools.rumdl]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completions {}"
+postinstall = "~/.config/mise/libexec/completions completions {}"
 
 [tools.starship]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completions {}"
+postinstall = "~/.config/mise/libexec/completions completions {}"
 
 [tools.tombi]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completion {}"
+postinstall = "~/.config/mise/libexec/completions completion {}"
 
 [tools.xh]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions --generate complete-{}"
+postinstall = "~/.config/mise/libexec/completions --generate complete-{}"
 
 [tools.yq]
 version = "latest"
-postinstall = "$DOTFILES_DIR/global/hooks/completions completion {}"
+postinstall = "~/.config/mise/libexec/completions completion {}"
 
 [env]
 # Wrappers that fix up a tool's behavior before handing off to the real binary.

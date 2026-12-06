@@ -1,0 +1,3 @@
+[dotfiles."~/.ssh/config"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
+source = "config"
+permissions = "0600"

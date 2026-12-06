@@ -3,8 +3,8 @@
 # Defines: list_worktrees.
 # Sourced by worktree:* tasks — not a standalone task.
 
-# shellcheck source=SCRIPTDIR/../../../lib/worktree.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../../lib/worktree.sh"
+# shellcheck source=SCRIPTDIR/../../libexec/worktree.sh
+source "$HOME/.config/mise/libexec/worktree.sh"
 
 if ! worktree_root; then
 	echo "fatal: not inside a worktree project (no main/.git found)" >&2

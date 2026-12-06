@@ -5,24 +5,15 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 
 ## Structure
 
-| Directory       | Purpose                                                                   |
-| --------------- | ------------------------------------------------------------------------- |
-| `shell/`        | Bash and Zsh config (env, interactive, completions)                       |
-| `global/`       | mise's global config, linked from `~/.config/mise`                        |
-| `git/`          | Git config and ignore                                                     |
-| `ghostty/`      | Ghostty terminal config                                                   |
-| `helix/`        | Helix editor config                                                       |
-| `gh/`           | Our keys of the GitHub CLI config                                         |
-| `bat/`          | Bat syntax highlighting config                                            |
-| `lazygit/`      | Lazygit TUI config                                                        |
-| `claude/`       | Claude Code config: settings, hooks, statusline                           |
-| `lib/`          | Shell helper libraries + the macOS reset-catalog                          |
-| `fnox/`         | Secret management config (macOS Keychain)                                 |
-| `ssh/`          | SSH config (copied to `~/.ssh/config`)                                    |
-| `bin/`          | Custom scripts (`extract`, `genpass`, `path`, `port`)                     |
-| `.config/`      | hk pipeline + linter sidecars (shellcheck, rumdl, …)                      |
-| `starship.toml` | Starship prompt config                                                    |
-| `docs/`         | [Design rationale](docs/DESIGN.md), dev standards, and the task reference |
+| Directory              | Purpose                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `global/`              | mise's global config, linked from `~/.config/mise`                        |
+| `global/conf.d/<app>/` | One module per app: its files and the declarations that deploy them       |
+| `global/libexec/`      | Executables that hooks, wrappers, and tasks call                          |
+| `shell/`               | Bash and Zsh config (env, interactive, completions)                       |
+| `lib/`                 | Shell helper libraries + the macOS reset-catalog                          |
+| `.config/`             | hk pipeline + linter sidecars (shellcheck, rumdl, …)                      |
+| `docs/`                | [Design rationale](docs/DESIGN.md), dev standards, and the task reference |
 
 ## Setup
 
@@ -140,7 +131,7 @@ mise run lint:all   # lint the whole tree
 mise run check      # every check CI runs, drift from the standards included
 ```
 
-Git hooks delegate to hk via `git/config`:
+Git hooks delegate to hk through the global git config, `~/.config/git/config`, which the git module deploys:
 `pre-commit` formats and lints staged files, and `pre-push` runs the secret scan.
 No hook fires on clone, checkout, merge, or rewrite.
 Export `HK=0` to bypass a hook.

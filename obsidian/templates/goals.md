@@ -1,6 +1,0 @@
----
-tags: [goals]
----
-
-# {{year}} Goals
-

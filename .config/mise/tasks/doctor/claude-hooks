@@ -4,13 +4,14 @@
 set -euo pipefail
 
 # The guards fail open on purpose:
-# one that cannot source lib/claude-hooks.sh exits 0 and allows everything,
+# one that cannot source its lib.sh exits 0 and allows everything,
 # which looks exactly like a session where nothing was worth blocking.
 # So each probe drives a hook end to end and matches its decision,
 # and a library that stopped resolving shows up as the wrong verdict rather than as silence.
 
-hooks_dir="$MISE_PROJECT_ROOT/claude/hooks"
-settings="$MISE_PROJECT_ROOT/claude/settings.json"
+# It probes the deployed guards, the ones Claude Code runs, not this checkout's sources.
+hooks_dir="$HOME/.claude/hooks"
+settings="$HOME/.claude/settings.json"
 fail=0
 
 # Every hook settings.json registers has to be there and be runnable.
@@ -68,8 +69,6 @@ verdict default-branch-guard.sh deny "denies a commit on the default branch" \
 	"$probe/plain" "git commit -m probe"
 verdict hook-bypass-guard.sh ask "asks before a pipeline bypass" \
 	"$probe/plain" "HK=0 git commit -m probe"
-DOTFILES_DIR="$probe/stale" verdict default-branch-guard.sh deny "finds its library past a stale DOTFILES_DIR" \
-	"$probe/plain" "git commit -m probe"
 
 if ((fail)); then
 	echo "❌ $fail Claude Code hook check(s) failed"

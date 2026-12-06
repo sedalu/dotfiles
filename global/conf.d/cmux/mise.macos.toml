@@ -1,0 +1,6 @@
+# cmux reads this file and writes it only when it is missing,
+# so it deploys as a copy like any file we author.
+[dotfile_groups.cmux]
+target = "~/.config/cmux"
+mode = "copy"
+exclude = ["/mise*.toml"]

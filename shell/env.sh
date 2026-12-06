@@ -14,6 +14,7 @@ export XDG_STATE_HOME="$HOME/.local/state"
 # --- XDG User Directories ---------------
 
 if [[ -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]]; then
+	# shellcheck source=SCRIPTDIR/../global/conf.d/xdg/user-dirs.dirs
 	source "$XDG_CONFIG_HOME/user-dirs.dirs"
 	export XDG_DESKTOP_DIR
 	export XDG_DOWNLOAD_DIR
@@ -90,7 +91,7 @@ export CARGO_HOME="$XDG_DATA_HOME/cargo"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 
 # Go — GOPATH, GOMODCACHE, and GOCACHE live in the env file at $GOENV,
-# rendered from go/env.tmpl by mise [dotfiles] (see config.toml).
+# rendered from the go module's env.tmpl by mise [dotfiles] (see global/conf.d/go/mise.toml).
 # GOENV must be set here so Go finds that file before reading it.
 export GOENV="$XDG_CONFIG_HOME/go/env"
 

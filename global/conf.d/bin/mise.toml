@@ -1,0 +1,4 @@
+[dotfile_groups.bin]
+target = "~/.config/bin"
+mode = "copy"
+exclude = ["/mise*.toml"]

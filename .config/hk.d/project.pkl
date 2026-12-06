@@ -4,8 +4,7 @@ import "hk:/Config.pkl"
 // Files the repo does not own.
 // zsh is here because neither shfmt nor shellcheck reads it.
 notOurs = List(
-  "cmux/**",      // JSONC cmux generates
-  "obsidian/**",  // obsidian-git plugin data
+  "global/conf.d/cmux/**",  // JSONC cmux generates
   "shell/zsh/**"
 )
 

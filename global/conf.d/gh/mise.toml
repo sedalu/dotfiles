@@ -1,0 +1,4 @@
+# gh rewrites its config.yml, so only our keys are asserted.
+[dotfiles."~/.config/gh/config.yml/ours"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
+source = "config.yml"
+merge = true

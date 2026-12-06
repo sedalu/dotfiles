@@ -1,0 +1,4 @@
+[dotfile_groups.dlv]
+target = "~/.config/dlv"
+mode = "copy"
+exclude = ["/mise*.toml"]

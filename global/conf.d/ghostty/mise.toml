@@ -1,0 +1,4 @@
+[dotfile_groups.ghostty]
+target = "~/.config/ghostty"
+mode = "copy"
+exclude = ["/mise*.toml"]

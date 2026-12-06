@@ -1,0 +1,4 @@
+[dotfile_groups.lazygit]
+target = "~/.config/lazygit"
+mode = "copy"
+exclude = ["/mise*.toml"]
