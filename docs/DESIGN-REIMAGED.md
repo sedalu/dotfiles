@@ -1172,7 +1172,6 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | hk's hook keys as declarations                  | `generate:hk-hooks`, `git:hk-hooks` check                | hk emits them as data, or mise declares hk hooks           |
 | A task catalog that includes global tasks       | `generate:tasks`                                         | covers global tasks in `generate task-docs`                |
 | A service that runs from a versioned install    | the Apple `container` tool's `postinstall`               | — specific to that tool                                    |
-| Helix's runtime queries                         | helix's `postinstall`                                    | — specific to that tool                                    |
 
 User scripts — `extract`, `genpass`, `path`, `port`, and the like — are not gaps;
 they are a `bin` module, a copy group into `~/.config/bin`.

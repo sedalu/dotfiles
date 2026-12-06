@@ -156,6 +156,7 @@ go = "latest"
 gofumpt = "latest"
 golangci-lint-langserver = "latest"
 gum = "latest"
+helix = "latest"
 jq = "latest"
 node = "latest"
 prettier = "latest"
@@ -211,10 +212,6 @@ postinstall = "~/.config/mise/libexec/completions completion {}"
 [tools.golangci-lint]
 version = "latest"
 postinstall = "~/.config/mise/libexec/completions completion {}"
-
-[tools.helix]
-version = "latest"
-postinstall = "~/.config/mise/libexec/helix-postinstall {}"
 
 # [tools.ollama]
 # version = "latest"
