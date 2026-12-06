@@ -366,9 +366,16 @@ exclude = ["/mise*.toml"]
 
 A group's `root` defaults to its name,
 and a relative `root` resolves against `dotfiles.root`, not the declaring folder.
-The base config sets `dotfiles.root` to `conf.d`,
-so the `claude` group walks `conf.d/claude`.
+The base config sets `dotfiles.root` to `{{ mise_config_dir }}/conf.d`,
+which renders to the config link's own path, `~/.config/mise/conf.d`,
+so the `claude` group walks `conf.d/claude` through the link.
 The anchored `exclude` keeps the module's own declarations out of the target.
+
+A copy keeps its source's mode, so a script committed executable deploys executable,
+and no group declares `permissions`.
+mise compares content alone, though:
+a change to a file's mode with no change to its content does not reach a machine
+until the content changes too, or `mise dot apply --force` rewrites it.
 
 ### Templates
 
@@ -598,20 +605,30 @@ and keeps `~/.gitconfig` absent.
 This repo declares exactly the keys that command writes instead,
 in the git module's `[bootstrap.settings.git]`,
 so the health check sees them and no key is unowned.
-For each event — `commit-msg`, `pre-commit`, `pre-push`, `prepare-commit-msg` — that is:
+With `HK_MISE = "1"`, as `git.md` asks, and mise at `~/.local/bin/mise`,
+hk 2.15 writes these for each event — `commit-msg`, `pre-commit`, `pre-push`, `prepare-commit-msg`:
 
 ```toml
 [bootstrap.settings.git]
 hook.hk-pre-commit.event = ["pre-commit"]
-hook.hk-pre-commit.command = 'test "${HK:-1}" = "0" || ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged'
+hook.hk-pre-commit.command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged'
 ```
 
 The other events have the same shape, without `--staged`.
+hk writes a path under `$HOME` with `~/`, so the keys are the same on every machine.
 The command never forwards `"$@"`:
 git passes a config-based hook its arguments itself,
 so forwarding them passes each twice.
-`generate:hk-hooks` (§12) renders these keys from `hk install --global --dry-run`,
-and a `[doctor.checks]` entry fails when the two disagree,
+
+`hk install` has no dry run.
+`generate:hk-hooks` (§12) runs `hk install --global` with `GIT_CONFIG_GLOBAL` pointing at an empty scratch file and renders what it wrote,
+so the machine's own git config is never touched.
+It runs from a directory with no `hk.pkl`,
+because inside a project hk installs that project's hooks rather than its four global events,
+and with a `PATH` on which `mise` is `~/.local/bin/mise`:
+hk writes whichever `mise` it finds first,
+and the shims directory can hold a link to mise that would put the shims path in the keys.
+A `[doctor.checks]` entry runs the same command and fails when the two disagree,
 so a change in hk reaches the table through a pull request rather than by surprise.
 
 ### SSH
@@ -880,7 +897,9 @@ Each run does four things, in order:
    - live edits to deployed copies, through `mise dot add --changed`;
    - macOS preferences declared in our config whose value the machine now differs on,
      rewritten in the file that declares them,
-     which `mise bootstrap plan --json` names as each resource's `origin.config`;
+     which `mise bootstrap plan --json` names as each resource's `origin.config`.
+     The rewrite goes through tomlkit (`uvx --with tomlkit`),
+     because `mise config set` replaces a key along with the comments on it;
    - what `mise use -g` and `mise settings set` already wrote there.
 
    A template edited in place cannot be captured;
@@ -913,14 +932,24 @@ Each run does four things, in order:
 4. **Apply.**
    If the checkout is clean,
    and every deployed copy and preference matches its source or is released,
-   it runs `mise bootstrap --self-update --update --upgrade --yes`.
+   it runs `mise bootstrap --self-update --update --upgrade --yes` in two passes:
+   first skipping every part that can need root —
+   `accounts`, `files`, `packages`, `user`, and `macos-launchd-daemons`,
+   and `macos-defaults` while any preference is declared with `scope = "system"` —
+   then with `--only` those parts.
    Otherwise it applies nothing:
    the open sync pull request is the reason, and the run says so.
 
 `--yes` is safe there because the run has just proved that the only changes it will overwrite are ones a closed pull request settled.
-A step that needs root fails without a terminal unless `sudo` needs no password,
-and a failed apply changes nothing it had not already applied;
-the run records the failure, and the next attended `dotfiles:update` finishes it.
+
+The passes exist because of how a run without a terminal treats root.
+A part whose root-owned state already matches needs no `sudo`, and passes.
+A part with a root change pending fails when `sudo` needs a password,
+and the run stops there: every later part is skipped, on every run, until the change is applied.
+A Homebrew cask whose upgrade runs an installer is such a change.
+Split, the first pass keeps dotfiles, preferences, and tools current whatever root is waiting on,
+and the second records its failure and notifies,
+naming the attended `dotfiles:update` that applies it.
 
 Each run writes its outcome to `$XDG_STATE_HOME/dotfiles/sync.json`
 and posts a desktop notification only when it fails or opens a pull request.
@@ -1127,6 +1156,7 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | Proposing a machine's changes as a pull request    | `dotfiles:sync`, `libexec/dotfiles-sync`      | — the pull request is this repo's own workflow       |
 | Unattended apply of a global-config checkout       | the same                                      | pulls a global-config checkout as pull mode does a project |
 | Capturing changed macOS preferences                | `libexec/macos-defaults capture`              | writes observed values back to their declaration     |
+| Rewriting a TOML value and keeping its comments    | `macos-defaults capture`'s tomlkit edit       | `mise config set` keeps a replaced key's comments    |
 | Keys kept at their macOS default                   | `libexec/macos-defaults`, `pre`/`post-defaults` hooks | declares an absent default                   |
 | Restarting only apps whose preferences changed     | the same                                      | restarts on change, or tells hooks what changed      |
 | Setting the hostname                               | `libexec/hostname`, a `pre-packages` hook     | manages the hostname                                 |
@@ -1163,20 +1193,7 @@ and stays under `[bootstrap.macos]`.
 
 ## 15. Open questions
 
-1. **Unattended confirmation.**
-   Confirm that `mise bootstrap --yes` with no terminal and no live edit applies everything that needs no root,
-   and that a root step without passwordless `sudo` fails that step cleanly,
-   rather than the whole run before it starts.
-2. **Rewriting a declared preference.**
-   `macos-defaults capture` must edit TOML in place and keep comments.
-   Confirm `mise config set --file` reaches `[bootstrap.settings.macos]` keys,
-   or choose `tombi` or a small TOML-preserving editor.
-3. **Executable bits.**
-   Confirm a copy keeps its source's mode,
-   or declare `permissions` on every script a group deploys.
-4. **The templated `dotfiles.root`.**
-   Confirm groups resolve `{{ mise_config_dir }}/conf.d` through the config link.
-5. **The Mac mini's name.**
+1. **The Mac mini's name.**
    Chosen from the list in `docs/TODO.md`; it names `config.<mini>.toml`.
-6. **The Linux distribution.**
+2. **The Linux distribution.**
    Its package manager, desktop apps, and services fill `config.linux.toml` once it is chosen.
