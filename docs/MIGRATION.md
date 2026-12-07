@@ -161,11 +161,21 @@ Split into three pull requests if it reviews better.
 
 - `FORGEJO_TOKEN` in fnox's `forge` profile; the `secrets` environment (§8).
 - `global/tasks/dotfiles/sync` and `libexec/dotfiles-sync`: settle, capture, propose, apply (§9).
-- `libexec/macos-defaults capture`, rewriting through tomlkit (§9),
-  and leaving to the apply a key SetShot's `settings-kb.json` flags as noise.
-- The launchd agent in `conf.d/dotfiles/mise.macos.toml`, the systemd timer in `mise.linux.toml`.
+- `libexec/macos-defaults capture`, rewriting through `mise config set` (§9),
+  with the preferences' comments moved to `docs/macos-preferences.md`, since `mise config set` drops them,
+  and leaving to the apply a key SetShot's `settings-kb.json`, bundled in the app, flags as noise.
+- The launchd agent and the systemd timer in `conf.d/dotfiles/mise.secrets.toml`,
+  which loads only in the `secrets` environment, so the agent stays off until a machine adds it.
+  The apply is the task's `--apply` flag, which neither passes until step 2 below.
 - `sync.json`, which records the open pull request, its pushed commit, and what it captured, so a later run can settle it;
   notifications; the `dotfiles:sync` doctor check.
+- Two fixes from Phase 6's verification:
+  - `dotfiles:doctor` prints only the rows a failing part counts as differing, not the whole table.
+    The settings part filters its JSON on `state`;
+    the status part's JSON carries no per-row flag, so it filters on the states mise counts.
+  - `dotfiles:origin` accepts the forge's scp-style SSH address, `git@forge.cloud.boldlygo.dev:seth/dotfiles.git`,
+    and its hint and the README name that form:
+    mise's output redacts the userinfo of a `scheme://` URL, so the `ssh://` form printed as `ssh://[redacted]@…`.
 
 Roll it out in two steps:
 

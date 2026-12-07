@@ -21,6 +21,16 @@ Fail while a file a standards unit installed differs from the unit — see setup
 
 Check this machine against its declarations
 
+## `dotfiles:sync`
+
+Settle, capture, and propose this machine's changes; apply main with --apply
+
+- **Usage:** `dotfiles:sync [--apply]`
+
+### Flags
+
+- **`--apply`** — Apply main to the machine once nothing is left to propose
+
 ## `dotfiles:update`
 
 - **Usage:** `dotfiles:update`

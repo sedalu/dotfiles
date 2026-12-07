@@ -224,6 +224,8 @@ macOS configuration is split by what mise can express:
   (`global/config.macos.toml` + per-machine `config.${MACHINE}.toml`)
   and written by the defaults step of `mise bootstrap`;
   `mise bootstrap macos defaults status --missing` verifies them.
+  The tables carry no comments;
+  what each key controls is in `docs/macos-preferences.md`, which names no values.
 - **Reset catalog** — keys kept at their macOS default via `defaults delete`, plus the `killall_targets` restart map —
   is `global/conf.d/macos/reset.sh`, because mise can express neither an absent key nor an app restart.
   Arrays and dictionaries are not the dividing line —
@@ -327,10 +329,11 @@ Each carries a prefix no project uses — `dotfiles:`, `worktree:`, `ref:` —
 since a project task with the same name shadows a global one.
 None is named `bootstrap`, which mise would run on every `mise bootstrap`.
 
-| Task              | Does                                                                      |
-| ----------------- | ------------------------------------------------------------------------- |
-| `dotfiles:update` | `mise bootstrap --self-update --update --upgrade`, attended, from `$HOME` |
-| `dotfiles:doctor` | Both `status --missing` commands and `mise doctor project`, from `$HOME`  |
+| Task              | Does                                                                             |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `dotfiles:update` | `mise bootstrap --self-update --update --upgrade`, attended, from `$HOME`        |
+| `dotfiles:doctor` | Both `status --missing` commands and `mise doctor project`, from `$HOME`         |
+| `dotfiles:sync`   | Settle, capture, and propose this machine's changes; apply `main` with `--apply` |
 
 The repo's own tasks — `generate:*`, `rotate:*`, and the standards' verbs — are in `.config/mise/tasks/`,
 one of mise's default file-task dirs, discovered by walking up from the cwd,
@@ -398,6 +401,65 @@ it opens a pull request per bump,
 the required check runs `check`'s steps against the new tools,
 and every machine's next `dotfiles:update` pulls the merged result.
 
+### Syncing
+
+`dotfiles:sync` turns a change made on the machine into a pull request,
+and, once that pull request closes, returns the machine to `main`.
+Its work is `~/.config/mise/libexec/dotfiles-sync`.
+A launchd agent on macOS and a systemd timer on Linux run it daily and at login,
+both declared in `conf.d/dotfiles/mise.secrets.toml`,
+which loads only once a machine adds `secrets` to the `env` in its `miserc.local.toml`:
+the agent needs `FORGEJO_TOKEN`, from fnox's `forge` profile, to open, update, and close pull requests.
+The task runs the agent under `fnox exec --only FORGEJO_TOKEN --redact`,
+so the token is only in its environment and never in its log,
+and the agent passes it to curl on stdin, never on a command line.
+git reaches the forge over SSH with the user's key, whatever `origin`'s URL:
+a launchd agent gets the login session's `SSH_AUTH_SOCK`,
+and ssh reads the key's passphrase from the Keychain (`UseKeychain`).
+On Linux the systemd user service sees only the user manager's environment,
+so the key needs no passphrase,
+or is added to the agent the user manager exports, such as `ssh-agent.socket`, which Ubuntu's openssh enables;
+an agent started from a shell is invisible to it.
+
+Each run:
+
+1. **Settles** the pull request it last opened, once that is closed, merged or not.
+   Each path it proposed that the checkout still holds as proposed goes back to `HEAD`,
+   and each preference it captured that the machine still holds is *released*,
+   so `main`'s version is the one the next apply writes.
+   Then it deletes the branch.
+2. **Captures** the machine's changes into the system checkout's working tree:
+   live edits of deployed copies, with `mise dot add --changed`,
+   and preferences, with `~/.config/mise/libexec/macos-defaults capture`.
+   That rewrites each declared preference the machine now differs on,
+   with `mise config set`, in the highest-precedence loaded config that declares it.
+   `mise config set` drops a replaced key's comments, so the preference tables carry none (§7).
+   A key the installed SetShot app's knowledge base flags as noise, which macOS rewrites on its own,
+   and a `-currentHost` or nested key, which `mise config set` cannot address,
+   are left to the apply, with the reason logged.
+   A released path or preference still at its rejected value is skipped.
+   A template edited in place cannot be captured, and fails the run.
+3. **Proposes** the checkout's difference from `HEAD`.
+   It builds that difference as a tree with a temporary index,
+   replays it three-way onto `origin/main` with `git merge-tree`,
+   and force-pushes the result as `sync/<machine>`,
+   with plumbing alone, so the checkout's index and branch never move.
+   It then opens the pull request, or updates the open one;
+   an empty difference closes it.
+   It leaves the branch alone once someone else has pushed to it,
+   and on a conflict with `main` it fails and notifies, leaving the pushed branch as it was.
+4. **Applies**, only with `--apply`, and only once nothing is left to propose:
+   `mise bootstrap --self-update --update --upgrade --yes`,
+   first skipping the parts that can need root, then with `--only` those parts,
+   so dotfiles, preferences, and tools stay current whatever root is waiting on.
+
+While its pull request is open, the checkout keeps the change as uncommitted dirt,
+so the machine keeps behaving as it was changed to,
+and `dotfiles:checkout` accepts that dirt.
+Each run records its outcome, the open pull request, and what it captured in `$XDG_STATE_HOME/dotfiles/sync.json`,
+logs to `~/Library/Logs/dotfiles-sync.log` on macOS,
+and notifies when it fails or opens a pull request.
+
 ### Health
 
 `dotfiles:doctor` fails if any of these fail:
@@ -408,20 +470,22 @@ and every machine's next `dotfiles:update` pulls the merged result.
 
 The checks cover what `status` cannot see:
 
-| Check               | Declared in         | Asserts                                                                                            |
-| ------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `hostname`          | each machine file   | the OS hostname is the machine's name                                                              |
-| `macos:reset-keys`  | `config.macos.toml` | every reset-catalog key is absent                                                                  |
-| `dotfiles:origin`   | `conf.d/dotfiles/`  | the system checkout's `origin` is the forge, or the GitHub mirror while the forge does not resolve |
-| `dotfiles:checkout` | `conf.d/dotfiles/`  | the system checkout is on `main`, with no local changes                                            |
-| `dotfiles:config`   | `conf.d/dotfiles/`  | `mise dot status` prints no warning                                                                |
-| `git:hk-hooks`      | `conf.d/git/`       | the hook keys match what `hk install --global` would write                                         |
-| `ssh:key`           | `conf.d/ssh/`       | the machine's key exists                                                                           |
-| `claude:guards`     | `conf.d/claude/`    | each Claude Code guard loads and returns the expected decision                                     |
+| Check               | Declared in                      | Asserts                                                                                            |
+| ------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `hostname`          | each machine file                | the OS hostname is the machine's name                                                              |
+| `macos:reset-keys`  | `config.macos.toml`              | every reset-catalog key is absent                                                                  |
+| `dotfiles:origin`   | `conf.d/dotfiles/`               | the system checkout's `origin` is the forge, or the GitHub mirror while the forge does not resolve |
+| `dotfiles:checkout` | `conf.d/dotfiles/`               | the system checkout is on `main`, with no local changes but those an open sync pull request holds  |
+| `dotfiles:config`   | `conf.d/dotfiles/`               | `mise dot status` prints no warning                                                                |
+| `dotfiles:sync`     | `conf.d/dotfiles/`, in `secrets` | the sync agent last succeeded within two days                                                      |
+| `git:hk-hooks`      | `conf.d/git/`                    | the hook keys match what `hk install --global` would write                                         |
+| `ssh:key`           | `conf.d/ssh/`                    | the machine's key exists                                                                           |
+| `claude:guards`     | `conf.d/claude/`                 | each Claude Code guard loads and returns the expected decision                                     |
 
 `dotfiles:config` exists because mise skips an invalid `[dotfiles]` entry or an unknown key with only a warning,
 which `status --missing` does not count.
 Each probe a check runs is in `~/.config/mise/libexec/`: `hostname`, `macos-defaults`, `hk-hooks`, and `claude-guards`.
+`dotfiles:sync` loads only with the agent, in the `secrets` environment.
 
 ### A Fresh Machine
 

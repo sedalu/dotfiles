@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Settle, capture, and propose this machine's changes; apply main with --apply"
+#USAGE flag "--apply" help="Apply main to the machine once nothing is left to propose"
+# The sync agent's entry point, which the launchd agent and systemd timer in
+# ~/.config/mise/conf.d/dotfiles/mise.secrets.toml run daily and at login.
+# The work is ~/.config/mise/libexec/dotfiles-sync,
+# run under fnox exec with only FORGEJO_TOKEN from the forge profile,
+# redacted from the output the agents log.
+set -euo pipefail
+
+exec fnox exec --profile forge --only FORGEJO_TOKEN --redact -- ~/.config/mise/libexec/dotfiles-sync

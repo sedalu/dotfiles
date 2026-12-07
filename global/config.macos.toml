@@ -37,48 +37,29 @@ cask = "setshot"
 
 # macOS preferences, written by the defaults step of `mise bootstrap`.
 # A machine's own preferences go in its config.<machine>.toml.
+# What each key controls is in docs/macos-preferences.md, not here:
+# the sync agent rewrites a captured value with `mise config set`, which drops a key's comments.
 # mise can neither keep a key at its macOS default nor restart a process,
 # so the hooks below run ~/.config/mise/libexec/macos-defaults around the step:
 # `plan` records the domains about to change,
 # and `finish` deletes the keys listed in ~/.config/mise/conf.d/macos/reset.sh and restarts Dock, Finder, or SystemUIServer, or asks you to reopen another app those domains map to.
 [bootstrap.settings.macos.defaults."com.apple.dock"]
-# Dock position.
-# https://macos-defaults.com/dock/orientation.html
 orientation = "bottom"
-# Icon size of Dock items, in pixels.
-# https://macos-defaults.com/dock/tilesize.html
 tilesize = 36
-# Autohide the Dock (toggle with ⌥⌘d).
-# https://macos-defaults.com/dock/autohide.html
 autohide = true
-# Dock open/close animation time (0 = instant).
-# https://macos-defaults.com/dock/autohide-time-modifier.html
 autohide-time-modifier = 0.0
-# Dock open delay (0 = none).
-# https://macos-defaults.com/dock/autohide-delay.html
 autohide-delay = 0.0
 
 [bootstrap.settings.macos.defaults."com.apple.finder"]
-# View style: clmv=column, icnv=icon, Nlsv=list, Flwv=gallery.
-# https://macos-defaults.com/finder/fxpreferredviewstyle.html
 FXPreferredViewStyle = "clmv"
-# https://macos-defaults.com/desktop/showexternalharddrivesondesktop.html
 ShowExternalHardDrivesOnDesktop = true
-# https://macos-defaults.com/desktop/showharddrivesondesktop.html
 ShowHardDrivesOnDesktop = false
-# https://macos-defaults.com/desktop/showremovablemediaondesktop.html
 ShowRemovableMediaOnDesktop = true
 
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
-# Disable the window minimize-on-double-click gesture.
 AppleMiniaturizeOnDoubleClick = false
-# Add a period when you type a double-space.
-# https://macos-defaults.com/keyboard/applekeyboardaddperiodwithdoublespace.html
 NSAutomaticPeriodSubstitutionEnabled = true
-# Spring-loading delay for folders, in seconds.
 "com.apple.springing.delay" = 0.5
-# Use F1–F12 as standard function keys.
-# https://macos-defaults.com/keyboard/applekeyboardfnstate.html
 "com.apple.keyboard.fnState" = true
 
 [bootstrap.hooks]

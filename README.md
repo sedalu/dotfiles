@@ -49,8 +49,10 @@ Then, by hand:
 
 1. Register `~/.ssh/id_ed25519.pub` with the forge and with GitHub.
 2. If the first clone came from the GitHub mirror, point `origin` at the forge:
-   `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
-3. Run `mise run dotfiles:doctor`, which fails until every step above is done.
+   `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`.
+3. Store the forge token with `fnox set --profile forge FORGEJO_TOKEN`,
+   and add `secrets` to the `env` in `~/.config/mise/miserc.local.toml`, which turns the sync agent on.
+4. Run `mise run dotfiles:doctor`, which fails until every step above is done.
 
 Open a new shell afterwards to pick up the environment.
 
@@ -68,6 +70,8 @@ cd dotfiles/main && mise run worktree:branch <branch>
 Once a pull request merges, `mise run dotfiles:update` pulls the system checkout and applies the change.
 A file edited in place under `~/.config` is drift: `dotfiles:doctor` reports it,
 and `dotfiles:update` asks before overwriting it.
+On a machine with the sync agent, `dotfiles:sync` proposes such an edit instead:
+it opens a pull request from `sync/<machine>`, and once that closes, merged or not, the machine follows `main`.
 
 ### Day-to-day
 
@@ -84,10 +88,11 @@ and `mise doctor project`, which runs every `[doctor.checks]` entry the global c
 
 ## Mise Tasks
 
-| Task              | Description                                                                 |
-| ----------------- | --------------------------------------------------------------------------- |
-| `dotfiles:update` | Update mise, the system checkout, and every tool and package, then apply    |
-| `dotfiles:doctor` | Check this machine against its declarations                                 |
+| Task              | Description                                                                      |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `dotfiles:update` | Update mise, the system checkout, and every tool and package, then apply         |
+| `dotfiles:doctor` | Check this machine against its declarations                                      |
+| `dotfiles:sync`   | Settle, capture, and propose this machine's changes; apply `main` with `--apply` |
 
 See [`docs/TASKS.md`](docs/TASKS.md) for the complete, auto-generated reference of every task
 (including the `worktree:` and `ref:` namespaces);

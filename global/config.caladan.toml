@@ -26,42 +26,31 @@ filevault = true
 
 # caladan's own macOS preferences,
 # merged key by key with those in config.macos.toml.
+# What each key controls is in docs/macos-preferences.md.
 # Settings with no `defaults write` equivalent (Tips, Mail, Spotlight categories)
 # are documented in docs/macos-manual.md.
 [bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
-# Hide the Tailscale menu-bar app's Dock icon.
 HideDockIcon = true
 
 [bootstrap.settings.macos.defaults.NSGlobalDomain]
-# Use 24-hour time system-wide.
 AppleICUForce24HourTime = true
-# Always show scrollbars (overrides the default "Automatic").
 AppleShowScrollBars = "Always"
-# Finder sidebar icon size (1=small, 2=medium, 3=large).
 NSTableViewDefaultSizeMode = 1
 
 [bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
-# Show the date in the menu-bar clock.
 ShowDate = true
-# Hide the day of week.
 ShowDayOfWeek = false
-# Digital clock (not analog).
 IsAnalog = false
-# Flash the colon separator each second.
 FlashDateSeparators = true
-# Do not show seconds.
 ShowSeconds = false
 
 [bootstrap.settings.macos.defaults."com.apple.Passwords"]
-# Show Passwords in the menu bar.
 EnableMenuBarExtra = true
 
 [bootstrap.settings.macos.defaults."com.apple.Safari.SandboxBroker"]
-# Enable the Develop menu in Safari.
 ShowDevelopMenu = true
 
 [bootstrap.settings.macos.defaults."com.apple.assistant.support"]
-# Disable "Help Apple Improve Search" (2 = opted out).
 "Search Queries Data Sharing Status" = 2
 
 # The pre-packages hook has no status of its own, so `mise doctor project` checks the name.

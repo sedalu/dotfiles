@@ -1,7 +1,7 @@
 # The system checkout itself, ~/.local/share/dotfiles, which ~/.config/mise links into.
 # It deploys nothing; its checks report a machine left half set up.
 
-# The checkout only pulls, so either forge URL works:
+# The checkout only pulls, so any forge URL works:
 # HTTPS needs no key, which is how a fresh machine clones it.
 # The public GitHub mirror passes only while the forge's name does not resolve,
 # which curl reports as exit 6; any other answer means the forge is there to switch to.
@@ -9,7 +9,7 @@
 description = "The system checkout's origin is the forge, or the GitHub mirror while the forge does not resolve"
 run = '''
 case "$(git -C ~/.local/share/dotfiles remote get-url origin)" in
-  https://forge.cloud.boldlygo.dev/seth/dotfiles.git | ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git) ;;
+  https://forge.cloud.boldlygo.dev/seth/dotfiles.git | ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git | git@forge.cloud.boldlygo.dev:seth/dotfiles.git) ;;
   https://github.com/sedalu/dotfiles.git)
     curl -s --max-time 5 -o /dev/null https://forge.cloud.boldlygo.dev
     test $? -eq 6
@@ -17,14 +17,20 @@ case "$(git -C ~/.local/share/dotfiles remote get-url origin)" in
   *) exit 1 ;;
 esac
 '''
-hint = "If origin is the GitHub mirror, the forge resolves now: `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`."
+hint = "If origin is the GitHub mirror, the forge resolves now: `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`."
 
 # The checkout only pulls, so `mise bootstrap --update` can fast-forward it.
-# `mise use -g` and `mise settings set` write into it; redo those in a dotfiles worktree, by pull request.
+# `mise use -g` and `mise settings set` write into it;
+# the sync agent proposes those changes, and the checkout holds them while its pull request is open.
+# Without the agent, redo them in a dotfiles worktree, by pull request.
 [doctor.checks."dotfiles:checkout"]
-description = "The system checkout is on main, with no local changes"
-run = 'test "$(git -C ~/.local/share/dotfiles branch --show-current)" = main && test -z "$(git -C ~/.local/share/dotfiles status --porcelain)"'
-hint = "Make the change in a dotfiles worktree instead, then `git -C ~/.local/share/dotfiles switch main` and `git -C ~/.local/share/dotfiles checkout -- .`."
+description = "The system checkout is on main, with no local changes but those an open sync pull request holds"
+run = '''
+test "$(git -C ~/.local/share/dotfiles branch --show-current)" = main || exit 1
+test -z "$(git -C ~/.local/share/dotfiles status --porcelain)" ||
+  jq -e '.pr.number' "${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/sync.json" >/dev/null 2>&1
+'''
+hint = "Run `mise run dotfiles:sync` to propose the changes, or make them in a dotfiles worktree instead, then `git -C ~/.local/share/dotfiles switch main` and `git -C ~/.local/share/dotfiles checkout -- .`."
 
 # mise skips an invalid [dotfiles] entry or an unknown key with only a warning,
 # which `mise bootstrap status --missing` does not count.

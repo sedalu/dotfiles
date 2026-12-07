@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #USAGE about "Keep the reset catalog's keys at their macOS default, and apply changed preferences to running apps."
-#USAGE arg "<command>" help="plan, finish, check, or list" {
-#USAGE   choices "plan" "finish" "check" "list"
+#USAGE arg "<command>" help="plan, finish, check, list, or capture" {
+#USAGE   choices "plan" "finish" "check" "list" "capture"
 #USAGE }
 #
 # mise sets preferences but can neither delete one nor restart an app,
@@ -11,6 +11,8 @@
 #                            restarts the system process it maps to, or asks you to reopen the app
 #   check   (doctor)         fails while any catalog key is set
 #   list    (generate:macos) prints each catalog entry as "<domain><TAB><key>"
+#   capture (dotfiles:sync)  rewrites each declared preference the machine now differs on
+#                            in the file that declares it, and prints what it rewrote
 # The catalog and the restart map are ~/.config/mise/conf.d/macos/reset.sh.
 set -euo pipefail
 
@@ -113,10 +115,70 @@ list() {
 	read_catalog print_entry
 }
 
+# Copy each declared preference the machine now differs on into the file that declares it,
+# the highest-precedence loaded config with that key,
+# through `mise config set`, typed as the machine stores it.
+# stdin lists preferences to leave alone, one "<domain><TAB><key><TAB><value>" per line:
+# ones the sync agent released, whose rejected value the apply will overwrite.
+# stdout lists each preference rewritten, in the same form.
+# Left to the apply, with the reason on stderr:
+# a key SetShot's knowledge base flags as noise, which macOS rewrites on its own,
+# and a -currentHost or nested key, which `mise config set` cannot address.
+capture() {
+	local kb=/Applications/SetShot.app/Contents/Resources/BundledKB/settings-kb.json
+	local skip configs domain host path key type current reason key_path file f
+	skip="$(cat)"
+	configs="$(mise config ls --json | jq -r '.[].path')"
+	[[ -f "$kb" ]] || echo "⚠️  ${kb} is missing; capturing without the noise list" >&2
+
+	# No field may be empty: read merges an empty tab-delimited field into the next.
+	mise bootstrap macos defaults status --json |
+		jq -r '.macos_defaults.entries[] | select(.state == "differs")
+			| [.domain, .host, (.path // "-"), .key, (.value | type), .current] | @tsv' |
+		while IFS=$'\t' read -r domain host path key type current; do
+			if [[ "$host" != any || "$path" != - ]]; then
+				echo "  ⏭  ${domain} ${key}: a -currentHost or nested key; left to the apply" >&2
+				continue
+			fi
+			if grep -qxF "${domain}"$'\t'"${key}"$'\t'"${current}" <<<"$skip"; then
+				continue
+			fi
+			if [[ -f "$kb" ]] &&
+				reason="$(jq -er --arg d "$domain" --arg k "$key" \
+					'first(.[] | select(.domain == $d and .key == $k and .noise == true) | .noise_reason)' "$kb")"; then
+				echo "  ⏭  ${domain} ${key}: noise, left to the apply: ${reason}" >&2
+				continue
+			fi
+
+			key_path="bootstrap.settings.macos.defaults.\"${domain}\".\"${key}\""
+			file=""
+			while IFS= read -r f; do
+				if mise config get --file "$f" "$key_path" >/dev/null 2>&1; then
+					file="$f"
+					break
+				fi
+			done <<<"$configs"
+			if [[ -z "$file" ]]; then
+				echo "  ⏭  ${domain} ${key}: no loaded config declares it" >&2
+				continue
+			fi
+
+			# status reports every value as a string, and `mise config get` prints 0.0 as 0,
+			# so a number takes the type `defaults` stores it as.
+			case "$type" in
+			boolean) type=bool ;;
+			number) [[ "$(defaults read-type "$domain" "$key")" == *float ]] && type=float || type=integer ;;
+			*) type=string ;;
+			esac
+			mise config set --file "$file" "$key_path" "$current" --type "$type"
+			printf '%s\t%s\t%s\n' "$domain" "$key" "$current"
+		done
+}
+
 case "${1:-}" in
-plan | finish | check | list) "$1" ;;
+plan | finish | check | list | capture) "$1" ;;
 *)
-	echo "🛑 Error: usage: macos-defaults plan|finish|check|list" >&2
+	echo "🛑 Error: usage: macos-defaults plan|finish|check|list|capture" >&2
 	exit 1
 	;;
 esac

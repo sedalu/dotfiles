@@ -88,6 +88,7 @@ The global `postuninstall` hook in `global/config.toml` removes them once the to
 - **macOS defaults** — preferences go in `[bootstrap.settings.macos]`
   (`global/config.macos.toml`, per-machine in `config.<machine>.toml`),
   written by the defaults step of `mise bootstrap`.
+  A key carries no comment; what it controls is a row in `docs/macos-preferences.md`.
   Keys you want kept at the macOS default (`defaults delete`)
   and the `killall_targets` restart map are in `global/conf.d/macos/reset.sh`,
   which `~/.config/mise/libexec/macos-defaults` applies from the `pre-defaults` and `post-defaults` hooks;
@@ -177,13 +178,14 @@ Its tasks are global, in `global/tasks/`, each under a prefix no project uses
 the repo's own tasks are in `.config/mise/tasks/`, a project scope available only inside a checkout.
 Key tasks:
 
-| Task                | Scope   | Purpose                                                                     |
-| ------------------- | ------- | --------------------------------------------------------------------------- |
-| `dotfiles:update`   | global  | Update mise, the system checkout, and every tool and package, then apply    |
-| `dotfiles:doctor`   | global  | Check this machine: both `status --missing` commands, `mise doctor project` |
-| `generate:tasks`    | project | Regenerate `docs/TASKS.md` from task Usage specs                            |
-| `generate:hk-hooks` | project | Regenerate the git module's hk hook keys from `hk install --global`         |
-| `check` / `fix`     | project | Lint or format the staged set (`:all`, `:pr` for other scopes)              |
+| Task                | Scope   | Purpose                                                                      |
+| ------------------- | ------- | ---------------------------------------------------------------------------- |
+| `dotfiles:update`   | global  | Update mise, the system checkout, and every tool and package, then apply     |
+| `dotfiles:doctor`   | global  | Check this machine: both `status --missing` commands, `mise doctor project`  |
+| `dotfiles:sync`     | global  | Settle, capture, propose, and (with `--apply`) apply; the sync agent runs it |
+| `generate:tasks`    | project | Regenerate `docs/TASKS.md` from task Usage specs                             |
+| `generate:hk-hooks` | project | Regenerate the git module's hk hook keys from `hk install --global`          |
+| `check` / `fix`     | project | Lint or format the staged set (`:all`, `:pr` for other scopes)               |
 
 A check `status` cannot see is a `[doctor.checks]` entry in the module it concerns,
 and the probe it runs, if any, is in `global/libexec/`.

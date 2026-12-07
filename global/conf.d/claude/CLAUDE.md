@@ -138,6 +138,7 @@ holding the git directory, and each branch is a linked worktree beside it.
 
 - `dotfiles:update` — Update mise, the system checkout, and every tool and package, then apply
 - `dotfiles:doctor` — Check this machine against its declarations
+- `dotfiles:sync` — Propose this machine's changes as a pull request (its launchd agent or systemd timer runs it daily)
 
 See `docs/TASKS.md` in the repo for the complete task reference,
 and `docs/DESIGN.md` for the layout, worktree projects, and environment variables.

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 #MISE description="Check this machine against its declarations"
 # Fails if any of the three fails; each runs even when one before it failed.
-# A check's own output is shown only when it fails, since `status` lists every part.
+# A check's output is shown only when it fails,
+# and then only its rows in a state that counts as differing,
+# since `status` lists every part.
 set -uo pipefail
 
 # Run from $HOME, so only the global config's checks run, not a project's.
@@ -9,15 +11,23 @@ cd ~ || exit 1
 
 failed=0
 
+# A failure hides the rows mise does not count against it:
+# a `status` row ending in one of these states, and a `mise doctor project` PASS line.
+# The status commands' JSON carries no per-row flag, so this list stands in for one.
+# A row in any other state is shown, so a state missing from it shows too much, never too little.
+settled='(installed|installed \(auto-updates\)|applied|set|ok|current|unchanged|satisfied|optional missing|absent|skipped|tracked|present|loaded)'
+
 # run <what it checks> <command...>
 run() {
-	local what=$1 output
+	local what=$1 output shown
 	shift
 	if output="$("$@" 2>&1)"; then
 		echo "✅ $what"
 	else
 		echo "❌ $what — $*"
-		printf '%s\n' "$output" | sed 's/^/   /'
+		shown="$(printf '%s\n' "$output" | grep -Ev "[[:space:]]$settled\$|^[[:space:]]*PASS ")"
+		# A failure with no unsettled row, such as an error, shows everything.
+		printf '%s\n' "${shown:-$output}" | sed 's/^/   /'
 		failed=1
 	fi
 }

@@ -843,7 +843,7 @@ Then, by hand:
 
 1. Register the machine's SSH key with the forge and with GitHub.
 2. If the first clone came from the GitHub mirror, point `origin` at the forge:
-   `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
+   `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`.
 3. Store `FORGEJO_TOKEN` with `fnox set --profile forge`,
    and add `secrets` to the machine's `env`.
 4. Run `dotfiles:doctor`.
@@ -880,13 +880,14 @@ so a trusted project's own `bootstrap` task never joins the run.
 ### Syncing
 
 `dotfiles:sync`, a global task, keeps a machine and `main` converged in both directions.
-A launchd agent on macOS and a systemd timer on Linux, declared in `conf.d/dotfiles/`,
+A launchd agent on macOS and a systemd timer on Linux, declared in `conf.d/dotfiles/mise.secrets.toml`,
 run it daily and after login,
-as the machine's own user, with no terminal.
+as the machine's own user, with no terminal,
+under `fnox exec --only FORGEJO_TOKEN --redact`, so the token reaches it only in its environment.
 Each run does four things, in order:
 
 1. **Settle.**
-   It fetches `origin`,
+   It fetches `main` from the forge over SSH, with the user's key, whatever `origin`'s URL,
    and asks the forge about the pull request it last opened, which `sync.json` records.
    While that pull request is open, this step does nothing.
    Once it is closed, merged or not, `main` is the answer:
@@ -896,7 +897,7 @@ Each run does four things, in order:
    - Each deployed copy or preference it captured, whose value on the machine is still what was captured,
      is *released*:
      capture skips it, and the apply overwrites it.
-   - The branch and its worktree are deleted.
+   - The branch is deleted.
 
    So a rejected change is undone on the machine,
    and a change a reviewer edited before merging arrives as they edited it.
@@ -909,10 +910,12 @@ Each run does four things, in order:
    - live edits to deployed copies, through `mise dot add --changed`;
    - macOS preferences declared in our config whose value the machine now differs on,
      rewritten in the file that declares them,
-     which `mise bootstrap plan --json` names as each resource's `origin.config`.
-     The rewrite goes through tomlkit (`uvx --with tomlkit`),
-     because `mise config set` replaces a key along with the comments on it.
-     A key that SetShot's knowledge base (`settings-kb.json`, MIT, read from a reference checkout) flags as noise
+     the highest-precedence loaded config with the key.
+     The rewrite is `mise config set`.
+     It drops a replaced key's comments,
+     so the preference tables carry none:
+     what each key controls is in `docs/macos-preferences.md`, which names no values.
+     A key that SetShot's knowledge base (`settings-kb.json`, MIT, bundled in the SetShot app every Mac installs) flags as noise
      is one macOS rewrites on its own, so capture leaves it to the apply and logs the reason instead of proposing it;
    - what `mise use -g` and `mise settings set` already wrote there.
 
@@ -923,7 +926,8 @@ Each run does four things, in order:
    The proposal is the checkout's difference from `HEAD`.
    Each run rebuilds `sync/<machine>` from it:
    a fresh branch from `origin/main`, with the difference as one commit,
-   in a linked worktree under `$XDG_STATE_HOME/dotfiles/sync`.
+   built with plumbing alone — a temporary index, then `git merge-tree` onto `origin/main` —
+   so the checkout's index and branch never move, and no commit hook runs.
    If the rebuilt tree differs from the pushed one,
    it force-pushes the branch,
    and opens the pull request on the forge with `FORGEJO_TOKEN`, or lets the push update the open one.
@@ -1170,7 +1174,6 @@ Each entry is a gap in mise, and is retired when mise closes it.
 | Proposing a machine's changes as a pull request | `dotfiles:sync`, `libexec/dotfiles-sync`                 | — the pull request is this repo's own workflow             |
 | Unattended apply of a global-config checkout    | the same                                                 | pulls a global-config checkout as pull mode does a project |
 | Capturing changed macOS preferences             | `libexec/macos-defaults capture`                         | writes observed values back to their declaration           |
-| Rewriting a TOML value and keeping its comments | `macos-defaults capture`'s tomlkit edit                  | `mise config set` keeps a replaced key's comments          |
 | Keys kept at their macOS default                | `libexec/macos-defaults`, `pre`/`post-defaults` hooks    | declares an absent default                                 |
 | Restarting only apps whose preferences changed  | the same                                                 | restarts on change, or tells hooks what changed            |
 | Setting the hostname                            | `libexec/hostname`, a `pre-packages` hook                | manages the hostname                                       |

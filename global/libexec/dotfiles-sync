@@ -1,0 +1,314 @@
+#!/usr/bin/env bash
+#USAGE about "Keep this machine and the dotfiles repo's main converged: settle, capture, propose, then apply if asked."
+#USAGE flag "--apply" help="Apply main to the machine once nothing is left to propose"
+#
+# The sync agent, run by the dotfiles:sync task from a launchd agent or systemd timer.
+# Each run:
+#   settle   once the pull request it last opened is closed, merged or not,
+#            discards what it proposed from the checkout and releases what it captured,
+#            so main's version wins
+#   capture  copies live edits of deployed copies, and differing preferences,
+#            into the system checkout's working tree
+#   propose  rebuilds sync/<machine> from origin/main with the checkout's difference from HEAD,
+#            and opens, updates, or closes its pull request
+#   apply    (--apply) with nothing left to propose, `mise bootstrap` in two passes,
+#            the parts that can need root last
+# It records the outcome in $XDG_STATE_HOME/dotfiles/sync.json,
+# which also holds the open pull request and what it captured, so a later run can settle it,
+# and notifies when it fails or opens a pull request.
+# git reaches the forge over SSH, with the user's key, whatever origin's URL;
+# a launchd agent gets the login session's SSH_AUTH_SOCK, and ssh can read the key's passphrase from the Keychain.
+# The forge's API takes FORGEJO_TOKEN, which the task puts in the environment with fnox exec,
+# passed to curl on stdin, never on a command line.
+# shellcheck disable=SC2016  # the $names in single-quoted filters are jq variables, passed with --arg
+set -euo pipefail
+
+checkout="${DOTFILES_DIR:-$HOME/.local/share/dotfiles}"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+state="${state_dir}/sync.json"
+lock="${state_dir}/sync.lock"
+forge=https://forge.cloud.boldlygo.dev
+owner=seth
+remote="ssh://git@${forge#https://}/${owner}/dotfiles.git"
+api="${forge}/api/v1/repos/${owner}/dotfiles"
+machine="$(hostname -s)"
+branch="sync/${machine}"
+libexec="${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/libexec"
+apply="${usage_apply:-false}"
+[[ "${1:-}" == --apply ]] && apply=true
+
+# Parts that can need root; the apply runs them last, on their own.
+root_parts=accounts,files,packages,user,macos-launchd-daemons
+
+g() { git -C "$checkout" "$@"; }
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*"; }
+
+notify() {
+	case "$(uname -s)" in
+	Darwin)
+		osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' -e 'end run' \
+			"$1" "$2" >/dev/null 2>&1 || true
+		;;
+	*) notify-send "$1" "$2" >/dev/null 2>&1 || true ;;
+	esac
+}
+
+# The state file: one JSON object, rewritten whole.
+get() { jq -r "$1" "$state"; }
+put() {
+	local tmp="${state}.tmp"
+	jq "$@" "$state" >"$tmp"
+	mv "$tmp" "$state"
+}
+
+finish() {
+	local outcome=$1 message=$2
+	put --arg o "$outcome" --arg m "$message" --argjson t "$(date +%s)" \
+		'.last_run = $t | .outcome = $o | .message = $m'
+	log "$message"
+}
+
+fail() {
+	finish failed "$1"
+	notify "dotfiles sync failed" "$1"
+	exit 1
+}
+
+forge_token() {
+	[[ -n "${FORGEJO_TOKEN:-}" ]] || fail "FORGEJO_TOKEN is not set; run this through the dotfiles:sync task"
+}
+
+# forge_api <method> <path> [curl args…]: the forge's API, with the token passed on stdin.
+forge_api() {
+	local method=$1 path=$2
+	shift 2
+	forge_token
+	printf 'header = "Authorization: token %s"\n' "$FORGEJO_TOKEN" |
+		curl -fsS --config - -X "$method" -H 'Accept: application/json' -H 'Content-Type: application/json' \
+			"${api}${path}" "$@"
+}
+
+# forge_git <git args…>: git against the forge over SSH, failing rather than prompting for a passphrase.
+forge_git() {
+	GIT_SSH_COMMAND="ssh -o BatchMode=yes" GIT_TERMINAL_PROMPT=0 g "$@"
+}
+
+# The blob a checkout path holds now, or "-" when it does not exist.
+blob_of() {
+	if [[ -e "${checkout}/$1" ]]; then g hash-object -- "$1"; else echo -; fi
+}
+
+# Return a checkout path to HEAD's version, or remove it if HEAD has none.
+restore() {
+	if g cat-file -e "HEAD:$1" 2>/dev/null; then
+		g checkout HEAD -- "$1"
+	else
+		rm -f "${checkout}/$1"
+	fi
+}
+
+# Every declared macOS preference, "<domain><TAB><key><TAB><current>"; nothing elsewhere.
+preferences() {
+	[[ "$(uname -s)" == Darwin ]] || return 0
+	mise bootstrap macos defaults status --json |
+		jq -r '.macos_defaults.entries[] | [.domain, .key, .current] | @tsv'
+}
+
+settle() {
+	local number pr path blob released_prefs
+	number="$(get '.pr.number // empty')"
+	[[ -n "$number" ]] || return 0
+	pr="$(forge_api GET "/pulls/${number}")" || fail "could not read pull request #${number} from the forge"
+	if [[ "$(jq -r .state <<<"$pr")" != closed ]]; then
+		log "pull request #${number} is open"
+		return 0
+	fi
+	log "pull request #${number} is $(jq -r 'if .merged then "merged" else "closed" end' <<<"$pr"); settling it"
+
+	# A proposed path still as proposed goes back to HEAD, and stays released;
+	# one changed again since belongs to the next proposal.
+	while IFS=$'\t' read -r path blob; do
+		[[ -n "$path" ]] || continue
+		if [[ "$(blob_of "$path")" == "$blob" ]]; then
+			restore "$path"
+			put --arg p "$path" --arg b "$blob" '.released.paths[$p] = $b'
+		fi
+	done < <(get '.pr.paths // {} | to_entries[] | [.key, .value] | @tsv')
+
+	# A captured preference the machine still holds is released.
+	released_prefs="$(preferences | grep -xFf <(get '.pr.prefs // [] | .[] | [.domain, .key, .value] | @tsv') || true)"
+	put --arg r "$released_prefs" '.released.prefs = ((.released.prefs // []) + [
+		$r | splits("\n") | select(length > 0) | split("\t") | {domain: .[0], key: .[1], value: .[2]}
+	] | unique)'
+
+	forge_git push --quiet "$remote" --delete "$branch" 2>/dev/null || true
+	put 'del(.pr)'
+}
+
+capture() {
+	local stuck captured path blob
+
+	stuck="$(mise dot status --json | jq -r '.files[] | select(.mode == "template" and .state == "differs") | .target')"
+	[[ -z "$stuck" ]] || fail "a template was edited in place, which cannot be captured: ${stuck//$'\n'/, }"
+
+	mise dot add --changed --yes --no-apply
+
+	if [[ "$(uname -s)" == Darwin ]]; then
+		captured="$(get '.released.prefs // [] | .[] | [.domain, .key, .value] | @tsv' |
+			"${libexec}/macos-defaults" capture)"
+		# A preference captured again keeps its newest value: unique_by keeps the first of each.
+		[[ -z "$captured" ]] || put --arg c "$captured" '.pr.prefs = ([
+			$c | splits("\n") | select(length > 0) | split("\t") | {domain: .[0], key: .[1], value: .[2]}
+		] + (.pr.prefs // []) | unique_by([.domain, .key]))'
+	fi
+
+	# A released path whose content is still the rejected one goes back to HEAD;
+	# one changed since is no longer released.
+	while IFS=$'\t' read -r path blob; do
+		[[ -n "$path" ]] || continue
+		if [[ "$(blob_of "$path")" == "$blob" ]]; then
+			restore "$path"
+		else
+			put --arg p "$path" 'del(.released.paths[$p])'
+		fi
+	done < <(get '.released.paths // {} | to_entries[] | [.key, .value] | @tsv')
+}
+
+# The pull request's title and body.
+describe() {
+	jq -n --arg m "$machine" --arg paths "$1" --argjson prefs "$(get '.pr.prefs // []')" '{
+		title: "chore(sync): changes made on \($m)",
+		body: ([
+			"The sync agent captured these changes on \($m).",
+			"Merge to keep them everywhere; close to return \($m) to main.",
+			"",
+			"**Files**",
+			($paths | splits("\n") | select(length > 0) | "- `\(.)`"),
+			(if ($prefs | length) > 0 then "", "**Preferences**", ($prefs[] | "- `\(.domain)` `\(.key)` = `\(.value)`") else empty end),
+			"",
+			"🤖 Opened by `dotfiles:sync`"
+		] | join("\n"))
+	}'
+}
+
+propose() {
+	local index tree head_tree pushed remote_head number capture_commit merged new_tree paths commit body response
+	pushed="$(get '.pr.head // empty')"
+	number="$(get '.pr.number // empty')"
+
+	# The checkout's difference from HEAD, as a tree, without touching its index.
+	index="$(mktemp)"
+	GIT_INDEX_FILE="$index" g read-tree HEAD
+	GIT_INDEX_FILE="$index" g add -A
+	tree="$(GIT_INDEX_FILE="$index" g write-tree)"
+	rm -f "$index"
+	head_tree="$(g rev-parse 'HEAD^{tree}')"
+
+	if [[ "$tree" == "$head_tree" && -z "$number" ]]; then
+		return 0
+	fi
+
+	remote_head="$(forge_git ls-remote "$remote" "refs/heads/${branch}" | cut -f1)" ||
+		fail "could not reach ${remote}"
+	if [[ -n "$remote_head" && "$remote_head" != "$pushed" ]]; then
+		log "someone else pushed to ${branch}; leaving it alone until its pull request closes"
+		return 0
+	fi
+
+	if [[ "$tree" == "$head_tree" ]]; then
+		forge_api PATCH "/pulls/${number}" -d '{"state":"closed"}' >/dev/null ||
+			fail "could not close pull request #${number}"
+		log "nothing left to propose; closed pull request #${number}"
+		return 0
+	fi
+
+	# Replay the difference onto origin/main, three-way, with HEAD as the base.
+	capture_commit="$(g commit-tree "$tree" -p HEAD -m "capture on ${machine}")"
+	if ! merged="$(g merge-tree --write-tree --name-only --merge-base=HEAD origin/main "$capture_commit")"; then
+		# merge-tree prints the tree, then each conflicted path, then a blank line and its messages.
+		finish conflict "the changes captured on ${machine} conflict with main in $(awk 'NR > 1 && !NF { exit } NR > 1' <<<"$merged" | paste -sd, -)"
+		notify "dotfiles sync conflict" "The changes on ${machine} no longer apply to main; resolve them by hand."
+		exit 1
+	fi
+	new_tree="$(head -n1 <<<"$merged")"
+	paths="$(g diff-tree -r --name-only HEAD "$tree")"
+	put --arg paths "$paths" --arg tree "$tree" '.pr.paths = ([
+		$paths | splits("\n") | select(length > 0) | {key: ., value: null}
+	] | from_entries)'
+	while IFS= read -r path; do
+		put --arg p "$path" --arg b "$(blob_of "$path")" '.pr.paths[$p] = $b'
+	done <<<"$paths"
+
+	if [[ -n "$pushed" && "$new_tree" == "$(get '.pr.tree // empty')" ]]; then
+		log "pull request #${number} is current"
+		return 0
+	fi
+
+	body="$(describe "$paths")"
+	commit="$(jq -r '.title + "\n\n" + .body' <<<"$body" | g commit-tree "$new_tree" -p origin/main -F -)"
+	forge_git push --quiet --force-with-lease="refs/heads/${branch}:${remote_head}" "$remote" "${commit}:refs/heads/${branch}" ||
+		fail "could not push ${branch}"
+	put --arg h "$commit" --arg t "$new_tree" '.pr.head = $h | .pr.tree = $t'
+
+	if [[ -n "$number" ]]; then
+		forge_api PATCH "/pulls/${number}" -d "$body" >/dev/null || fail "could not update pull request #${number}"
+		log "updated pull request #${number}"
+	else
+		response="$(forge_api POST /pulls -d "$(jq --arg h "$branch" '. + {base: "main", head: $h}' <<<"$body")")" ||
+			fail "could not open a pull request for ${branch}"
+		number="$(jq -r .number <<<"$response")"
+		put --argjson n "$number" --arg u "$(jq -r .html_url <<<"$response")" '.pr.number = $n | .pr.url = $u'
+		log "opened pull request #${number}"
+		notify "dotfiles sync" "Opened pull request #${number} with the changes on ${machine}."
+	fi
+}
+
+apply_main() {
+	local root=$root_parts
+	if [[ -n "$(g status --porcelain)" ]]; then
+		log "not applying: pull request #$(get '.pr.number // "?"') holds this machine's changes"
+		return 0
+	fi
+	if [[ "$(uname -s)" == Darwin ]] &&
+		mise bootstrap macos defaults status --json | jq -e 'any(.macos_defaults.entries[]; .scope == "system")' >/dev/null; then
+		root+=,macos-defaults
+	fi
+	mise bootstrap --self-update --update --upgrade --yes --skip "$root" ||
+		fail "mise bootstrap failed"
+	mise bootstrap --upgrade --yes --only "$root" ||
+		fail "a part that needs root could not be applied; run \`mise run dotfiles:update\`"
+	put 'del(.released)'
+	log "applied main"
+}
+
+main() {
+	mkdir -p "$state_dir"
+	[[ -s "$state" ]] || echo '{}' >"$state"
+	# A lock whose run died with it is taken over.
+	if ! mkdir "$lock" 2>/dev/null; then
+		if kill -0 "$(cat "${lock}/pid" 2>/dev/null)" 2>/dev/null; then
+			log "another sync is running"
+			exit 0
+		fi
+		rm -rf "$lock"
+		mkdir "$lock"
+	fi
+	echo $$ >"${lock}/pid"
+	trap 'rm -rf "$lock"' EXIT
+
+	cd ~
+	log "syncing ${machine}"
+	# From the forge itself, whatever origin's URL, so a checkout cloned from the mirror still syncs.
+	forge_git fetch --quiet "$remote" +refs/heads/main:refs/remotes/origin/main ||
+		fail "could not fetch main from ${remote}"
+	settle
+	capture
+	propose
+	if [[ "$apply" == true ]]; then
+		apply_main
+	fi
+	put --argjson t "$(date +%s)" '.last_success = $t'
+	finish ok "synced ${machine}"
+}
+
+main

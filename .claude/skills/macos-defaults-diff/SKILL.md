@@ -179,15 +179,17 @@ Quote the key too when it contains a dot.
 
 ```toml
 [bootstrap.settings.macos.defaults."com.apple.dock"]
-# Icon size of Dock items, in pixels.
-# https://macos-defaults.com/dock/tilesize.html
 tilesize = 36
 ```
 
-Add a one-line comment above the key explaining what the setting does,
-plus the macos-defaults.com URL when the key is catalogued there.
-If you're unsure what it does, omit the comment rather than guess.
-No inline tables; semantic line breaks in comments.
+Put no comment on the key:
+the sync agent rewrites a captured value with `mise config set`, which drops a key's comments.
+Instead, add a row for the key to its domain's table in `docs/macos-preferences.md`,
+under the heading for the file that declares it:
+what the setting controls, the values it takes, and the macos-defaults.com URL when the key is catalogued there.
+Name no current value there, so a captured change never leaves the row stale.
+If you're unsure what it does, say so in the row rather than guess.
+No inline tables.
 
 **3. Check the restart target:**
 
