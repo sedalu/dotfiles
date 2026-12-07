@@ -21,7 +21,7 @@
 # The forge's API takes FORGEJO_TOKEN, which the task puts in the environment with fnox exec,
 # passed to curl on stdin, never on a command line.
 # shellcheck disable=SC2016  # the $names in single-quoted filters are jq variables, passed with --arg
-set -euo pipefail
+set -Eeuo pipefail
 
 checkout="${DOTFILES_DIR:-$HOME/.local/share/dotfiles}"
 state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
@@ -73,6 +73,14 @@ fail() {
 	notify "dotfiles sync failed" "$1"
 	exit 1
 }
+
+# Any other failing command fails the run the same way, so it is recorded and notified.
+on_error() {
+	local status=$? command=$BASH_COMMAND line=${BASH_LINENO[0]}
+	trap - ERR
+	fail "line ${line}: ${command} exited ${status}"
+}
+trap on_error ERR
 
 forge_token() {
 	[[ -n "${FORGEJO_TOKEN:-}" ]] || fail "FORGEJO_TOKEN is not set; run this through the dotfiles:sync task"
