@@ -52,6 +52,10 @@ Then, by hand:
    `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`.
 3. Store the forge token with `fnox set --profile forge FORGEJO_TOKEN`,
    and add `secrets` to the `env` in `~/.config/mise/miserc.local.toml`, which turns the sync agent on.
+   On macOS, give `~/.local/bin/mise` Full Disk Access
+   (System Settings > Privacy & Security > Full Disk Access, **+**, then ⌘⇧G):
+   the agent's apply writes preferences inside sandboxed apps' containers,
+   which a launchd agent cannot otherwise read or write.
 4. Run `mise run dotfiles:doctor`, which fails until every step above is done.
 
 Open a new shell afterwards to pick up the environment.

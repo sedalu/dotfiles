@@ -416,6 +416,11 @@ and the agent passes it to curl on stdin, never on a command line.
 git reaches the forge over SSH with the user's key, whatever `origin`'s URL:
 a launchd agent gets the login session's `SSH_AUTH_SOCK`,
 and ssh reads the key's passphrase from the Keychain (`UseKeychain`).
+Some preferences live in a sandboxed app's container, such as `com.apple.Passwords`,
+which macOS hides from a launchd agent without Full Disk Access,
+so the apply would read them as unset and fail to write them.
+launchd starts `~/.local/bin/mise`, so mise itself holds that grant;
+macOS ties it to mise's signature, `dev.jdx.mise` and its team, so it survives self-updates.
 On Linux the systemd user service sees only the user manager's environment,
 so the key needs no passphrase,
 or is added to the agent the user manager exports, such as `ssh-agent.socket`, which Ubuntu's openssh enables;
