@@ -538,7 +538,8 @@ post-defaults = "~/.config/mise/libexec/macos-defaults finish"
 exactly the domains the apply is about to write.
 `finish` deletes each key on the reset list,
 adds the domain of any key it deleted,
-and restarts the apps mapped to the recorded domains.
+then restarts Dock, Finder, or SystemUIServer when a recorded domain maps to one,
+and asks you to quit and reopen any other mapped app that is running.
 The reset list and the app map are a data file in `conf.d/macos/`,
 and a `[doctor.checks]` entry asserts every listed key is absent.
 

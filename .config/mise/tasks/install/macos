@@ -10,7 +10,7 @@ fi
 
 # The same three commands `mise bootstrap` runs for its defaults step and its hooks:
 # record the domains about to change, write [bootstrap.settings.macos],
-# then delete the reset catalog's keys and restart the apps whose domains changed.
+# then delete the reset catalog's keys and apply changed domains to running processes.
 macos_defaults=~/.config/mise/libexec/macos-defaults
 "$macos_defaults" plan
 mise bootstrap macos defaults apply --yes

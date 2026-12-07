@@ -114,11 +114,11 @@ Preferences live in `[bootstrap.settings.macos]`
 and `mise bootstrap` writes them in its defaults step:
 
 ```sh
-mise bootstrap --only macos-defaults   # apply preferences + reset catalog, restart changed apps
+mise bootstrap --only macos-defaults   # apply preferences + reset catalog
 mise run doctor:macos                  # check for drift
 ```
 
-Keys kept at their macOS default (`defaults delete`) and the app-restart map are in `global/conf.d/macos/reset.sh`,
+Keys kept at their macOS default (`defaults delete`) and the map from domain to app are in `global/conf.d/macos/reset.sh`,
 which the `pre-defaults` and `post-defaults` hooks apply through `~/.config/mise/libexec/macos-defaults`;
 settings with no `defaults` equivalent are documented in [`docs/macos-manual.md`](docs/macos-manual.md).
 A machine file also declares what mise can check but not set, such as FileVault, in `[bootstrap.settings.macos.expect]`,

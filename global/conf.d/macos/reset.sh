@@ -1,17 +1,19 @@
 # shellcheck shell=bash
-# ~/.config/mise/conf.d/macos/reset.sh — the keys kept at their macOS default, and the apps to restart.
+# ~/.config/mise/conf.d/macos/reset.sh — the keys kept at their macOS default, and the app each domain belongs to.
 #
 # This is data, read by ~/.config/mise/libexec/macos-defaults, which defines `defaults` before sourcing it:
-# `finish` deletes each listed key and restarts the apps whose domains changed,
+# `finish` deletes each listed key, then restarts Dock, Finder, or SystemUIServer
+# or asks you to reopen any other app whose domain changed,
 # and `check` fails while any listed key is set.
 # The `defaults delete` entries are synced from macos-defaults.com by `mise run generate:macos`.
 # Preferences we set live in [bootstrap.settings.macos] (global/config.macos.toml and config.<machine>.toml);
 # settings with no defaults equivalent are documented in docs/macos-manual.md.
 
 # --- Restart targets ---
-# Maps domains to the app that must be restarted when settings change.
+# Maps domains to the process that reads them only at launch.
 # Format: "domain:target" —
-# `finish` restarts only the targets whose domains changed.
+# `finish` restarts Dock, Finder, and SystemUIServer, which launchd relaunches,
+# and asks you to quit and reopen any other target that is running.
 # shellcheck disable=SC2034  # read by macos-defaults, which sources this file
 killall_targets=(
 	"com.apple.dock:Dock"

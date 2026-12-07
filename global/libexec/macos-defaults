@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#USAGE about "Keep the reset catalog's keys at their macOS default, and restart the apps whose preferences changed."
+#USAGE about "Keep the reset catalog's keys at their macOS default, and apply changed preferences to running apps."
 #USAGE arg "<command>" help="plan, finish, check, or list" {
 #USAGE   choices "plan" "finish" "check" "list"
 #USAGE }
@@ -7,7 +7,8 @@
 # mise sets preferences but can neither delete one nor restart an app,
 # so the config.macos.toml hooks run this around the defaults step:
 #   plan    (pre-defaults)   records the domains mise is about to write
-#   finish  (post-defaults)  deletes each catalog key, then restarts the apps mapped to every changed domain
+#   finish  (post-defaults)  deletes each catalog key, then, for every changed domain,
+#                            restarts the system process it maps to, or asks you to reopen the app
 #   check   (doctor)         fails while any catalog key is set
 #   list    (generate:macos) prints each catalog entry as "<domain><TAB><key>"
 # The catalog and the restart map are ~/.config/mise/conf.d/macos/reset.sh.
@@ -63,17 +64,29 @@ finish() {
 	}
 	read_catalog delete_key
 
-	# Restart each app mapped to a changed domain, once.
-	local restarted=" " entry target
+	# Act once on each target mapped to a changed domain.
+	# launchd relaunches a system process the moment it exits, so restarting one loses nothing.
+	# An app you quit stays quit and takes its unsaved work with it,
+	# so a running one is left for you to reopen.
+	local seen=" " entry target
 	for domain in "${changed[@]+"${changed[@]}"}"; do
 		for entry in "${killall_targets[@]}"; do
 			[[ "${entry%%:*}" == "$domain" ]] || continue
 			target="${entry#*:}"
-			[[ "$restarted" == *" ${target} "* ]] && continue
-			if killall "$target" 2>/dev/null; then
-				echo "  ↺ restarted $target"
-			fi
-			restarted+="${target} "
+			[[ "$seen" == *" ${target} "* ]] && continue
+			seen+="${target} "
+			case "$target" in
+			Dock | Finder | SystemUIServer)
+				if killall "$target" 2>/dev/null; then
+					echo "  ↺ restarted $target"
+				fi
+				;;
+			*)
+				if pgrep -xq "$target"; then
+					echo "  ⚠️  quit and reopen $target to apply its changed settings"
+				fi
+				;;
+			esac
 		done
 	done
 }

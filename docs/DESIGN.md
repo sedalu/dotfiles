@@ -262,7 +262,9 @@ macOS configuration is split by what mise can express:
 exactly the ones the step is about to write.
 `finish`, the `post-defaults` hook, deletes each catalog key that is set,
 adds its domain,
-and restarts only the apps mapped to the recorded domains.
+then restarts Dock, Finder, or SystemUIServer when a recorded domain maps to one, since launchd relaunches them,
+and asks you to quit and reopen any other mapped app that is running,
+since a quit app stays quit and loses its unsaved work.
 `install:macos` runs the same three commands, and `doctor:macos` gates on `status --missing`,
 then on `macos-defaults check`, which the `[doctor.checks.macos-reset]` entry also runs.
 The catalog has no per-machine sidecar: a machine's own keys go in its `[bootstrap.settings.macos]`.

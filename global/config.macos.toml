@@ -37,10 +37,10 @@ cask = "setshot"
 
 # macOS preferences, written by the defaults step of `mise bootstrap`.
 # A machine's own preferences go in its config.<machine>.toml.
-# mise can neither keep a key at its macOS default nor restart an app,
+# mise can neither keep a key at its macOS default nor restart a process,
 # so the hooks below run ~/.config/mise/libexec/macos-defaults around the step:
 # `plan` records the domains about to change,
-# and `finish` deletes the keys listed in ~/.config/mise/conf.d/macos/reset.sh and restarts the apps those domains map to.
+# and `finish` deletes the keys listed in ~/.config/mise/conf.d/macos/reset.sh and restarts Dock, Finder, or SystemUIServer, or asks you to reopen another app those domains map to.
 [bootstrap.settings.macos.defaults."com.apple.dock"]
 # Dock position.
 # https://macos-defaults.com/dock/orientation.html
