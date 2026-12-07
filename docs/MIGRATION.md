@@ -166,7 +166,7 @@ Split into three pull requests if it reviews better.
   and leaving to the apply a key SetShot's `settings-kb.json`, bundled in the app, flags as noise.
 - The launchd agent and the systemd timer in `conf.d/dotfiles/mise.secrets.toml`,
   which loads only in the `secrets` environment, so the agent stays off until a machine adds it.
-  The apply is the task's `--apply` flag, which neither passes until step 2 below.
+  The apply is the task's `--apply` flag, which both pass from step 2 below.
 - `sync.json`, which records the open pull request, its pushed commit, and what it captured, so a later run can settle it;
   notifications; the `dotfiles:sync` doctor check.
 - Two fixes from Phase 6's verification:
