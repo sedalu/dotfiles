@@ -3,6 +3,9 @@
 # a project's mise [env] overrides it.
 # `go` reads this file natively in every context (interactive or not, mise or not),
 # which a mise [env] block — scoped to mise-activated shells only — would miss.
+# The template falls back to the XDG defaults, which ~/.config/shell/env.sh also sets,
+# so it renders the same where env.sh has not run:
+# a fresh machine's first bootstrap, which deploys env.sh, or a launchd job.
 [dotfiles."~/.config/go/env"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
 source = "env.tmpl"
 mode = "template"
