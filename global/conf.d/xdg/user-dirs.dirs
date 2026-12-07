@@ -7,3 +7,5 @@ XDG_MUSIC_DIR="$HOME/Music"
 XDG_PICTURES_DIR="$HOME/Pictures"
 XDG_VIDEOS_DIR="$HOME/Movies"
 XDG_PROJECTS_DIR="$HOME/Projects"
+# dotfiles sync test, step 2
+# dotfiles sync test, step 3
