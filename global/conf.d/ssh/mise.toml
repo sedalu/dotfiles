@@ -1,3 +1,22 @@
-[dotfiles."~/.ssh/config"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
+# ~/.ssh holds this machine's private key, so only its owner may open it.
+[bootstrap.directories."~/.ssh"]
+mode = "0700"
+
+# Each machine signs and logs in with its own key, which never leaves it.
+# It has no passphrase, as install:ssh made it, so the hook never waits for input.
+[bootstrap.hooks.post-dotfiles]
+description = "Generate this machine's SSH key if it has none"
+run = 'test -e ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "$(id -un)@$(hostname -s)"'
+
+# Our options for every host, kept in a marked block of ~/.ssh/config;
+# whatever another tool adds outside the block stays.
+# mise's [bootstrap.ssh.config] writes only HostName, User, Port, IdentityAgent, IdentityFile, and IdentitiesOnly,
+# and this block needs the agent, keepalive, and connection-sharing options too,
+# so it is a dotfile block edit instead.
+[dotfiles."~/.ssh/config/client"]
 source = "config"
+template = "tera"
+
+# A block edit cannot set a mode, so this entry keeps the file private.
+[dotfiles."~/.ssh/config"]
 permissions = "0600"

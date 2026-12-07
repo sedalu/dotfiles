@@ -2,7 +2,7 @@
 # Ask before a command bypasses the hk pipeline.
 #
 # Two bypasses exist:
-#   HK=0        — the gate every `hook` entry in git/config tests (`test "${HK:-1}" = "0"`)
+#   HK=0        — the gate every `hook` entry in ~/.config/git/config tests (`test "${HK:-1}" = "0"`)
 #   --no-verify — git's own, which skips the hook before hk is reached
 #
 # Bypassing is for a broken hook, not a failing or a slow check,

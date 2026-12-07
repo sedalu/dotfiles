@@ -291,18 +291,20 @@ A module's copy group excludes `/mise*.toml`, so its own declarations stay out o
 
 ### Declared Files
 
-| Target                                                                                            | Method                                    |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory                |
-| `~/.claude/`                                                                                      | the `claude` copy group                   |
-| `~/.claude/settings.json`                                                                         | a merge edit in that group: only our keys |
-| `~/.config/gh/config.yml`                                                                         | a merge edit: only our keys               |
-| `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml`               | a copy each                               |
-| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`, and the rest of the `bash` and `zsh` modules         | a copy each                               |
-| `~/.config/shell/os.sh`                                                                           | a copy from the OS layer                  |
-| Legacy paths a relocated tool or shell used to write, such as `~/.lesshst`                        | `absent`                                  |
-| `~/.ssh/config`                                                                                   | a copy, `0600`                            |
-| `~/.config/go/env`                                                                                | a template of `conf.d/go/env.tmpl`        |
+| Target                                                                                            | Method                                               |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `~/.config/<app>/` for `bat`, `bin`, `dlv`, `ghostty`, `git`, `glow`, `helix`, `lazygit`, `shell` | a copy group per directory                           |
+| `~/.claude/`                                                                                      | the `claude` copy group                              |
+| `~/.claude/settings.json`                                                                         | a merge edit in that group: only our keys            |
+| `~/.config/gh/config.yml`                                                                         | a merge edit: only our keys                          |
+| `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml`               | a copy each                                          |
+| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`, and the rest of the `bash` and `zsh` modules         | a copy each                                          |
+| `~/.config/shell/os.sh`                                                                           | a copy from the OS layer                             |
+| Legacy paths a relocated tool or shell used to write, such as `~/.lesshst`                        | `absent`                                             |
+| `~/.config/git/config`                                                                            | seeded empty; our keys in `[bootstrap.settings.git]` |
+| `~/.gitconfig`                                                                                    | `absent`                                             |
+| `~/.ssh/config`                                                                                   | a block edit, `0600`; `~/.ssh` is `0700`             |
+| `~/.config/go/env`                                                                                | a template of `conf.d/go/env.tmpl`                   |
 
 A group copies its directory under the target and records what it deployed,
 so `mise dot apply --prune` removes a file that leaves the directory,
@@ -524,7 +526,7 @@ so the robust form is the `SCRIPTDIR` token, which shellcheck expands to each sc
 
 ### Git Hooks
 
-The global git config, `~/.config/git/config`, deployed from the git module, holds exactly the keys `hk install --global` writes,
+The global git config, `~/.config/git/config`, holds exactly the keys `hk install --global` writes, declared in the git module's `[bootstrap.settings.git]`,
 for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg`,
 each running `~/.local/bin/mise x hk -- hk run <event> --from-hook`,
 gated on `${HK:-1}` (export `HK=0` to bypass).

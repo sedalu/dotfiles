@@ -138,7 +138,7 @@ mise run lint:all   # lint the whole tree
 mise run check      # every check CI runs, drift from the standards included
 ```
 
-Git hooks delegate to hk through the global git config, `~/.config/git/config`, which the git module deploys:
+Git hooks delegate to hk through the global git config, `~/.config/git/config`, whose keys the git module declares in `[bootstrap.settings.git]`:
 `pre-commit` formats and lints staged files, and `pre-push` runs the secret scan.
 No hook fires on clone, checkout, merge, or rewrite.
 Export `HK=0` to bypass a hook.

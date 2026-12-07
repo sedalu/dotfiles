@@ -144,7 +144,7 @@ Run the pipeline through its tasks, never `hk` directly:
 `lint:pr` and `fix:pr` the diff against the default branch.
 `check` runs every check CI runs.
 Git hooks are the keys `hk install --global` writes, in the global git config `~/.config/git/config`,
-which the git module deploys from `global/conf.d/git/config`,
+which the git module declares in `[bootstrap.settings.git]` in `global/conf.d/git/mise.toml`,
 for `commit-msg`, `pre-commit`, `pre-push`, and `prepare-commit-msg` only:
 never add one that fires on clone, checkout, merge, or rewrite,
 since hk runs whatever `hk.pkl` the repo carries, unasked.

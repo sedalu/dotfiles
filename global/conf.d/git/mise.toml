@@ -1,3 +1,5 @@
+# ~/.config/git: the files git reads but never writes.
+# The global config itself is declared below, key by key, rather than deployed.
 [dotfile_groups.git]
 target = "~/.config/git"
 mode = "copy"
@@ -5,3 +7,96 @@ exclude = ["/mise*.toml"]
 
 [bootstrap.packages]
 git = "latest"
+
+# Our keys in the global git config, set one by one with `git config --global`;
+# every other key in the file is left alone.
+# Every machine shares the identity, and each signs with its own ~/.ssh/id_ed25519.
+[bootstrap.settings.git.user]
+name = "Seth Lumnah"
+email = "seth.lumnah@boldlygo.dev"
+signingkey = "~/.ssh/id_ed25519.pub"
+
+[bootstrap.settings.git.gpg]
+format = "ssh"
+ssh.allowedSignersFile = "~/.config/git/allowed_signers"
+
+[bootstrap.settings.git.commit]
+gpgSign = true
+
+[bootstrap.settings.git.tag]
+gpgSign = true
+
+[bootstrap.settings.git.filter.lfs]
+process = "git-lfs filter-process"
+required = true
+clean = "git-lfs clean -- %f"
+smudge = "git-lfs smudge -- %f"
+
+[bootstrap.settings.git.init]
+defaultBranch = "main"
+
+[bootstrap.settings.git.core]
+pager = "delta"
+
+[bootstrap.settings.git.interactive]
+diffFilter = "delta --color-only"
+
+[bootstrap.settings.git.delta]
+navigate = true
+side-by-side = false
+dark = true
+syntax-theme = "Dracula"
+line-numbers = true
+hunk-header-style = "syntax"
+minus-style = "syntax #45213b"
+minus-emph-style = "syntax #7d2e4a"
+plus-style = "syntax #1f3a36"
+plus-emph-style = "syntax #2d5a52"
+line-numbers-minus-style = "#f38ba8"
+line-numbers-plus-style = "#a6e3a1"
+line-numbers-zero-style = "#6c7086"
+
+[bootstrap.settings.git.merge]
+conflictStyle = "zdiff3"
+
+[bootstrap.settings.git.diff]
+colorMoved = "default"
+
+[bootstrap.settings.git.alias]
+co = "checkout"
+br = "branch"
+st = "status"
+lg = "log --oneline --graph --decorate"
+unstage = "reset HEAD --"
+amend = "commit --amend --no-edit"
+
+# The keys `hk install --global` writes, with HK_MISE=1 and mise at ~/.local/bin/mise,
+# declared here so the health check sees them and none is unowned.
+# Only these four events: never a hook that fires on clone, checkout, merge, or rewrite,
+# since hk runs whatever hk.pkl a repository carries.
+# git passes a config-based hook its arguments itself, so the command never forwards "$@".
+[bootstrap.settings.git.hook.hk-commit-msg]
+command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run commit-msg --from-hook'
+event = ["commit-msg"]
+
+[bootstrap.settings.git.hook.hk-pre-commit]
+command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run pre-commit --from-hook --staged'
+event = ["pre-commit"]
+
+[bootstrap.settings.git.hook.hk-pre-push]
+command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run pre-push --from-hook'
+event = ["pre-push"]
+
+[bootstrap.settings.git.hook.hk-prepare-commit-msg]
+command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run prepare-commit-msg --from-hook'
+event = ["prepare-commit-msg"]
+
+# Git writes `git config --global` to ~/.gitconfig unless only ~/.config/git/config exists,
+# so the XDG file is seeded empty before the settings step and ~/.gitconfig is kept absent.
+# Once it exists, the file is git's: other tools, such as `gh auth setup-git`, add their own keys.
+[dotfiles."~/.config/git/config"]
+content = ""
+create_if_missing = true
+
+[dotfiles."~/.gitconfig"]
+mode = "absent"
