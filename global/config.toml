@@ -22,17 +22,16 @@ credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 default_mode = "copy"
 root = "{{ mise_config_dir }}/conf.d"
 
-# Machine-global system packages (shared libs and bootstrap tools),
-# poured by mise's built-in Homebrew bottle installer — no `brew` required.
-# Install with `mise bootstrap packages install`; see `install:mise:system-packages`.
-# Per-OS packages (incl. the mas CLI) live in config.macos.toml;
-# per-machine packages in config.<machine>.toml (both auto-loaded — see miserc.toml).
+# Packages a mise backend does not supply: shells, git, and shared libraries.
+# A key with no manager prefix installs through the distribution's manager on Linux
+# and Homebrew on macOS, so it serves both systems from this file.
+# OS packages live in config.<os>.toml, machine packages in config.<machine>.toml,
+# and an app's packages in its module.
 [bootstrap.packages]
-"brew:bash" = "latest"
-"brew:git" = "latest"
-"brew:zsh" = "latest"
-"brew:openssl@4" = "latest"  # linked by Rust crates (openssl-sys) built from source
-"brew:pkgconf" = "latest"  # helps compilers locate openssl and other libs when building from source
+# Linked by Rust crates (openssl-sys) built from source.
+"openssl@4" = { names = { apt = "libssl-dev", dnf = "openssl-devel" } }
+# Helps compilers find openssl and other libraries when building from source.
+pkgconf = "latest"
 
 # Scalar macOS `defaults write` preferences,
 # applied by `mise bootstrap macos-defaults apply` (wired into `install:macos`).
@@ -98,8 +97,6 @@ llt = "eza --all --icons=always --group-directories-first --git --long --tree --
 # github
 "github:dandavison/delta" = "latest"
 "github:Feel-ix-343/markdown-oxide" = "latest"
-"github:jesseduffield/lazygit" = "latest"
-"github:noworrieseh/macdisp" = "latest"
 "github:rtk-ai/rtk" = "latest"
 "github:Wilfred/difftastic" = "latest"
 # cargo
@@ -115,15 +112,11 @@ llt = "eza --all --icons=always --group-directories-first --git --long --tree --
 "npm:vscode-langservers-extracted" = "latest"
 # bare
 cargo-binstall = "latest"
-claude = "latest"
 docker-compose = "latest"
 eza = "latest"
-fnox = "latest"
-go = "latest"
 gofumpt = "latest"
 golangci-lint-langserver = "latest"
 gum = "latest"
-helix = "latest"
 jq = "latest"
 node = "latest"
 prettier = "latest"
@@ -135,8 +128,6 @@ tokei = "latest"
 usage = "latest"
 uv = "latest"
 zoxide = "latest"
-glow = "latest"
-gh = "latest"
 age = "latest"
 hk = "latest"
 pitchfork = "latest"
@@ -155,14 +146,6 @@ yamlfmt = "latest"
 [tools."aqua:owenlamont/ryl"]
 version = "latest"
 postinstall = "~/.config/mise/libexec/completions --tool ryl --generate-completions {}"
-
-[tools."go:github.com/go-delve/delve/cmd/dlv"]
-version = "latest"
-postinstall = "~/.config/mise/libexec/completions --tool dlv completion {}"
-
-[tools.bat]
-version = "latest"
-postinstall = "~/.config/mise/libexec/completions --completion {}"
 
 [tools.fd]
 version = "latest"
@@ -192,10 +175,6 @@ postinstall = "~/.config/mise/libexec/completions --tool rg --generate complete-
 version = "latest"
 postinstall = "~/.config/mise/libexec/completions completions {}"
 
-[tools.starship]
-version = "latest"
-postinstall = "~/.config/mise/libexec/completions completions {}"
-
 [tools.tombi]
 version = "latest"
 postinstall = "~/.config/mise/libexec/completions completion {}"
@@ -207,6 +186,11 @@ postinstall = "~/.config/mise/libexec/completions --generate complete-{}"
 [tools.yq]
 version = "latest"
 postinstall = "~/.config/mise/libexec/completions completion {}"
+
+# A tool's postinstall writes its completions outside its install directory,
+# so they go when its last version does.
+[hooks]
+postuninstall = "~/.config/mise/libexec/completions --prune"
 
 [env]
 # Wrappers that fix up a tool's behavior before handing off to the real binary.

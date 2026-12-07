@@ -1,11 +1,14 @@
-# Per-machine packages for caladan, loaded as the machine layer (see miserc.toml).
-# Add non-GUI per-machine packages here as "brew:<formula>" / "apt:<pkg>" / etc.
+# caladan's own packages.
 [bootstrap.packages]
 "brew-cask:obsidian" = "latest"
-"brew-cask:steam" = "latest"
 "mas:1480779512" = "latest"  # Banktivity: Budget & Finances
 "mas:6744373452" = "latest"  # Sid Meier's Civilization VII
 "mas:1198176727" = "latest"  # Controller for HomeKit
+
+# A GUI app whose cask installs only the app is a macos-app entry,
+# which never writes to the Homebrew prefix.
+[bootstrap.packages."macos-app:steam"]
+cask = "steam"
 
 # Per-machine scalar macOS preferences for caladan,
 # unioned with the base [bootstrap.macos.defaults] in config.toml through the machine layer.

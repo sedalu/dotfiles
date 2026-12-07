@@ -1,16 +1,5 @@
-# ~/.zshenv is the one zsh file in $HOME: it sets ZDOTDIR to ~/.config/zsh.
-# A zsh that inherits ZDOTDIR reads $ZDOTDIR/.zshenv instead, so the same file deploys there too.
-[dotfiles]
-"~/.zshenv" = "zshenv"
-"~/.config/zsh/.zshenv" = "zshenv"
-"~/.config/zsh/.zprofile" = "zprofile"
-"~/.config/zsh/.zshrc" = "zshrc"
-
-# The paths zsh writes without HISTFILE and `compinit -d`.
-"~/.zsh_history" = { mode = "absent" }
-"~/.config/zsh/.zsh_history" = { mode = "absent" }
-"~/.zcompdump" = { mode = "absent" }
-"~/.config/zsh/.zcompdump" = { mode = "absent" }
+[bootstrap.packages]
+zsh = "latest"
 
 # Plugins clone once and update with `mise bootstrap repos update`;
 # an unreachable one fails only itself.
@@ -33,3 +22,17 @@ optional = true
 [bootstrap.repos."{{ xdg_data_home }}/zsh/plugins/zsh-history-substring-search"]
 url = "https://github.com/zsh-users/zsh-history-substring-search.git"
 optional = true
+
+# ~/.zshenv is the one zsh file in $HOME: it sets ZDOTDIR to ~/.config/zsh.
+# A zsh that inherits ZDOTDIR reads $ZDOTDIR/.zshenv instead, so the same file deploys there too.
+[dotfiles]
+"~/.zshenv" = "zshenv"
+"~/.config/zsh/.zshenv" = "zshenv"
+"~/.config/zsh/.zprofile" = "zprofile"
+"~/.config/zsh/.zshrc" = "zshrc"
+
+# The paths zsh writes without HISTFILE and `compinit -d`.
+"~/.zsh_history" = { mode = "absent" }
+"~/.config/zsh/.zsh_history" = { mode = "absent" }
+"~/.zcompdump" = { mode = "absent" }
+"~/.config/zsh/.zcompdump" = { mode = "absent" }

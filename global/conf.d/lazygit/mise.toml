@@ -2,3 +2,6 @@
 target = "~/.config/lazygit"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[tools]
+"github:jesseduffield/lazygit" = "latest"

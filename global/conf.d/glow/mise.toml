@@ -2,3 +2,6 @@
 target = "~/.config/glow"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[tools]
+glow = "latest"

@@ -2,3 +2,6 @@
 target = "~/.config/helix"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[tools]
+helix = "latest"

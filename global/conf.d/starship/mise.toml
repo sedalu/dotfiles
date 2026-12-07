@@ -1,2 +1,6 @@
 [dotfiles]
 "~/.config/starship.toml" = "starship.toml"
+
+[tools.starship]
+version = "latest"
+postinstall = "~/.config/mise/libexec/completions completions {}"

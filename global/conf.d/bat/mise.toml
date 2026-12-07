@@ -2,3 +2,7 @@
 target = "~/.config/bat"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[tools.bat]
+version = "latest"
+postinstall = "~/.config/mise/libexec/completions --completion {}"

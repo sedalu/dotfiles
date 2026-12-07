@@ -1,3 +1,6 @@
+[bootstrap.packages]
+bash = "latest"
+
 # bash has no relocation, so its two startup files stay in $HOME;
 # non-interactive bash reads ~/.config/bash/env through BASH_ENV.
 [dotfiles]

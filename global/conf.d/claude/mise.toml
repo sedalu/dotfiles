@@ -8,3 +8,6 @@ exclude = ["/mise*.toml"]
 
 [dotfile_groups.claude.entries."~/.claude/settings.json/ours"]
 merge = true
+
+[tools]
+claude = "latest"

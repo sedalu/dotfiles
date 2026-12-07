@@ -2,3 +2,7 @@
 target = "~/.config/dlv"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[tools."go:github.com/go-delve/delve/cmd/dlv"]
+version = "latest"
+postinstall = "~/.config/mise/libexec/completions --tool dlv completion {}"

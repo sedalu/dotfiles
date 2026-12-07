@@ -150,8 +150,8 @@ Avoids subprocess overhead on every shell start.
 | Homebrew prefix      | `/opt/homebrew` (Apple Silicon)                                 | `/home/linuxbrew/.linuxbrew`   |
 | Hostname retrieval   | `scutil --get LocalHostName`                                    | `hostname`                     |
 | Machine name setting | `scutil --set` (3 names: Computer, Local, Hostname)             | `hostnamectl set-hostname`     |
-| App installation     | `libexec/install-app` (DMG → `~/Applications`)                  | N/A                            |
-| Font installation    | `libexec/install-fonts` (→ `~/Library/Fonts`)                   | N/A                            |
+| App installation     | `macos-app:` or `brew-cask:` entries (→ `/Applications`)        | N/A                            |
+| Font installation    | `brew-cask:font-*` entries (→ `~/Library/Fonts`)                | N/A                            |
 | ACL handling         | Strips deny-delete ACLs before replacing dirs                   | N/A                            |
 | App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]`             | Skipped (manager unavailable)  |
 | System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet) |
@@ -192,7 +192,7 @@ which the `machine` task applies to the name it is given:
 Example: `My-MacBook Pro (2)` → `my-macbook-pro-2`
 
 Example: `config.caladan.toml` adds `~/Downloads` → iCloud Drive Downloads to `[dotfiles]`,
-the Obsidian and Steam GUI apps to `[tools]` (installed from their DMGs via the `install-app` hook),
+the Obsidian and Steam GUI apps to `[bootstrap.packages]`,
 and caladan's scalar preferences (24-hour clock, menu-bar clock options, …) to `[bootstrap.macos.defaults]`.
 
 ## 6. Shell-Specific Variations

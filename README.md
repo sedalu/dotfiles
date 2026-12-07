@@ -75,28 +75,32 @@ regenerate it with `mise run generate:tasks`.
 
 ## Adding Packages
 
-For CLI tools and runtimes, prefer `global/config.toml`:
+For CLI tools and runtimes, prefer `global/config.toml`,
+the file `mise use --global` writes to:
 
 ```sh
 mise use --global <tool>
 ```
 
-For shared system libraries and build dependencies (e.g. `openssl@4`, `pkgconf`),
-use `[bootstrap.packages]` in `global/config.toml` — mise pours Homebrew bottles directly.
-macOS-only packages (including the `mas` CLI) go in `global/config.macos.toml`;
-per-machine packages in `global/config.<machine>.toml` (both auto-loaded — see `global/miserc.toml`):
+A tool that deploys files goes in its module, `global/conf.d/<app>/mise.toml`,
+and a macOS-only tool in `global/config.macos.toml`.
+Every version is `latest`.
+
+Shells, git, and shared libraries such as `openssl@4` and `pkgconf` are `[bootstrap.packages]` entries.
+A key with no manager prefix installs through the distribution's manager on Linux and Homebrew on macOS,
+so it goes in a base file:
+`global/config.toml`, or the app's module.
+macOS-only packages, including `brew:mas`, go in `global/config.macos.toml`,
+and per-machine packages in `global/config.<machine>.toml`:
 
 ```sh
-mise bootstrap packages install
+mise bootstrap packages apply
 ```
 
-GUI apps that ship a notarized `.app` in a DMG (e.g. Obsidian, Steam) install via mise —
-a `github:`/`http:` tool in `global/config.<machine>.toml` with the `install-app` hook
-(mounts the DMG, copies the `.app` to `~/Applications`).
-Homebrew casks install as `brew-cask:` entries in `[bootstrap.packages]`
-(macOS-only → `global/config.macos.toml`), poured by mise without the `brew` CLI:
-mise copies `.app` bundles with `ditto`
-and installs `pkg` casks via `sudo installer`.
+A GUI app is a `macos-app:` entry backed by its official cask, as Steam is,
+so mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
+mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
+only then is the app a `brew-cask:` entry, as Ghostty, Obsidian, cmux, and Tailscale are.
 
 Mac App Store apps are `mas:<adam-id>` entries in `[bootstrap.packages]`
 (universal → `global/config.macos.toml`, machine-specific → `config.<machine>.toml`),

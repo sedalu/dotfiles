@@ -2,3 +2,6 @@
 target = "~/.config/git"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+[bootstrap.packages]
+git = "latest"

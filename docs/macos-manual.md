@@ -76,5 +76,5 @@ Safari, Messages, Mail, cmux, FaceTime, Phone, Calendar, Contacts,
 Reminders, Notes, TV, Music, Numbers, Games, App Store,
 iPhone Mirroring, System Settings.
 
-cmux is pinned from `~/Applications/cmux.app`,
-where the `install-app` postinstall hook places it.
+cmux is pinned from `/Applications/cmux.app`,
+where its `brew-cask:cmux` entry installs it.

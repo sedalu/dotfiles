@@ -6,3 +6,6 @@
 [dotfiles."~/.config/go/env"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
 source = "env.tmpl"
 mode = "template"
+
+[tools]
+go = "latest"

@@ -1,13 +1,6 @@
-# macOS-only tools, loaded automatically via auto_env (see miserc.toml).
+# macOS-only tools.
 [tools]
-mas = "latest"  # Mac App Store CLI; drives the "mas:" entries below
-
-# cmux terminal — ships a notarized .app in a DMG,
-# moved to ~/Applications by the install-app hook.
-[tools."github:manaflow-ai/cmux"]
-version = "latest"
-postinstall = "~/.config/mise/libexec/install-app"
-platforms.macos-arm64.asset_pattern = "cmux-macos.dmg"
+"github:noworrieseh/macdisp" = "latest"
 
 # Apple container — Linux containers in per-container VMs.
 # The container-service hook moves a running system service onto the new version,
@@ -16,11 +9,17 @@ platforms.macos-arm64.asset_pattern = "cmux-macos.dmg"
 version = "latest"
 postinstall = "~/.config/mise/libexec/container-service && ~/.config/mise/libexec/completions --tool container --generate-completion-script {}"
 
-# macOS-only system packages, loaded automatically via auto_env (see miserc.toml).
-# mise pours Homebrew formulae directly into /opt/homebrew — no `brew` needed.
+# mise installs the Xcode Command Line Tools headlessly, before any package,
+# so a formula without a bottle can build.
+[bootstrap.macos]
+command_line_tools = true
+
+# macOS-only packages.
+# mise pours Homebrew formulae and casks itself, with no `brew` needed.
+# mas installs in this step, before the App Store entries that need it.
 [bootstrap.packages]
+"brew:mas" = "latest"
 "brew-cask:font-jetbrains-mono-nerd-font" = "latest"
-"brew-cask:ghostty" = "latest"
 "brew-cask:rex-app" = "latest"
 "brew-cask:tailscale-app" = "latest"
 "brew-cask:ungoogled-chromium" = "latest"

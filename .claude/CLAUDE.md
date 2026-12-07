@@ -34,32 +34,31 @@ When adding a new CLI tool or runtime:
 1. **Prefer mise** — add it using `mise use --global <tool>`.
    Perform a fuzzy search for native support using `mise search <tool>`.
    If not found, it may be supported using the github or gitlab backends, the http backend, or a language backend.
-   This includes many GUI apps and fonts.
-2. **System libraries / build deps** —
-   shared libraries and bootstrap tools (`openssl@4`, `pkgconf`, `bash`, `git`, `zsh`) go in `[bootstrap.packages]`.
-   Machine-global packages live in `global/config.toml`;
-   macOS-only packages in `global/config.macos.toml`;
-   per-machine packages in `global/config.<machine>.toml`
-   (loaded by `auto_env` and by the machine layer in the untracked `miserc.local.toml` — see `global/miserc.toml`).
-   mise pours Homebrew bottles directly (no `brew` needed);
-   install with `mise bootstrap packages install` (wired into `install:mise:system-packages`).
-3. **GUI casks** —
-   a Homebrew cask installs as a `brew-cask:` entry in `[bootstrap.packages]`
-   (macOS-only → `global/config.macos.toml`), poured by mise without the `brew` CLI:
-   mise copies `.app` bundles with `ditto` (preserving the code-signature seal),
-   installs `pkg` casks via `sudo installer -pkg`,
-   and links font casks straight into `~/Library/Fonts`.
-   `ghostty`, `tailscale-app`, and `font-jetbrains-mono-nerd-font` install this way
-   (the font route was broken in mise 2026.7.0 — `invalid font target '/$HOME/Library/Fonts/…'` —
-   fixed in 2026.7.1).
-   The Claude Code CLI is *not* one of these — it is a plain `[tools]` entry (`claude`),
-   unrelated to the retired Claude desktop cask.
-   A GUI app that ships a notarized `.app` in a DMG does *not* need a cask —
-   install it as a `github:` tool with the `install-app` hook (see below),
-   as cmux does in `config.macos.toml`.
    Prefer `github:` over `http:` — it resolves `latest` from the release list
    (`http:` cannot, so it strands the entry on a hardcoded version)
    and verifies artifact attestations and SLSA provenance.
+   A tool with no files goes in `global/config.toml`'s `[tools]`, where `mise use --global` writes it;
+   a tool that deploys files goes in its module, `global/conf.d/<app>/mise.toml`;
+   a macOS-only tool in `global/config.macos.toml`, or its module's `mise.macos.toml`.
+   Every version is `latest`.
+2. **System packages** —
+   shells, git, and shared libraries (`bash`, `git`, `zsh`, `openssl@4`, `pkgconf`) go in `[bootstrap.packages]`,
+   unprefixed, in a base file: `global/config.toml` or the app's module.
+   An unprefixed key installs through the distribution's manager on Linux and Homebrew on macOS;
+   a differently named package lists its name under `names`.
+   Never put a prefixed `brew:` entry in a base or Linux file:
+   on Linux it would create `/home/linuxbrew` with `sudo`.
+   macOS-only packages go in `global/config.macos.toml`,
+   per-machine packages in `global/config.<machine>.toml`.
+   mise pours Homebrew bottles itself (no `brew` needed).
+3. **GUI apps** —
+   a `macos-app:` entry backed by its official cask (`cask = "<token>"`), as Steam is:
+   mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
+   mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
+   only then is the app a `brew-cask:` entry, as `ghostty`, `obsidian`, `cmux`, and `tailscale-app` are.
+   Fonts are `brew-cask:font-*` entries, linked into `~/Library/Fonts` with no hook,
+   as the JetBrains Mono Nerd Font is.
+   The Claude Code CLI is *not* one of these — it is a plain `[tools]` entry (`claude`) in the claude module.
 4. **Mac App Store apps** —
    a `mas:<adam-id>` entry in `[bootstrap.packages]`
    (universal apps → `global/config.macos.toml`, machine-specific → `config.<machine>.toml`).
@@ -68,29 +67,13 @@ When adding a new CLI tool or runtime:
    but fail on a fresh machine —
    and record the app's name as a trailing comment, since the key itself is only digits.
    No version pins: the App Store only ever serves current.
-   The `mas` CLI backing these entries is a `[tools]` entry in `config.macos.toml`;
-   mise resolves it through the toolset rather than `PATH` (2026.7.16),
-   and `task.run_auto_install` installs it before `install:mise:system-packages` runs.
-   A bare `mise bootstrap` applies `[bootstrap.packages]` long before `[tools]`,
-   so always drive package installs through the task, not that command.
-
-Most tools live in `global/config.toml`.
+   The `mas` CLI is `brew:mas` in `config.macos.toml`,
+   so it installs in the packages step, before the `mas:` entries that need it.
 
 If the tool supports shell completions,
-add a `postinstall` hook in `global/config.toml` that calls `~/.config/mise/libexec/completions`
+give it a `postinstall` hook that calls `~/.config/mise/libexec/completions`
 to generate bash and zsh completions.
-
-If installing a macOS GUI app,
-add a `postinstall` hook in `global/config.toml` that calls `~/.config/mise/libexec/install-app`
-to move the .app to `~/Applications`.
-
-If installing a font available as a Homebrew cask,
-declare it as a `brew-cask:font-*` entry in `[bootstrap.packages]`
-(macOS-only → `global/config.macos.toml`) — mise links it into `~/Library/Fonts` itself, no hook needed.
-This is how the JetBrains Mono Nerd Font installs.
-For a font with no Homebrew cask,
-fall back to a `github:`/`http:` tool with a `postinstall` hook in `global/config.toml`
-that calls `~/.config/mise/libexec/install-fonts` to move the font files to the user's font store.
+The global `postuninstall` hook in `global/config.toml` removes them once the tool's last version is gone.
 
 ## Conventions
 

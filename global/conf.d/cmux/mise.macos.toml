@@ -4,3 +4,7 @@
 target = "~/.config/cmux"
 mode = "copy"
 exclude = ["/mise*.toml"]
+
+# The cask also links a command-line binary, which macos-app refuses.
+[bootstrap.packages]
+"brew-cask:cmux" = "latest"

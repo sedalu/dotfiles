@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-#USAGE about "Generate bash and zsh completions for a tool and write them to the XDG data directories."
+#USAGE about "Generate bash and zsh completions for a tool and write them to the XDG data directories, or remove those of uninstalled tools."
+#USAGE flag "--prune" help="Remove the completions of every tool with no installed version left (the postuninstall hook)"
 #USAGE flag "--tool <tool>" help="The tool name (default: $MISE_TOOL_NAME)"
 #USAGE flag "--version <version>" help="The tool version (default: $MISE_TOOL_VERSION)"
 #USAGE arg "[args]..." help="Completion command args, use {} as shell name placeholder (e.g. 'completions {}')"
@@ -13,9 +14,24 @@ tool=""
 version=""
 # Completion command args, with {} as the shell name placeholder.
 args=()
+# Remove the completions of uninstalled tools instead of generating any.
+prune="false"
+
+# Bash completion output directory.
+bash_dir="${XDG_DATA_HOME:-$HOME/.local/share}/bash/completions"
+# Zsh completion output directory.
+zsh_dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+# One file per completed command, holding the install directory of the mise tool that provides it,
+# such as ~/.local/state/completions/rg → ~/.local/share/mise/installs/ripgrep.
+# The command and the tool are named differently often enough that a postuninstall cannot derive one from the other.
+manifest_dir="${XDG_STATE_HOME:-$HOME/.local/state}/completions"
 
 while [[ $# -gt 0 ]]; do
 	case "$1" in
+	--prune)
+		prune="true"
+		shift
+		;;
 	--tool)
 		tool="${2:?--tool requires a value}"
 		shift 2
@@ -30,6 +46,31 @@ while [[ $# -gt 0 ]]; do
 		;;
 	esac
 done
+
+# --- prune ------------------------------
+
+# A tool's directory keeps symlinks such as `latest` and `15` beside its version directories,
+# so only a real directory counts as an installed version.
+# An upgrade installs the new version before it prunes the old one,
+# so its completions survive.
+if [[ "${prune}" == "true" ]]; then
+	shopt -s nullglob
+	for entry in "${manifest_dir}"/*; do
+		installs="$(<"${entry}")"
+		installed="false"
+		for version in "${installs}"/*; do
+			if [[ -d "${version}" && ! -L "${version}" ]]; then
+				installed="true"
+				break
+			fi
+		done
+		if [[ "${installed}" == "false" ]]; then
+			name="${entry##*/}"
+			rm -f "${bash_dir}/${name}" "${zsh_dir}/_${name}" "${entry}"
+		fi
+	done
+	exit 0
+fi
 
 # Resolve final values: CLI flag takes precedence over environment variable.
 tool="${tool:-${MISE_TOOL_NAME:-}}"
@@ -50,11 +91,6 @@ if [[ -z "${tool}" ]]; then
 	echo "🛑 Error: --tool or \$MISE_TOOL_NAME must be set" >&2
 	exit 1
 fi
-
-# Bash completion output directory.
-bash_dir="${XDG_DATA_HOME:-$HOME/.local/share}/bash/completions"
-# Zsh completion output directory.
-zsh_dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
 
 # --- install ----------------------------
 
@@ -94,4 +130,11 @@ fi
 if [[ "${failed}" -eq 1 ]]; then
 	echo "⚠️ Some completions failed to generate for ${tool}." >&2
 	exit 1
+fi
+
+# Record the tool that provides these completions, so --prune removes them with it.
+# Run by hand, outside a postinstall, there is no install path and nothing to record.
+if [[ -n "${MISE_TOOL_INSTALL_PATH:-}" ]]; then
+	mkdir -p "${manifest_dir}"
+	printf '%s\n' "${MISE_TOOL_INSTALL_PATH%/*}" >"${manifest_dir}/${tool}"
 fi
