@@ -5,12 +5,24 @@ and must be applied by hand.
 
 For comparison, the automatable layers are:
 
-- **Preferences** — scalar `defaults write` values,
-  in `[bootstrap.macos.defaults]`
-  (`global/config.toml` plus per-machine `global/config.<machine>.toml`),
-  applied by `mise run install:macos`.
-- **Reset-catalog** — keys tracked at their macOS default (`defaults delete`),
-  in `lib/dotfiles/macos-settings.sh`.
+- **Preferences** — `defaults write` values,
+  in `[bootstrap.settings.macos]`
+  (`global/config.macos.toml` plus per-machine `global/config.<machine>.toml`),
+  written by the defaults step of `mise bootstrap`.
+- **Reset catalog** — keys tracked at their macOS default (`defaults delete`),
+  in `global/conf.d/macos/reset.sh`,
+  deleted by the `post-defaults` hook.
+
+## Finding a setting's key
+
+SetShot (TidBITS), installed by `config.macos.toml` as a `macos-app` entry,
+snapshots the Mac's settings and compares two snapshots.
+Take a snapshot, change the setting in System Settings, and take another:
+the comparison names each changed setting,
+with its domain and key, its old and new values, and where it lives in System Settings.
+Record a `defaults` change in `[bootstrap.settings.macos]`;
+anything else goes in this file.
+SetShot only reads settings, and it does not track non-Apple apps.
 
 ## caladan
 

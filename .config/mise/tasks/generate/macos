@@ -11,7 +11,8 @@ fi
 # --- Config ---
 REPO_URL="https://github.com/yannbertrand/macos-defaults.git"
 CACHE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/macos-defaults"
-SETTINGS_FILE="$MISE_PROJECT_ROOT/lib/dotfiles/macos-settings.sh"
+# A project task edits this checkout's copy, which reaches ~/.config/mise/conf.d/macos/reset.sh by pull request.
+SETTINGS_FILE="$MISE_PROJECT_ROOT/global/conf.d/macos/reset.sh"
 
 # --- Clone or update ---
 if [[ -d "$CACHE_DIR/.git" ]]; then
@@ -23,13 +24,12 @@ else
 fi
 
 # --- Load tracked defaults ---
-# shellcheck source=SCRIPTDIR/../../../../lib/dotfiles/macos.sh
-source "$MISE_PROJECT_ROOT/lib/dotfiles/macos.sh"
-
+# This checkout's catalog, read through the script that applies it.
 _dw_domains=() _dw_keys=()
-while IFS= read -r file; do
-	macos_parse_defaults "$file"
-done < <(macos_settings_files)
+while IFS=$'\t' read -r domain key; do
+	_dw_domains+=("$domain")
+	_dw_keys+=("$key")
+done < <(MISE_CONFIG_DIR="$MISE_PROJECT_ROOT/global" "$MISE_PROJECT_ROOT/global/libexec/macos-defaults" list)
 
 # Build tracked set as "domain|key" array
 _tracked=()
@@ -37,7 +37,7 @@ for i in "${!_dw_domains[@]}"; do
 	_tracked+=("${_dw_domains[$i]}|${_dw_keys[$i]}")
 done
 
-# Also treat scalar preferences managed in [bootstrap.macos.defaults] as tracked,
+# Also treat preferences managed in [bootstrap.settings.macos] as tracked,
 # so the sync never re-adds a `defaults delete` for a key we actively write
 # (e.g. it must not add `defaults delete com.apple.dock tilesize`).
 # status fields are domain key desired current state;
@@ -45,7 +45,7 @@ done
 # which is acceptable since such keys don't collide with upstream delete pages.
 while read -r domain key; do
 	[[ -n "$domain" && -n "$key" ]] && _tracked+=("${domain}|${key}")
-done < <(mise bootstrap macos-defaults status 2>/dev/null | awk '{ print $1, $2 }')
+done < <(mise bootstrap macos defaults status 2>/dev/null | awk '{ print $1, $2 }')
 
 _in_set() {
 	local needle="$1"

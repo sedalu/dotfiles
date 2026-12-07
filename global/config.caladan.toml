@@ -5,20 +5,23 @@
 "mas:6744373452" = "latest"  # Sid Meier's Civilization VII
 "mas:1198176727" = "latest"  # Controller for HomeKit
 
-# A GUI app whose cask installs only the app is a macos-app entry,
-# which never writes to the Homebrew prefix.
-[bootstrap.packages."macos-app:steam"]
-cask = "steam"
+# caladan names itself; mise has no hostname support.
+[bootstrap.hooks]
+pre-packages = "~/.config/mise/libexec/hostname set caladan"
 
-# Per-machine scalar macOS preferences for caladan,
-# unioned with the base [bootstrap.macos.defaults] in config.toml through the machine layer.
+# State mise can read but not set: `mise bootstrap` fails, saying how to fix it by hand.
+[bootstrap.settings.macos.expect]
+filevault = true
+
+# caladan's own macOS preferences,
+# merged key by key with those in config.macos.toml.
 # Settings with no `defaults write` equivalent (Tips, Mail, Spotlight categories)
 # are documented in docs/macos-manual.md.
-[bootstrap.macos.defaults."io.tailscale.ipn.macsys"]
+[bootstrap.settings.macos.defaults."io.tailscale.ipn.macsys"]
 # Hide the Tailscale menu-bar app's Dock icon.
 HideDockIcon = true
 
-[bootstrap.macos.defaults.NSGlobalDomain]
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
 # Use 24-hour time system-wide.
 AppleICUForce24HourTime = true
 # Always show scrollbars (overrides the default "Automatic").
@@ -26,7 +29,7 @@ AppleShowScrollBars = "Always"
 # Finder sidebar icon size (1=small, 2=medium, 3=large).
 NSTableViewDefaultSizeMode = 1
 
-[bootstrap.macos.defaults."com.apple.menuextra.clock"]
+[bootstrap.settings.macos.defaults."com.apple.menuextra.clock"]
 # Show the date in the menu-bar clock.
 ShowDate = true
 # Hide the day of week.
@@ -38,17 +41,23 @@ FlashDateSeparators = true
 # Do not show seconds.
 ShowSeconds = false
 
-[bootstrap.macos.defaults."com.apple.Passwords"]
+[bootstrap.settings.macos.defaults."com.apple.Passwords"]
 # Show Passwords in the menu bar.
 EnableMenuBarExtra = true
 
-[bootstrap.macos.defaults."com.apple.Safari.SandboxBroker"]
+[bootstrap.settings.macos.defaults."com.apple.Safari.SandboxBroker"]
 # Enable the Develop menu in Safari.
 ShowDevelopMenu = true
 
-[bootstrap.macos.defaults."com.apple.assistant.support"]
+[bootstrap.settings.macos.defaults."com.apple.assistant.support"]
 # Disable "Help Apple Improve Search" (2 = opted out).
 "Search Queries Data Sharing Status" = 2
+
+# The pre-packages hook has no status of its own, so `mise doctor project` checks the name.
+[doctor.checks.hostname]
+description = "The OS hostname is caladan"
+run = "~/.config/mise/libexec/hostname check caladan"
+hint = "Run `mise bootstrap`."
 
 # Per-machine entries for caladan,
 # unioned with the base [dotfiles] in config.toml

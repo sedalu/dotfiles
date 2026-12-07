@@ -19,11 +19,11 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `global/`              | mise's global config (`~/.config/mise` links here): tools, packages, global tasks, wrappers (`bin/`)           |
 | `global/conf.d/<app>/` | One module per app: its files, and the `[dotfiles]` or `[dotfile_groups]` that deploy them, in its `mise.toml` |
 | `global/libexec/`      | Executables that hooks, wrappers, and tasks call, always as `~/.config/mise/libexec/…`                         |
-| `lib/`                 | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`)                                |
+| `lib/`                 | Shell helper libraries the project tasks source                                                                |
 | `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
 
 The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`), `cmux` (macOS only, `mise.macos.toml`),
-`dlv`, `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
+`dlv`, `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
 A module that deploys a whole directory is a copy group with `exclude = ["/mise*.toml"]`,
 so its own declarations stay out of the target.
 
@@ -52,7 +52,7 @@ When adding a new CLI tool or runtime:
    per-machine packages in `global/config.<machine>.toml`.
    mise pours Homebrew bottles itself (no `brew` needed).
 3. **GUI apps** —
-   a `macos-app:` entry backed by its official cask (`cask = "<token>"`), as Steam is:
+   a `macos-app:` entry backed by its official cask (`cask = "<token>"`), as SetShot is:
    mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
    mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
    only then is the app a `brew-cask:` entry, as `ghostty`, `obsidian`, `cmux`, and `tailscale-app` are.
@@ -85,22 +85,27 @@ The global `postuninstall` hook in `global/config.toml` removes them once the to
   and checked by `doctor:dotfiles` (`mise dotfiles status --missing`).
   Copy is the default mode; an app directory is a copy group,
   and a file the app also writes is a merge edit that owns only our keys.
-- **macOS defaults** — scalar `defaults write` preferences go in `[bootstrap.macos.defaults]`
-  (`global/config.toml`, per-machine in `config.<machine>.toml`).
+- **macOS defaults** — preferences go in `[bootstrap.settings.macos]`
+  (`global/config.macos.toml`, per-machine in `config.<machine>.toml`),
+  written by the defaults step of `mise bootstrap`.
   Keys you want kept at the macOS default (`defaults delete`)
-  and the `killall_targets` restart map stay in `lib/dotfiles/macos-settings.sh`;
+  and the `killall_targets` restart map are in `global/conf.d/macos/reset.sh`,
+  which `~/.config/mise/libexec/macos-defaults` applies from the `pre-defaults` and `post-defaults` hooks;
   settings with no `defaults` equivalent are documented in `docs/macos-manual.md`.
   mise can't express absent keys or app restarts,
   so those never go in the TOML.
   Arrays and dictionaries it can express,
   and it converts them recursively;
   binary plist blobs (the Dock's `persistent-apps`) it still cannot.
-- **Login shell** — declared in `[bootstrap.user].login_shell`
-  (`global/config.macos.toml`; Homebrew zsh, macOS-only since the path is arch-specific).
+- **Login shell** — declared in `[bootstrap.user].login_shell` in `global/config.toml`
+  as the bare name `zsh`, which mise resolves to Homebrew's zsh on macOS and the distribution's on Linux.
   Applied by `install:login-shell`
   (`mise bootstrap user apply`: registers it in `/etc/shells` via a one-time sudo, then `chsh`)
   and checked by `doctor:login-shell` (`status --missing`).
   Both skip when no `[bootstrap.user]` entry loads.
+- **Host state** — a machine file names itself with a `pre-packages` hook running `~/.config/mise/libexec/hostname set <machine>`,
+  paired with a `[doctor.checks.hostname]` entry running `hostname check <machine>`,
+  and declares what mise can check but not set (FileVault) in `[bootstrap.settings.macos.expect]`.
 - **Commit messages** — conventional commits: `type(scope): description`
   (e.g., `feat(mise): add ripgrep`, `fix(zsh): override HISTFILE`).
 - **Shell config split** — three modules.

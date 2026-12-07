@@ -29,10 +29,64 @@ command_line_tools = true
 "mas:361309726" = "latest"  # Pages
 "mas:361304891" = "latest"  # Numbers
 
-# Login shell for this account, converged by `mise bootstrap user apply`
-# (wired into install:login-shell; checked by doctor:login-shell).
-# Homebrew zsh rather than the system /bin/zsh — the newer build installed via [bootstrap.packages].
-# `apply` registers it in /etc/shells (one-time sudo) then chsh's this account.
-# macOS-only: the path is Homebrew-arm-specific.
-[bootstrap.user]
-login_shell = "/opt/homebrew/bin/zsh"
+# SetShot (TidBITS) snapshots macOS settings and explains what changed between two snapshots,
+# for finding the domain and key a System Settings change writes.
+# Its cask installs only the app, so it is a macos-app entry.
+[bootstrap.packages."macos-app:setshot"]
+cask = "setshot"
+
+# macOS preferences, written by the defaults step of `mise bootstrap`.
+# A machine's own preferences go in its config.<machine>.toml.
+# mise can neither keep a key at its macOS default nor restart an app,
+# so the hooks below run ~/.config/mise/libexec/macos-defaults around the step:
+# `plan` records the domains about to change,
+# and `finish` deletes the keys listed in ~/.config/mise/conf.d/macos/reset.sh and restarts the apps those domains map to.
+[bootstrap.settings.macos.defaults."com.apple.dock"]
+# Dock position.
+# https://macos-defaults.com/dock/orientation.html
+orientation = "bottom"
+# Icon size of Dock items, in pixels.
+# https://macos-defaults.com/dock/tilesize.html
+tilesize = 36
+# Autohide the Dock (toggle with ⌥⌘d).
+# https://macos-defaults.com/dock/autohide.html
+autohide = true
+# Dock open/close animation time (0 = instant).
+# https://macos-defaults.com/dock/autohide-time-modifier.html
+autohide-time-modifier = 0.0
+# Dock open delay (0 = none).
+# https://macos-defaults.com/dock/autohide-delay.html
+autohide-delay = 0.0
+
+[bootstrap.settings.macos.defaults."com.apple.finder"]
+# View style: clmv=column, icnv=icon, Nlsv=list, Flwv=gallery.
+# https://macos-defaults.com/finder/fxpreferredviewstyle.html
+FXPreferredViewStyle = "clmv"
+# https://macos-defaults.com/desktop/showexternalharddrivesondesktop.html
+ShowExternalHardDrivesOnDesktop = true
+# https://macos-defaults.com/desktop/showharddrivesondesktop.html
+ShowHardDrivesOnDesktop = false
+# https://macos-defaults.com/desktop/showremovablemediaondesktop.html
+ShowRemovableMediaOnDesktop = true
+
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
+# Disable the window minimize-on-double-click gesture.
+AppleMiniaturizeOnDoubleClick = false
+# Add a period when you type a double-space.
+# https://macos-defaults.com/keyboard/applekeyboardaddperiodwithdoublespace.html
+NSAutomaticPeriodSubstitutionEnabled = true
+# Spring-loading delay for folders, in seconds.
+"com.apple.springing.delay" = 0.5
+# Use F1–F12 as standard function keys.
+# https://macos-defaults.com/keyboard/applekeyboardfnstate.html
+"com.apple.keyboard.fnState" = true
+
+[bootstrap.hooks]
+pre-defaults = "~/.config/mise/libexec/macos-defaults plan"
+post-defaults = "~/.config/mise/libexec/macos-defaults finish"
+
+# The hooks have no status of their own, so `mise doctor project` checks the reset catalog.
+[doctor.checks.macos-reset]
+description = "Every key in ~/.config/mise/conf.d/macos/reset.sh is at its macOS default"
+run = "~/.config/mise/libexec/macos-defaults check"
+hint = "Run `mise bootstrap`."

@@ -16,19 +16,19 @@ Diffing two such snapshots shows exactly what changed — including system setti
 The dotfiles track macOS settings in three layers.
 Pick the layer by what *kind* of value it is, not by which file looks closest.
 
-| Layer         | Holds                                                | Location                                                                                            |
-| ------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Preferences   | Scalar values (string, bool, int, float)             | `[bootstrap.macos.defaults]` in `global/config.toml`; per-machine in `global/config.<machine>.toml` |
-| Reset-catalog | Keys kept at their macOS default (`defaults delete`) | `lib/dotfiles/macos-settings.sh`                                                                    |
-| Manual        | Anything with no `defaults write` form               | `docs/macos-manual.md`                                                                              |
+| Layer         | Holds                                                | Location                                                                                                           |
+| ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Preferences   | Scalar values (string, bool, int, float)             | `[bootstrap.settings.macos.defaults]` in `global/config.macos.toml`; per-machine in `global/config.<machine>.toml` |
+| Reset-catalog | Keys kept at their macOS default (`defaults delete`) | `global/conf.d/macos/reset.sh`                                                                                     |
+| Manual        | Anything with no `defaults write` form               | `docs/macos-manual.md`                                                                                             |
 
-Applied by `mise run install:macos`, checked by `mise run doctor:macos`.
+Applied by `mise bootstrap` (or `mise run install:macos`), checked by `mise run doctor:macos`.
 
 Two rules that override the obvious guess:
 
-- **`lib/dotfiles/macos-settings.sh` is generated.** `mise run generate:macos` syncs it from macos-defaults.com.
-  Never hand-add a `defaults write` line to it — a capture belongs in `[bootstrap.macos.defaults]` instead.
-- **`lib/dotfiles/macos-settings.<machine>.sh` does not exist.**
+- **`global/conf.d/macos/reset.sh` is generated.** `mise run generate:macos` syncs it from macos-defaults.com.
+  Never hand-add a `defaults write` line to it — a capture belongs in `[bootstrap.settings.macos.defaults]` instead.
+- **`global/conf.d/macos/reset.<machine>.sh` does not exist.**
   Machine-specific values are TOML, in `global/config.<machine>.toml` (`caladan` on this machine),
   unioned with the base config through the machine layer that `miserc.local.toml` selects.
 
@@ -142,8 +142,8 @@ If there are more than 10 changes, present one domain at a time.
 
 For each domain's changes, ask the user to choose one of:
 
-1. **Track globally** → `[bootstrap.macos.defaults]` in `global/config.toml`
-2. **Track as machine-specific** → `[bootstrap.macos.defaults]` in `global/config.<machine>.toml`
+1. **Track globally** → `[bootstrap.settings.macos.defaults]` in `global/config.macos.toml`
+2. **Track as machine-specific** → `[bootstrap.settings.macos.defaults]` in `global/config.<machine>.toml`
 3. **Skip** → don't record
 
 For a non-scalar value there is no global/machine choice to offer — it is document-in-`macos-manual.md` or skip.
@@ -172,13 +172,13 @@ Map the output to a TOML value:
 
 **2. Insert into the target config:**
 
-Find the `[bootstrap.macos.defaults."<domain>"]` table in the chosen file,
-or add one at the end of the existing `[bootstrap.macos.defaults…]` block if the domain is new.
+Find the `[bootstrap.settings.macos.defaults."<domain>"]` table in the chosen file,
+or add one at the end of the existing `[bootstrap.settings.macos.defaults…]` block if the domain is new.
 Quote the domain in the table header (`NSGlobalDomain` is the one bare exception, matching the existing entries).
 Quote the key too when it contains a dot.
 
 ```toml
-[bootstrap.macos.defaults."com.apple.dock"]
+[bootstrap.settings.macos.defaults."com.apple.dock"]
 # Icon size of Dock items, in pixels.
 # https://macos-defaults.com/dock/tilesize.html
 tilesize = 36
@@ -192,7 +192,7 @@ No inline tables; semantic line breaks in comments.
 **3. Check the restart target:**
 
 If the domain is new and its app needs a restart to pick the change up,
-add a `"domain:App Name"` entry to `killall_targets` in `lib/dotfiles/macos-settings.sh`.
+add a `"domain:App Name"` entry to `killall_targets` in `global/conf.d/macos/reset.sh`.
 That array is hand-maintained even though the rest of the file is generated.
 
 **4. For manual entries**, append a `###` section under the machine heading in `docs/macos-manual.md`

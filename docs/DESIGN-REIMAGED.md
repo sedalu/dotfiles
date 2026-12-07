@@ -486,9 +486,9 @@ so an app whose entry is removed is deleted by hand.
 A GUI app prefers `macos-app:`, backed by its official cask:
 
 ```toml
-# global/config.caladan.toml
-[bootstrap.packages."macos-app:steam"]
-cask = "steam"
+# global/config.macos.toml
+[bootstrap.packages."macos-app:setshot"]
+cask = "setshot"
 ```
 
 mise reads the version, download, and checksum from Homebrew's cask index,
@@ -910,7 +910,9 @@ Each run does four things, in order:
      rewritten in the file that declares them,
      which `mise bootstrap plan --json` names as each resource's `origin.config`.
      The rewrite goes through tomlkit (`uvx --with tomlkit`),
-     because `mise config set` replaces a key along with the comments on it;
+     because `mise config set` replaces a key along with the comments on it.
+     A key that SetShot's knowledge base (`settings-kb.json`, MIT, read from a reference checkout) flags as noise
+     is one macOS rewrites on its own, so capture leaves it to the apply and logs the reason instead of proposing it;
    - what `mise use -g` and `mise settings set` already wrote there.
 
    A template edited in place cannot be captured;

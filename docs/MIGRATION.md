@@ -161,7 +161,8 @@ Split into three pull requests if it reviews better.
 
 - `FORGEJO_TOKEN` in fnox's `forge` profile; the `secrets` environment (§8).
 - `global/tasks/dotfiles/sync` and `libexec/dotfiles-sync`: settle, capture, propose, apply (§9).
-- `libexec/macos-defaults capture`, rewriting through tomlkit (§9).
+- `libexec/macos-defaults capture`, rewriting through tomlkit (§9),
+  and leaving to the apply a key SetShot's `settings-kb.json` flags as noise.
 - The launchd agent in `conf.d/dotfiles/mise.macos.toml`, the systemd timer in `mise.linux.toml`.
 - `sync.json`, which records the open pull request, its pushed commit, and what it captured, so a later run can settle it;
   notifications; the `dotfiles:sync` doctor check.
@@ -188,7 +189,9 @@ Roll it out in two steps:
 - The guards' library moves into `conf.d/claude/hooks/`.
 - `settings.json` names paths with `~`.
 - `claude:guards` drives the deployed guards.
-- The `macos-defaults-diff` skill and its snapshot scripts point at the new paths and tables.
+- The `macos-defaults-diff` skill and its snapshot scripts point at the new paths and tables,
+  drop what SetShot's `settings-kb.json` flags as noise,
+  and label each remaining change with its description and System Settings location.
 
 **Verify:** `claude:guards` passes, and a blocked command is still blocked in a live session.
 

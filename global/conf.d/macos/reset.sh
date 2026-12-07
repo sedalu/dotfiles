@@ -1,18 +1,18 @@
 # shellcheck shell=bash
-# lib/dotfiles/macos-settings.sh — macOS reset-catalog + restart targets
+# ~/.config/mise/conf.d/macos/reset.sh — the keys kept at their macOS default, and the apps to restart.
 #
-# `defaults delete` entries track keys we keep at their macOS default,
-# synced from macos-defaults.com by `mise run generate:macos`.
-# Scalar preferences live in [bootstrap.macos.defaults] (global/config*.toml);
+# This is data, read by ~/.config/mise/libexec/macos-defaults, which defines `defaults` before sourcing it:
+# `finish` deletes each listed key and restarts the apps whose domains changed,
+# and `check` fails while any listed key is set.
+# The `defaults delete` entries are synced from macos-defaults.com by `mise run generate:macos`.
+# Preferences we set live in [bootstrap.settings.macos] (global/config.macos.toml and config.<machine>.toml);
 # settings with no defaults equivalent are documented in docs/macos-manual.md.
-# Apply:  mise run install:macos
-# Check:  mise run doctor:macos
 
 # --- Restart targets ---
 # Maps domains to the app that must be restarted when settings change.
 # Format: "domain:target" —
-# install task only killalls targets whose domains changed.
-# shellcheck disable=SC2034  # consumed by install:macos, which sources this file
+# `finish` restarts only the targets whose domains changed.
+# shellcheck disable=SC2034  # read by macos-defaults, which sources this file
 killall_targets=(
 	"com.apple.dock:Dock"
 	"com.apple.finder:Finder"
@@ -73,7 +73,7 @@ defaults delete com.apple.finder "FXRemoveOldTrashItems"
 # Choose whether the default file save location is on disk or iCloud
 # https://macos-defaults.com/finder/nsdocumentsavenewdocumentstocloud.html
 defaults delete NSGlobalDomain "NSDocumentSaveNewDocumentsToCloud"
-# NSTableViewDefaultSizeMode is a managed preference in [bootstrap.macos.defaults]
+# NSTableViewDefaultSizeMode is a managed preference in [bootstrap.settings.macos.defaults]
 # (caladan sets the Finder sidebar icon size), so it is not reset here.
 # Choose the delay of the auto-hidden document-proxy icon.
 # https://macos-defaults.com/finder/nstoolbartitleviewrolloverdelay.html
@@ -146,7 +146,7 @@ defaults delete kCFPreferencesAnyApplication TSMLanguageIndicatorEnabled
 # This setting configures the time and date format for the Menu Bar digital clock.
 # https://macos-defaults.com/menubar/dateformat.html
 defaults delete com.apple.menuextra.clock "DateFormat"
-# FlashDateSeparators is a managed preference in [bootstrap.macos.defaults]
+# FlashDateSeparators is a managed preference in [bootstrap.settings.macos.defaults]
 # (caladan flashes the clock's colon separator), so it is not reset here.
 
 # --- Messages ---

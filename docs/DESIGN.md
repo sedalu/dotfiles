@@ -170,7 +170,7 @@ The machine layer is mise's, not the shell's.
 so mise loads `global/config.<machine>.toml` on top of the base and OS layers,
 in every context — cron, launchd, and `env -i` included.
 `auto_env = true` in `global/miserc.toml` loads the OS layer, `config.<os>.toml` (e.g. `config.macos.toml`).
-The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.macos.defaults]` tables all union across whichever files load —
+The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.settings.macos]` tables all union across whichever files load —
 the native equivalent of the old `Brewfile.${MACHINE}`, `symlinks.${MACHINE}.sh`, and `settings.${MACHINE}.sh` sidecars.
 
 The layer is chosen once, by the `machine` task,
@@ -192,8 +192,11 @@ which the `machine` task applies to the name it is given:
 Example: `My-MacBook Pro (2)` → `my-macbook-pro-2`
 
 Example: `config.caladan.toml` adds `~/Downloads` → iCloud Drive Downloads to `[dotfiles]`,
-the Obsidian and Steam GUI apps to `[bootstrap.packages]`,
-and caladan's scalar preferences (24-hour clock, menu-bar clock options, …) to `[bootstrap.macos.defaults]`.
+the Obsidian GUI app to `[bootstrap.packages]`,
+caladan's preferences (24-hour clock, menu-bar clock options, …) to `[bootstrap.settings.macos.defaults]`,
+FileVault to `[bootstrap.settings.macos.expect]`,
+and its hostname, through a `pre-packages` hook that runs `~/.config/mise/libexec/hostname set caladan`
+and a `[doctor.checks.hostname]` entry that runs `hostname check caladan`.
 
 ## 6. Shell-Specific Variations
 
@@ -235,37 +238,41 @@ so `go` reads it natively in every context, not just mise-activated shells.
 
 macOS configuration is split by what mise can express:
 
-- **Scalar preferences** (`defaults write` values) are declared in `[bootstrap.macos.defaults]`
-  (`global/config.toml` + per-machine `config.${MACHINE}.toml`)
-  and applied/verified by mise itself — `mise bootstrap macos-defaults apply` and `status --missing`.
-- **Reset-catalog** — keys kept at their macOS default via `defaults delete`, plus the `killall_targets` restart map —
-  stays in `lib/dotfiles/macos-settings.sh`, because mise can express neither an absent key nor an app restart.
+- **Preferences** (`defaults write` values) are declared in `[bootstrap.settings.macos]`
+  (`global/config.macos.toml` + per-machine `config.${MACHINE}.toml`)
+  and written by the defaults step of `mise bootstrap`;
+  `mise bootstrap macos defaults status --missing` verifies them.
+- **Reset catalog** — keys kept at their macOS default via `defaults delete`, plus the `killall_targets` restart map —
+  is `global/conf.d/macos/reset.sh`, because mise can express neither an absent key nor an app restart.
   Arrays and dictionaries are not the dividing line —
   mise has converted those recursively since 2026.9.3.
   It is synced from macos-defaults.com by `generate:macos`.
 - **Manual-only settings** with no `defaults` equivalent (Tips, Mail, Spotlight categories)
   are documented in `docs/macos-manual.md`.
 
-| Config file                      | Defines                                                  | Used by                                     |
-| -------------------------------- | -------------------------------------------------------- | ------------------------------------------- |
-| `[bootstrap.macos.defaults]`     | Scalar `defaults write` preferences (base + per-machine) | install:macos, doctor:macos                 |
-| `lib/dotfiles/macos-settings.sh` | `defaults delete` reset-catalog + `killall_targets` map  | install:macos, doctor:macos, generate:macos |
-| `lib/dotfiles/macos.sh`          | Reset-catalog parsing helpers                            | install:macos, doctor:macos, generate:macos |
-| `[bootstrap.user].login_shell`   | Login shell (Homebrew zsh), per macOS machine            | install:login-shell, doctor:login-shell     |
+| Config file                     | Defines                                                 | Used by                                                   |
+| ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
+| `[bootstrap.settings.macos]`    | `defaults write` preferences (OS layer + per-machine)   | `mise bootstrap`, install:macos, doctor:macos             |
+| `global/conf.d/macos/reset.sh`  | `defaults delete` reset catalog + `killall_targets` map | `~/.config/mise/libexec/macos-defaults`, generate:macos   |
+| `global/libexec/macos-defaults` | `plan`, `finish`, `check`, and `list` over the catalog  | the defaults hooks, `[doctor.checks]`, tasks              |
+| `[bootstrap.user].login_shell`  | Login shell (`zsh`), in the base                        | `mise bootstrap`, install:login-shell, doctor:login-shell |
 
-`install:macos` applies the preferences via mise, sources the reset-catalog for the deletes,
-and restarts only the apps whose domains actually changed —
-write-domains from mise `status` (taken before apply), delete-domains from a before/after snapshot.
-`doctor:macos` gates on `status --missing`, then checks each catalog key is absent.
-The catalog has no per-machine sidecar: a machine's own keys go in its `[bootstrap.macos.defaults]`.
+`config.macos.toml` runs `macos-defaults` from two hooks around the defaults step.
+`plan`, the `pre-defaults` hook, records the domains mise's `status` reports as unset or differing —
+exactly the ones the step is about to write.
+`finish`, the `post-defaults` hook, deletes each catalog key that is set,
+adds its domain,
+and restarts only the apps mapped to the recorded domains.
+`install:macos` runs the same three commands, and `doctor:macos` gates on `status --missing`,
+then on `macos-defaults check`, which the `[doctor.checks.macos-reset]` entry also runs.
+The catalog has no per-machine sidecar: a machine's own keys go in its `[bootstrap.settings.macos]`.
 Symlinks are likewise declared in `[dotfiles]` (see §8).
 
-The **login shell** is a separate `[bootstrap.user]` concern, declared in `config.macos.toml`
-(`login_shell = "/opt/homebrew/bin/zsh"` — the Homebrew zsh installed via `[bootstrap.packages]`, in place of the system `/bin/zsh`).
-`mise bootstrap user apply` converges it:
-it registers the shell in `/etc/shells` (a one-time `sudo` append) then `chsh`'s the account.
+The **login shell** is a separate `[bootstrap.user]` concern, declared in the base `config.toml`
+as the bare name `login_shell = "zsh"`.
+mise resolves it after the packages step — Homebrew's zsh on macOS, the distribution's on Linux —
+then registers it in `/etc/shells` (a one-time `sudo` append) and `chsh`'s the account.
 `install:login-shell` wraps `apply`; `doctor:login-shell` gates on `status --missing`.
-Both skip when no `[bootstrap.user]` entry loads (non-macOS), so the path stays macOS-only.
 
 ## 8. Deployed Files
 
@@ -482,7 +489,7 @@ and the zsh sources, which neither shfmt nor shellcheck reads.
 The shell unit's steps find a script by its extension or its shebang,
 so the extensionless bash sources, sourced rather than run, carry a bash shebang too;
 without the executable bit, mise does not take one under a task directory for a task.
-`docs/TASKS.md` and `lib/dotfiles/macos-settings.sh` are generated by tasks this repo owns,
+`docs/TASKS.md` and `global/conf.d/macos/reset.sh` are generated by tasks this repo owns,
 so they are linted like any other file,
 and each generator leaves its output passing.
 

@@ -97,7 +97,7 @@ and per-machine packages in `global/config.<machine>.toml`:
 mise bootstrap packages apply
 ```
 
-A GUI app is a `macos-app:` entry backed by its official cask, as Steam is,
+A GUI app is a `macos-app:` entry backed by its official cask, as SetShot is,
 so mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
 mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
 only then is the app a `brew-cask:` entry, as Ghostty, Obsidian, cmux, and Tailscale are.
@@ -109,16 +109,20 @@ Find an id with `mas search <name>` and confirm it still resolves with `mas info
 
 ## macOS Settings
 
-Scalar `defaults write` preferences live in `[bootstrap.macos.defaults]`
-(`global/config.toml`, per-machine in `global/config.<machine>.toml`); apply and verify with mise:
+Preferences live in `[bootstrap.settings.macos]`
+(`global/config.macos.toml`, per-machine in `global/config.<machine>.toml`),
+and `mise bootstrap` writes them in its defaults step:
 
 ```sh
-mise run install:macos   # apply preferences + reset-catalog
-mise run doctor:macos    # check for drift
+mise bootstrap --only macos-defaults   # apply preferences + reset catalog, restart changed apps
+mise run doctor:macos                  # check for drift
 ```
 
-Keys kept at their macOS default (`defaults delete`) and the app-restart map stay in `lib/dotfiles/macos-settings.sh`;
+Keys kept at their macOS default (`defaults delete`) and the app-restart map are in `global/conf.d/macos/reset.sh`,
+which the `pre-defaults` and `post-defaults` hooks apply through `~/.config/mise/libexec/macos-defaults`;
 settings with no `defaults` equivalent are documented in [`docs/macos-manual.md`](docs/macos-manual.md).
+A machine file also declares what mise can check but not set, such as FileVault, in `[bootstrap.settings.macos.expect]`,
+and names itself with a `pre-packages` hook that runs `~/.config/mise/libexec/hostname`.
 
 ## Linting & Git Hooks
 
@@ -145,8 +149,9 @@ See [`docs/DESIGN.md`](docs/DESIGN.md#10-linting-formatting--secret-scanning-hk)
 
 ## Login Shell
 
-The login shell is declared in `[bootstrap.user].login_shell`
-(`global/config.macos.toml` — Homebrew zsh, `/opt/homebrew/bin/zsh`), applied and verified with mise:
+The login shell is declared in `[bootstrap.user].login_shell` in `global/config.toml`.
+It is the bare name `zsh`, which mise resolves to Homebrew's zsh on macOS and the distribution's on Linux.
+It is applied and verified with mise:
 
 ```sh
 mise run install:login-shell   # register in /etc/shells (sudo) + chsh

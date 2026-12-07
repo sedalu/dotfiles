@@ -3,8 +3,8 @@
 #MISE hide=true
 set -euo pipefail
 
-# [bootstrap.user].login_shell is only configured on macOS (Homebrew zsh path),
-# so on a machine with no entry mise's status is empty and we skip.
+# [bootstrap.user].login_shell is set in the base config,
+# so this skip only fires where no config declares one.
 if [[ -z "$(mise bootstrap user status 2>/dev/null)" ]]; then
 	echo "⏭️  No login shell configured for this machine, skipping"
 	exit 0

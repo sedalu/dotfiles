@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+#USAGE about "Set or check this machine's OS hostname."
+#USAGE arg "<command>" help="set or check" {
+#USAGE   choices "set" "check"
+#USAGE }
+#USAGE arg "<name>" help="The machine's name, as its config.<machine>.toml names it."
+#
+# mise has no hostname support, so each machine file names itself:
+# a pre-packages hook runs `set`, and a [doctor.checks] entry runs `check`.
+# On macOS a name matches when the first label of ComputerName, LocalHostName, and HostName
+# equals it ignoring case, so a capitalized ComputerName or a HostName with a domain is kept.
+# On Linux the static hostname must equal it.
+set -euo pipefail
+
+command="${1:-}"
+name="${2:-}"
+if [[ ! "$command" =~ ^(set|check)$ || -z "$name" ]]; then
+	echo "🛑 Error: usage: hostname set|check <name>" >&2
+	exit 1
+fi
+
+# Print each OS name that does not match, as "<kind>=<current>".
+mismatches() {
+	local kind current label
+	if [[ "$(uname -s)" == "Darwin" ]]; then
+		for kind in ComputerName LocalHostName HostName; do
+			current="$(scutil --get "$kind" 2>/dev/null || true)"
+			label="${current%%.*}"
+			[[ "$(tr '[:upper:]' '[:lower:]' <<<"$label")" == "$name" ]] || echo "${kind}=${current}"
+		done
+	else
+		current="$(hostnamectl hostname --static 2>/dev/null || hostname)"
+		[[ "$current" == "$name" ]] || echo "static=${current}"
+	fi
+}
+
+wrong="$(mismatches)"
+
+if [[ "$command" == "check" ]]; then
+	if [[ -n "$wrong" ]]; then
+		echo "❌ hostname is not ${name}: ${wrong//$'\n'/, }" >&2
+		exit 1
+	fi
+	exit 0
+fi
+
+[[ -z "$wrong" ]] && exit 0
+
+while IFS='=' read -r kind current; do
+	echo "Setting ${kind} to ${name} (was ${current:-unset}; requires sudo)"
+	if [[ "$kind" == "static" ]]; then
+		sudo hostnamectl set-hostname --static "$name"
+	else
+		sudo scutil --set "$kind" "$name"
+	fi
+done <<<"$wrong"

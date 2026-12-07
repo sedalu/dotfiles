@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+#USAGE about "Keep the reset catalog's keys at their macOS default, and restart the apps whose preferences changed."
+#USAGE arg "<command>" help="plan, finish, check, or list" {
+#USAGE   choices "plan" "finish" "check" "list"
+#USAGE }
+#
+# mise sets preferences but can neither delete one nor restart an app,
+# so the config.macos.toml hooks run this around the defaults step:
+#   plan    (pre-defaults)   records the domains mise is about to write
+#   finish  (post-defaults)  deletes each catalog key, then restarts the apps mapped to every changed domain
+#   check   (doctor)         fails while any catalog key is set
+#   list    (generate:macos) prints each catalog entry as "<domain><TAB><key>"
+# The catalog and the restart map are ~/.config/mise/conf.d/macos/reset.sh.
+set -euo pipefail
+
+catalog="${MISE_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/mise}/conf.d/macos/reset.sh"
+state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/macos-defaults"
+planned="${state_dir}/domains"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+	exit 0
+fi
+
+# Source the catalog with `defaults` bound to the given handler,
+# called as `handler <domain> <key>` for each `defaults delete` line.
+# Sets the caller's killall_targets.
+read_catalog() {
+	local handler="$1"
+	# shellcheck disable=SC2329  # invoked by the catalog's `defaults delete` lines
+	defaults() { "$handler" "$2" "$3"; }
+	killall_targets=()
+	# shellcheck source=SCRIPTDIR/../conf.d/macos/reset.sh
+	. "$catalog"
+	unset -f defaults
+}
+
+# Record the domains whose declared preferences are unset or differ:
+# exactly the ones the defaults step is about to write.
+# status prints one space-padded row per preference, domain first and state last,
+# plus host-check rows whose states are never "unset" or "differs".
+plan() {
+	mkdir -p "$state_dir"
+	mise bootstrap macos defaults status 2>/dev/null |
+		awk '$NF == "unset" || $NF == "differs" { print $1 }' | sort -u >"$planned"
+}
+
+finish() {
+	local changed=() domain
+	if [[ -f "$planned" ]]; then
+		while IFS= read -r domain; do
+			[[ -n "$domain" ]] && changed+=("$domain")
+		done <"$planned"
+		rm -f "$planned"
+	fi
+
+	# Delete each catalog key that is set, and count its domain as changed.
+	# shellcheck disable=SC2329  # called by name, from read_catalog
+	delete_key() {
+		command defaults read "$1" "$2" >/dev/null 2>&1 || return 0
+		command defaults delete "$1" "$2"
+		echo "  ✔ deleted $1 $2"
+		changed+=("$1")
+	}
+	read_catalog delete_key
+
+	# Restart each app mapped to a changed domain, once.
+	local restarted=" " entry target
+	for domain in "${changed[@]+"${changed[@]}"}"; do
+		for entry in "${killall_targets[@]}"; do
+			[[ "${entry%%:*}" == "$domain" ]] || continue
+			target="${entry#*:}"
+			[[ "$restarted" == *" ${target} "* ]] && continue
+			if killall "$target" 2>/dev/null; then
+				echo "  ↺ restarted $target"
+			fi
+			restarted+="${target} "
+		done
+	done
+}
+
+check() {
+	local found=0
+	# shellcheck disable=SC2329  # called by name, from read_catalog
+	report_set() {
+		local current
+		current="$(command defaults read "$1" "$2" 2>/dev/null)" || return 0
+		echo "❌ $1 $2 = $current (expected: deleted)"
+		found=$((found + 1))
+	}
+	read_catalog report_set
+	if ((found > 0)); then
+		echo "❌ ${found} catalog key(s) set; run 'mise bootstrap'" >&2
+		return 1
+	fi
+}
+
+list() {
+	# shellcheck disable=SC2329  # called by name, from read_catalog
+	print_entry() { printf '%s\t%s\n' "$1" "$2"; }
+	read_catalog print_entry
+}
+
+case "${1:-}" in
+plan | finish | check | list) "$1" ;;
+*)
+	echo "🛑 Error: usage: macos-defaults plan|finish|check|list" >&2
+	exit 1
+	;;
+esac
