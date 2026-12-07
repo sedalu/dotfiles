@@ -16,11 +16,11 @@
       {
         "hooks": [
           {
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "command": "~/.claude/hooks/main-checkout-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
           }
         ]
@@ -30,11 +30,11 @@
       {
         "hooks": [
           {
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "command": "~/.claude/hooks/main-checkout-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
           }
         ],
@@ -49,15 +49,15 @@
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "command": "~/.claude/hooks/main-checkout-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/hook-bypass-guard.sh",
+            "command": "~/.claude/hooks/hook-bypass-guard.sh",
             "type": "command"
           }
         ],
@@ -66,11 +66,11 @@
       {
         "hooks": [
           {
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "command": "~/.claude/hooks/main-checkout-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
           }
         ],
@@ -81,11 +81,11 @@
       {
         "hooks": [
           {
-            "command": "/Users/seth/.claude/hooks/main-checkout-guard.sh",
+            "command": "~/.claude/hooks/main-checkout-guard.sh",
             "type": "command"
           },
           {
-            "command": "/Users/seth/.claude/hooks/default-branch-guard.sh",
+            "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
           }
         ]
@@ -101,7 +101,7 @@
   "preferredNotifChannel": "auto",
   "remoteControlAtStartup": false,
   "statusLine": {
-    "command": "bash /Users/seth/.claude/statusline-command.sh",
+    "command": "bash ~/.claude/statusline-command.sh",
     "type": "command"
   },
   "theme": "auto",

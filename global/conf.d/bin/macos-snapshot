@@ -1,8 +1,35 @@
 #!/usr/bin/env bash
-#USAGE about "Capture a snapshot of all macOS defaults"
+#USAGE about "Capture a snapshot of every macOS setting, with SetShot"
 #USAGE arg "[file]" help="Output file (default: /tmp/macos-snapshot-TIMESTAMP.txt)"
 set -euo pipefail
 
+# SetShot (installed by config.macos.toml) writes one `<domain> :: <key> = <value>` line per setting,
+# covering ByHost (-currentHost) and container preferences, pmset, and more that `defaults read` misses.
+app=/Applications/SetShot.app/Contents
+[[ -x $app/MacOS/SetShot ]] || {
+	echo "Error: SetShot is missing; \`mise bootstrap\` installs it" >&2
+	exit 1
+}
+
 out="${1:-/tmp/macos-snapshot-$(date +%Y%m%d-%H%M%S)-$$.txt}"
-defaults read >"$out"
+[[ $out == /* ]] || out="$PWD/$out"
+# Its complaints are the root-owned plists a user cannot read, which only `--sudo` captures.
+bash "$app/Resources/setshot.sh" snapshot "$out" >/dev/null 2>&1
+
+# SetShot reads only Apple's domains,
+# so other apps' preferences in ~/Library/Preferences are added in its format.
+# An app's domain is its reverse-DNS bundle ID;
+# Apple's own files without the com.apple. prefix are not (.GlobalPreferences, loginwindow, pbs),
+# or name it inside (group.com.apple.mail), and SetShot already reads what matters of them.
+# SetShot's own domain is its window and knowledge-base state, which opening it rewrites.
+{
+	echo "########## PLIST FILES: other apps in ~/Library/Preferences ##########"
+	find "$HOME/Library/Preferences" -maxdepth 2 -name '*.*.plist' ! -name '.*' ! -name '*com.apple.*' \
+		! -name 'com.tidbits.SetShot.plist' |
+		sort |
+		while IFS= read -r plist; do
+			"$app/MacOS/SetShot" --flatten-plist <"$plist" 2>/dev/null |
+				awk -v p="$plist" '{ print p " :: " $0 }'
+		done
+} >>"$out"
 echo "$out"

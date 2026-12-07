@@ -15,11 +15,13 @@ settings="$HOME/.claude/settings.json"
 fail=0
 
 # Every hook settings.json registers has to be there and be runnable.
+# settings.json names each with `~`, which the shell Claude Code runs it in expands.
 while IFS= read -r cmd; do
 	case "$cmd" in
 	*/hooks/*) ;;
 	*) continue ;;
 	esac
+	cmd=${cmd/#\~/$HOME}
 	if [[ -x $cmd ]]; then
 		echo "✅ registered — ${cmd##*/}"
 	else

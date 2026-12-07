@@ -1,26 +1,85 @@
 #!/usr/bin/env bash
-#USAGE about "Diff two macOS defaults snapshots, filtering noise"
+#USAGE about "Diff two macos-snapshot files, dropping noise and labeling each change"
 #USAGE arg "<before>" help="Before snapshot file"
 #USAGE arg "<after>" help="After snapshot file"
 set -euo pipefail
 
 before="$1"
 after="$2"
-[[ -f "$before" ]] || {
-	echo "Error: $before not found" >&2
-	exit 1
-}
-[[ -f "$after" ]] || {
-	echo "Error: $after not found" >&2
-	exit 1
-}
+for f in "$before" "$after"; do
+	[[ -f $f ]] || {
+		echo "Error: $f not found" >&2
+		exit 1
+	}
+done
 
-diff "$before" "$after" |
-	grep -v '^---\|^+++\|^@@' |
-	grep -E '^[<>]' |
-	grep -Ev '(Last(Check|Update|Run|Success|Modified|Opened|Used|Sync|Launch)|UpdatedAt|CheckDate|Date =|Time =|Timestamp|Epoch)' |
-	grep -Ev '"(NS(Frame|Window|SplitView)|Frame |Width|Height|Origin|Size |Position)' |
-	grep -Ev '= "[0-9]{4}-[0-9]{2}-[0-9]{2}' |
-	grep -Ev '= [0-9]{9,}\.' |
-	grep -Ev '= "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"' ||
-	true
+resources=/Applications/SetShot.app/Contents/Resources
+[[ -f $resources/setshot.sh ]] || {
+	echo "Error: SetShot is missing; \`mise bootstrap\` installs it" >&2
+	exit 1
+}
+# SetShot's own `explain` reads only the knowledge base the app caches after a download,
+# so this joins the copy bundled in the app, as ~/.config/mise/libexec/macos-defaults does.
+kb=$resources/BundledKB/settings-kb.json
+if [[ ! -f $kb ]]; then
+	echo "⚠️  ${kb} is missing; listing changes without labels or the noise list" >&2
+	kb=<(echo '[]')
+fi
+
+# SetShot's filtered diff drops the churn it knows by pattern (timestamps, counters, window geometry)
+# and values that only changed how they are written down.
+# Its setting lines are `-` or `+`, then `<domain> :: <key> = <value>`,
+# where a preference's domain is its plist's path;
+# a line with no value is SetShot's note on what it could not read.
+bash "$resources/setshot.sh" diff "$before" "$after" |
+	grep -E '^[-+][^-+].* :: ' |
+	jq -nrR --slurpfile kb "$kb" '
+		($kb[0] | map(select(.key != "")) | INDEX("\(.domain)\t\(.key)")) as $exact
+		| ($kb[0] | map(select(.key_prefix != null))) as $prefixed
+
+		# A plist path becomes its domain; a ByHost plist is a -currentHost domain.
+		| def domain_of($path):
+			if ($path | test("/Library/Preferences/")) then
+				($path | sub("^.*/Library/Preferences/"; "")) as $p
+				| ($p | sub("^.*/"; "") | sub("(\\.[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})?\\.plist$"; "")) as $d
+				| {domain: $d, current_host: ($p | startswith("ByHost/"))}
+			else {domain: $path, current_host: false} end;
+		def entry($d; $k):
+			$exact["\($d)\t\($k)"]
+			// first($prefixed[] | select(.domain == $d and (.key_prefix as $p | $k | startswith($p))))
+			// null;
+		def named($v; $map):
+			if $v == null then null
+			else ($map // {}) as $m
+				| ($m[$v] // $m[{"True": "1", "False": "0"}[$v] // ""] // null) as $n
+				| if $n then "\($v) (\($n))" else $v end
+			end;
+
+		[inputs
+			| capture("^(?<sign>[-+])(?<path>.*?) :: (?<key>.*?) = (?<value>.*)$")
+			| . + domain_of(.path)]
+		| group_by([.domain, .current_host, .key])
+		| map(
+			(.[0] | {domain, current_host, key}) as $id
+			| (map(select(.sign == "-") | .value) | if length > 0 then join(", ") else null end) as $old
+			| (map(select(.sign == "+") | .value) | if length > 0 then join(", ") else null end) as $new
+			| select($old != $new)
+			| entry($id.domain; $id.key) as $e
+			| $id + {old: named($old; $e.value_map), new: named($new; $e.value_map), entry: $e})
+		| (map(select(.entry.noise == true)) | length) as $noise
+		| map(select(.entry.noise != true))
+		| group_by([.domain, .current_host])
+		| (.[]
+			| "\(.[0].domain)\(if .[0].current_host then " (-currentHost)" else "" end)",
+			(.[]
+				| if .old == null then "  ADDED    \(.key)  \(.new)"
+					elif .new == null then "  DELETED  \(.key)  \(.old)"
+					else "  CHANGED  \(.key)  \(.old) → \(.new)" end,
+				if .entry then
+					# A description written for many keys names the key as {subject}.
+					"           \(.key as $k | .entry.description | gsub("\\{subject\\}"; $k))",
+					(.entry.ui_location // empty | "           \(.)")
+				else "           (not in the SetShot knowledge base)" end),
+			""),
+		"\($noise) change(s) the SetShot knowledge base flags as noise were dropped."
+	'
