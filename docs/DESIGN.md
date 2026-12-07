@@ -406,7 +406,7 @@ and every machine's next `dotfiles:update` pulls the merged result.
 `dotfiles:sync` turns a change made on the machine into a pull request,
 and, once that pull request closes, returns the machine to `main`.
 Its work is `~/.config/mise/libexec/dotfiles-sync`.
-A launchd agent on macOS and a systemd timer on Linux run it daily and at login,
+A launchd agent on macOS and a systemd timer on Linux run it with `--apply` daily and at login,
 both declared in `conf.d/dotfiles/mise.secrets.toml`,
 which loads only once a machine adds `secrets` to the `env` in its `miserc.local.toml`:
 the agent needs `FORGEJO_TOKEN`, from fnox's `forge` profile, to open, update, and close pull requests.
