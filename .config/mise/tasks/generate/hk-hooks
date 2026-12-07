@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#MISE description="Regenerate the git module's hk hook keys from what hk install --global writes"
+#MISE tags=["generate"]
+#MISE sources=["global/libexec/hk-hooks"]
+#MISE outputs=["global/conf.d/git/mise.toml"]
+set -euo pipefail
+
+# A project task edits this checkout's copy, which reaches ~/.config/mise/conf.d/git/mise.toml by pull request.
+MODULE="$MISE_PROJECT_ROOT/global/conf.d/git/mise.toml"
+begin="# >>> generate:hk-hooks >>>"
+end="# <<< generate:hk-hooks <<<"
+
+if ! grep -qxF "$begin" "$MODULE" || ! grep -qxF "$end" "$MODULE"; then
+	echo "generate:hk-hooks: no '$begin' … '$end' markers in ${MODULE#"$MISE_PROJECT_ROOT"/}" >&2
+	exit 1
+fi
+
+tables="$(mktemp)"
+trap 'rm -f "$tables" "$tables.module"' EXIT
+"$MISE_PROJECT_ROOT/global/libexec/hk-hooks" toml >"$tables"
+
+# Everything outside the markers is kept; the tables between them are replaced whole.
+awk -v begin="$begin" -v end="$end" -v tables="$tables" '
+	$0 == begin { print; while ((getline line < tables) > 0) print line; skip = 1; next }
+	$0 == end { skip = 0 }
+	!skip
+' "$MODULE" >"$tables.module"
+cat "$tables.module" >"$MODULE"
+
+echo "🪝 Wrote the hk hook keys to ${MODULE#"$MISE_PROJECT_ROOT"/}"

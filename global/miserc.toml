@@ -6,8 +6,7 @@
 #
 # The machine layer is the untracked miserc.local.toml beside this file,
 # whose env = ["<machine>"] loads config.<machine>.toml.
-# It is written once per machine, by `mise -E <machine> bootstrap --save-env`
-# (the project's `machine` task runs that),
+# It is written once per machine, by the fresh-machine `mise -E <machine> bootstrap --save-env`,
 # and mise reads it in every context — cron, launchd, and `env -i` included.
 # All [bootstrap.packages] tables union across whichever files load.
 auto_env = true

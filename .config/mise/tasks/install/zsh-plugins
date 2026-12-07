@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-#MISE description="Clone zsh plugins to XDG_DATA_HOME"
-#MISE hide=true
-set -euo pipefail
-
-echo "📦 Cloning zsh plugins..."
-
-# Declared in [bootstrap.repos] (global/conf.d/zsh/mise.toml).
-mise bootstrap repos apply --yes

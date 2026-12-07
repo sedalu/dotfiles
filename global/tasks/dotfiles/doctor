@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#MISE description="Check this machine against its declarations"
+# Fails if any of the three fails; each runs even when one before it failed.
+# A check's own output is shown only when it fails, since `status` lists every part.
+set -uo pipefail
+
+# Run from $HOME, so only the global config's checks run, not a project's.
+cd ~ || exit 1
+
+failed=0
+
+# run <what it checks> <command...>
+run() {
+	local what=$1 output
+	shift
+	if output="$("$@" 2>&1)"; then
+		echo "✅ $what"
+	else
+		echo "❌ $what — $*"
+		printf '%s\n' "$output" | sed 's/^/   /'
+		failed=1
+	fi
+}
+
+# Every declared part, tools, files, and host checks included.
+run "bootstrap parts" mise bootstrap status --missing
+# The git keys, which the command above does not check.
+run "git settings" mise bootstrap settings status --missing
+# Every [doctor.checks] entry the global config declares, with each one's hint.
+run "doctor checks" mise doctor project
+
+exit "$failed"

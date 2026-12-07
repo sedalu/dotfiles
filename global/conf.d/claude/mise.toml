@@ -11,3 +11,10 @@ merge = true
 
 [tools]
 claude = "latest"
+
+# The guards fail open, so a probe drives each one and matches its decision.
+[doctor.checks."claude:guards"]
+description = "Each Claude Code guard loads and returns the expected decision"
+run = "~/.config/mise/libexec/claude-guards"
+hint = "Run `~/.config/mise/libexec/claude-guards` to see which guard decided wrong, then `mise bootstrap` if a deployed copy is missing."
+timeout = "30s"

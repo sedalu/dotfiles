@@ -103,9 +103,9 @@ never leave work that matters in one.
 
 ## Shared Dotfiles & Tasks
 
-The dotfiles repo ships two kinds of mise tasks:
-the global namespaces `worktree:*` and `ref:*`, which operate on other repos,
-and the dotfiles-maintenance tasks, scoped to a checkout of it.
+The dotfiles repo ships global mise tasks in three namespaces:
+`worktree:*` and `ref:*`, which operate on other repos,
+and `dotfiles:*`, which update and check this machine.
 Its system checkout, `$DOTFILES_DIR` (`~/.local/share/dotfiles`), only pulls:
 `~/.config/mise` links into it, and everything else under `~/.config` that it ships is a deployed copy.
 Never edit either one.
@@ -134,11 +134,10 @@ holding the git directory, and each branch is a linked worktree beside it.
   (`<host>/<owner>/<repo>`, or a clone URL)
 - `ref:list` — List every checkout as `<host>/<owner>/<repo>`
 
-**Bootstrap & maintenance tasks** (scoped to a dotfiles checkout — run them from one):
+**Machine tasks** (global — run from anywhere):
 
-- `install` — Full installation (one-time)
-- `update` — Update tools and configurations
-- `doctor` — Health check
+- `dotfiles:update` — Update mise, the system checkout, and every tool and package, then apply
+- `dotfiles:doctor` — Check this machine against its declarations
 
 See `docs/TASKS.md` in the repo for the complete task reference,
 and `docs/DESIGN.md` for the layout, worktree projects, and environment variables.

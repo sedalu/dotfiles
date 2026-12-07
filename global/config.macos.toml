@@ -86,7 +86,7 @@ pre-defaults = "~/.config/mise/libexec/macos-defaults plan"
 post-defaults = "~/.config/mise/libexec/macos-defaults finish"
 
 # The hooks have no status of their own, so `mise doctor project` checks the reset catalog.
-[doctor.checks.macos-reset]
+[doctor.checks."macos:reset-keys"]
 description = "Every key in ~/.config/mise/conf.d/macos/reset.sh is at its macOS default"
 run = "~/.config/mise/libexec/macos-defaults check"
 hint = "Run `mise bootstrap`."

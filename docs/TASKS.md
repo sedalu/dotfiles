@@ -9,27 +9,29 @@ For the day-to-day summary, see the [Mise Tasks table in the README](../README.m
 > `mise run generate:tasks` — do not edit it by hand.
 
 <!-- mise-tasks -->
-## `bootstrap`
-
-Bootstrap dotfiles on a fresh machine
-
-- **Usage:** `bootstrap [repo-url]`
-
-### Arguments
-
-- **`[repo-url]`** — URL of the dotfiles git repository (or set DOTFILES_REPO)
-
 ## `check:standards`
 
 - **Usage:** `check:standards`
 
 Fail while a file a standards unit installed differs from the unit — see setup.md
 
-## `doctor`
+## `dotfiles:doctor`
 
-- **Usage:** `doctor`
+- **Usage:** `dotfiles:doctor`
 
-Run all dotfiles health checks
+Check this machine against its declarations
+
+## `dotfiles:update`
+
+- **Usage:** `dotfiles:update`
+
+Update mise, the system checkout, and every tool and package, then apply
+
+## `generate:hk-hooks`
+
+- **Usage:** `generate:hk-hooks`
+
+Regenerate the git module's hk hook keys from what hk install --global writes
 
 ## `generate:macos`
 
@@ -42,18 +44,6 @@ Sync macOS defaults catalog from macos-defaults.com
 - **Usage:** `generate:tasks`
 
 Regenerate the task reference in docs/TASKS.md
-
-## `install`
-
-- **Usage:** `install`
-
-Install dotfiles
-
-## `machine`
-
-- **Usage:** `machine`
-
-Set machine name (OS hostname + mise machine layer)
 
 ## `ref:get`
 
@@ -89,12 +79,6 @@ Build a target, then run it
 
 - **`<target>`** — The artifact in dist/ to run
 - **`[args]…`** — Arguments passed to the artifact; put them after --
-
-## `update`
-
-- **Usage:** `update`
-
-Update dotfiles
 
 ## `worktree:branch`
 

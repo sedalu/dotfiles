@@ -8,7 +8,7 @@ XDG-compliant dotfiles, deployed by mise from a checkout into `~/.config` and `$
   It only ever pulls; `~/.config/mise` links to its `global/`,
   and every other deployed file is a copy of one of its files.
   Never edit or commit there, and never edit a deployed copy under `~/.config`:
-  `doctor` reports both as drift.
+  `dotfiles:doctor` reports both as drift.
 
 See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and design rationale.
 
@@ -19,11 +19,11 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `global/`              | mise's global config (`~/.config/mise` links here): tools, packages, global tasks, wrappers (`bin/`)           |
 | `global/conf.d/<app>/` | One module per app: its files, and the `[dotfiles]` or `[dotfile_groups]` that deploy them, in its `mise.toml` |
 | `global/libexec/`      | Executables that hooks, wrappers, and tasks call, always as `~/.config/mise/libexec/…`                         |
-| `lib/`                 | Shell helper libraries the project tasks source                                                                |
+| `lib/`                 | The repo's own diagnostics, which `mise doctor project` runs                                                   |
 | `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
 
 The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`), `cmux` (macOS only, `mise.macos.toml`),
-`dlv`, `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
+`dlv`, `dotfiles` (the system checkout's health checks; it deploys nothing), `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
 A module that deploys a whole directory is a copy group with `exclude = ["/mise*.toml"]`,
 so its own declarations stay out of the target.
 
@@ -81,8 +81,8 @@ The global `postuninstall` hook in `global/config.toml` removes them once the to
   Never pollute `$HOME` with dotfiles.
 - **Deployed files** — declared in mise's `[dotfile_groups]` and `[dotfiles]` tables
   (`global/config.toml`, per-machine in `config.<machine>.toml`),
-  applied by `install:dotfiles` (`mise dotfiles apply`)
-  and checked by `doctor:dotfiles` (`mise dotfiles status --missing`).
+  applied by the dotfiles step of `mise bootstrap`
+  and checked by `dotfiles:doctor` (`mise bootstrap status --missing`).
   Copy is the default mode; an app directory is a copy group,
   and a file the app also writes is a merge edit that owns only our keys.
 - **macOS defaults** — preferences go in `[bootstrap.settings.macos]`
@@ -99,10 +99,9 @@ The global `postuninstall` hook in `global/config.toml` removes them once the to
   binary plist blobs (the Dock's `persistent-apps`) it still cannot.
 - **Login shell** — declared in `[bootstrap.user].login_shell` in `global/config.toml`
   as the bare name `zsh`, which mise resolves to Homebrew's zsh on macOS and the distribution's on Linux.
-  Applied by `install:login-shell`
-  (`mise bootstrap user apply`: registers it in `/etc/shells` via a one-time sudo, then `chsh`)
-  and checked by `doctor:login-shell` (`status --missing`).
-  Both skip when no `[bootstrap.user]` entry loads.
+  Applied by the user step of `mise bootstrap`
+  (registers it in `/etc/shells` via a one-time sudo, then `chsh`)
+  and checked by `dotfiles:doctor` (`mise bootstrap status --missing`).
 - **Host state** — a machine file names itself with a `pre-packages` hook running `~/.config/mise/libexec/hostname set <machine>`,
   paired with a `[doctor.checks.hostname]` entry running `hostname check <machine>`,
   and declares what mise can check but not set (FileVault) in `[bootstrap.settings.macos.expect]`.
@@ -172,19 +171,22 @@ and `gitleaks` (via hk) blocks committed/pushed secrets — see [Code quality (h
 
 ## Mise tasks
 
-Automation uses `mise run` with tasks defined in `.config/mise/tasks/` —
-a project-local mise scope, available inside a checkout but not globally
-(see [`docs/DESIGN.md`](../docs/DESIGN.md) §9).
-The global `worktree:*` and `ref:*` tasks stay in `global/tasks/`.
+A machine is applied by `mise bootstrap` itself.
+Its tasks are global, in `global/tasks/`, each under a prefix no project uses
+(see [`docs/DESIGN.md`](../docs/DESIGN.md) §9);
+the repo's own tasks are in `.config/mise/tasks/`, a project scope available only inside a checkout.
 Key tasks:
 
-| Task             | Purpose                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------- |
-| `install`        | Install dotfiles (system packages, deployed files, plugins)                           |
-| `update`         | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
-| `doctor`         | Run all dotfiles health checks                                                        |
-| `generate:tasks` | Regenerate `docs/TASKS.md` from task Usage specs                                      |
-| `check` / `fix`  | Lint or format the staged set (`:all`, `:pr` for other scopes)                        |
+| Task                | Scope   | Purpose                                                                     |
+| ------------------- | ------- | --------------------------------------------------------------------------- |
+| `dotfiles:update`   | global  | Update mise, the system checkout, and every tool and package, then apply    |
+| `dotfiles:doctor`   | global  | Check this machine: both `status --missing` commands, `mise doctor project` |
+| `generate:tasks`    | project | Regenerate `docs/TASKS.md` from task Usage specs                            |
+| `generate:hk-hooks` | project | Regenerate the git module's hk hook keys from `hk install --global`         |
+| `check` / `fix`     | project | Lint or format the staged set (`:all`, `:pr` for other scopes)              |
+
+A check `status` cannot see is a `[doctor.checks]` entry in the module it concerns,
+and the probe it runs, if any, is in `global/libexec/`.
 
 User-facing tasks carry a `#MISE description`;
 a task taking arguments declares them with `#USAGE arg`/`flag` and reads them as `$usage_<name>`;

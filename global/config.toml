@@ -12,7 +12,7 @@ verbose = false
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
 # Every file this repo authors deploys from the checkout as a copy,
-# applied by `install:dotfiles` and checked by `doctor:dotfiles`.
+# applied by `mise bootstrap` and checked by `dotfiles:doctor`.
 # Each app's entries live in its module, conf.d/<app>/mise.toml;
 # per-machine entries live in config.<machine>.toml.
 #
@@ -38,6 +38,12 @@ pkgconf = "latest"
 # mise adds it to /etc/shells (with sudo) and runs chsh.
 [bootstrap.user]
 login_shell = "zsh"
+
+# mise is not a tool of its own, so no postinstall writes its completions;
+# this does, after the tools step, once --self-update has replaced it.
+[bootstrap.hooks.post-tools]
+description = "Write mise's own bash and zsh completions"
+run = "~/.config/mise/libexec/completions --tool mise completion {}"
 
 [shell_alias]
 # eza -> ls

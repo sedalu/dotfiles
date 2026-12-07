@@ -10,30 +10,48 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 | `global/`              | mise's global config, linked from `~/.config/mise`                        |
 | `global/conf.d/<app>/` | One module per app: its files and the declarations that deploy them       |
 | `global/libexec/`      | Executables that hooks, wrappers, and tasks call                          |
-| `lib/`                 | Shell helper libraries + the macOS reset-catalog                          |
+| `lib/`                 | The repo's own diagnostics, which `mise doctor project` runs              |
 | `.config/`             | hk pipeline + linter sidecars (shellcheck, rumdl, …)                      |
 | `docs/`                | [Design rationale](docs/DESIGN.md), dev standards, and the task reference |
 
 ## Setup
 
-On a fresh machine, bootstrap everything with a single command:
+On a fresh machine, install mise and let it bootstrap everything,
+naming the machine's layer, `global/config.<machine>.toml`, with `-E`:
 
 ```sh
-bash <(curl -fsSL https://raw.githubusercontent.com/<user>/dotfiles/main/.config/mise/tasks/bootstrap) \
-    https://github.com/<user>/dotfiles.git
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise -E caladan bootstrap \
+  --from https://forge.cloud.boldlygo.dev/seth/dotfiles.git \
+  --from-dir ~/.local/share/dotfiles \
+  --config-dir global \
+  --save-env --yes
 ```
 
-Or clone manually first, then run the bootstrap script (it skips the clone step if the repo already exists):
+The first clone comes from the forge over HTTPS,
+since a fresh machine has no SSH key yet.
+If the forge is down, clone the public GitHub mirror instead:
+`--from https://github.com/sedalu/dotfiles.git`.
+mise clones the system checkout, links `~/.config/mise` to its `global/`,
+saves the machine's environment,
+and applies every part: packages, deployed files, preferences, the login shell, and tools.
+
+Then run it a second time:
 
 ```sh
-git clone https://github.com/<user>/dotfiles.git ~/.local/share/dotfiles
-~/.local/share/dotfiles/.config/mise/tasks/bootstrap https://github.com/<user>/dotfiles.git
+~/.local/bin/mise bootstrap --yes
 ```
 
-The bootstrap script clones the system checkout, links `~/.config/mise` to its `global/`,
-installs mise, names the machine, deploys every file, installs tools and packages, and runs `doctor`.
-Naming the machine selects its mise layer, `global/config.<machine>.toml`,
-by writing `env = ["<machine>"]` to the untracked `~/.config/mise/miserc.local.toml`.
+The first run creates `~/.ssh/config` after the step that sets its mode,
+so the file reaches `0600` only on the second.
+
+Then, by hand:
+
+1. Register `~/.ssh/id_ed25519.pub` with the forge and with GitHub.
+2. If the first clone came from the GitHub mirror, point `origin` at the forge:
+   `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
+3. Run `mise run dotfiles:doctor`, which fails until every step above is done.
+
 Open a new shell afterwards to pick up the environment.
 
 ### Making changes
@@ -47,30 +65,32 @@ mise run worktree:init ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git
 cd dotfiles/main && mise run worktree:branch <branch>
 ```
 
-Once a pull request merges, `mise run update` pulls the system checkout and deploys the change.
-A file edited in place under `~/.config` is drift: `doctor` reports it,
-and `update` asks before overwriting it.
+Once a pull request merges, `mise run dotfiles:update` pulls the system checkout and applies the change.
+A file edited in place under `~/.config` is drift: `dotfiles:doctor` reports it,
+and `dotfiles:update` asks before overwriting it.
 
 ### Day-to-day
 
-On an already-configured machine, use mise tasks:
+Both tasks are global, so they run from any directory:
 
 ```sh
-mise run install      # install mise, system packages, deployed files, zsh plugins
-mise run update       # pull, then update mise, system packages, zsh plugins, and deploy
-mise run doctor       # run health checks
+mise run dotfiles:update   # update mise, pull the system checkout, upgrade every tool and package, and apply
+mise run dotfiles:doctor   # check this machine against its declarations
+mise bootstrap             # apply what is declared, without updating anything
 ```
+
+`dotfiles:doctor` runs `mise bootstrap status --missing`, `mise bootstrap settings status --missing`,
+and `mise doctor project`, which runs every `[doctor.checks]` entry the global config declares.
 
 ## Mise Tasks
 
-| Task      | Description                                                                           |
-| --------- | ------------------------------------------------------------------------------------- |
-| `install` | Install dotfiles (system packages, deployed files, plugins)                           |
-| `update`  | Update dotfiles (pull the system checkout, mise, system packages, zsh-plugins, apply) |
-| `doctor`  | Run all dotfiles health checks                                                        |
+| Task              | Description                                                                 |
+| ----------------- | --------------------------------------------------------------------------- |
+| `dotfiles:update` | Update mise, the system checkout, and every tool and package, then apply    |
+| `dotfiles:doctor` | Check this machine against its declarations                                 |
 
 See [`docs/TASKS.md`](docs/TASKS.md) for the complete, auto-generated reference of every task
-(including the `worktree:` namespace);
+(including the `worktree:` and `ref:` namespaces);
 regenerate it with `mise run generate:tasks`.
 
 ## Adding Packages
@@ -115,7 +135,7 @@ and `mise bootstrap` writes them in its defaults step:
 
 ```sh
 mise bootstrap --only macos-defaults   # apply preferences + reset catalog
-mise run doctor:macos                  # check for drift
+mise run dotfiles:doctor               # check for drift
 ```
 
 Keys kept at their macOS default (`defaults delete`) and the map from domain to app are in `global/conf.d/macos/reset.sh`,
@@ -154,8 +174,8 @@ It is the bare name `zsh`, which mise resolves to Homebrew's zsh on macOS and th
 It is applied and verified with mise:
 
 ```sh
-mise run install:login-shell   # register in /etc/shells (sudo) + chsh
-mise run doctor:login-shell    # check for drift
+mise bootstrap user apply   # register in /etc/shells (sudo) + chsh
+mise bootstrap user status  # check for drift
 ```
 
 The first apply prompts once for `sudo` to add the shell to `/etc/shells`; afterwards it converges to a no-op.

@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
-#MISE description="Check the project tool pins resolve, not the workstation's"
-#MISE hide=true
+# Check the project tool pins resolve from the project config, not the workstation's:
+# the project's [doctor.checks.pins] entry, in .config/mise/conf.d/~doctor.toml, runs it from the checkout's root.
 set -euo pipefail
+
+MISE_PROJECT_ROOT="${MISE_PROJECT_ROOT:-$PWD}"
 
 config=".config/mise/config.toml"
 
-# `mise config get` prints the table as `key = "version"`,
-# quoting any key that carries a backend prefix.
-tools="$(mise config get -f "$MISE_PROJECT_ROOT/$config" tools |
-	awk -F' *= *' '/=/ { gsub(/"/, "", $1); print $1 }')"
+# Each tool is a `key = "version"` line under [tools], or a table of its own, [tools."key"], with its options.
+# A key is unquoted, since every one with a backend prefix is quoted.
+tools="$(awk '
+	/^\[tools\]/ { in_tools = 1; next }
+	/^\[tools\./ { name = substr($0, 8, length($0) - 8); gsub(/"/, "", name); print name; in_tools = 0; next }
+	/^\[/ { in_tools = 0; next }
+	in_tools && /=/ { split($0, kv, / *= */); gsub(/"/, "", kv[1]); print kv[1] }
+' "$MISE_PROJECT_ROOT/$config")"
 
 resolved="$(mise ls --current --json | jq -r 'to_entries[] | "\(.key)\t\(.value[0].source.path)"')"
 

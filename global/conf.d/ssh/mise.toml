@@ -3,7 +3,7 @@
 mode = "0700"
 
 # Each machine signs and logs in with its own key, which never leaves it.
-# It has no passphrase, as install:ssh made it, so the hook never waits for input.
+# It has no passphrase, so the hook never waits for input.
 [bootstrap.hooks.post-dotfiles]
 description = "Generate this machine's SSH key if it has none"
 run = 'test -e ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "$(id -un)@$(hostname -s)"'
@@ -20,3 +20,8 @@ template = "tera"
 # A block edit cannot set a mode, so this entry keeps the file private.
 [dotfiles."~/.ssh/config"]
 permissions = "0600"
+
+[doctor.checks."ssh:key"]
+description = "This machine's SSH key exists"
+run = "test -f ~/.ssh/id_ed25519 && test -f ~/.ssh/id_ed25519.pub"
+hint = "Run `mise bootstrap`, then register ~/.ssh/id_ed25519.pub with the forge and with GitHub."

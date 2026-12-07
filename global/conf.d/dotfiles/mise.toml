@@ -1,0 +1,36 @@
+# The system checkout itself, ~/.local/share/dotfiles, which ~/.config/mise links into.
+# It deploys nothing; its checks report a machine left half set up.
+
+# The checkout only pulls, so either forge URL works:
+# HTTPS needs no key, which is how a fresh machine clones it.
+# The public GitHub mirror passes only while the forge's name does not resolve,
+# which curl reports as exit 6; any other answer means the forge is there to switch to.
+[doctor.checks."dotfiles:origin"]
+description = "The system checkout's origin is the forge, or the GitHub mirror while the forge does not resolve"
+run = '''
+case "$(git -C ~/.local/share/dotfiles remote get-url origin)" in
+  https://forge.cloud.boldlygo.dev/seth/dotfiles.git | ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git) ;;
+  https://github.com/sedalu/dotfiles.git)
+    curl -s --max-time 5 -o /dev/null https://forge.cloud.boldlygo.dev
+    test $? -eq 6
+    ;;
+  *) exit 1 ;;
+esac
+'''
+hint = "If origin is the GitHub mirror, the forge resolves now: `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`."
+
+# The checkout only pulls, so `mise bootstrap --update` can fast-forward it.
+# `mise use -g` and `mise settings set` write into it; redo those in a dotfiles worktree, by pull request.
+[doctor.checks."dotfiles:checkout"]
+description = "The system checkout is on main, with no local changes"
+run = 'test "$(git -C ~/.local/share/dotfiles branch --show-current)" = main && test -z "$(git -C ~/.local/share/dotfiles status --porcelain)"'
+hint = "Make the change in a dotfiles worktree instead, then `git -C ~/.local/share/dotfiles switch main` and `git -C ~/.local/share/dotfiles checkout -- .`."
+
+# mise skips an invalid [dotfiles] entry or an unknown key with only a warning,
+# which `mise bootstrap status --missing` does not count.
+[doctor.checks."dotfiles:config"]
+description = "mise dot status prints no warning"
+run = '''
+if mise dot status 2>&1 >/dev/null | grep WARN; then exit 1; fi
+'''
+hint = "Fix the declaration the warning names in a dotfiles worktree."

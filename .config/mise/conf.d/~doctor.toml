@@ -1,0 +1,7 @@
+# The repo's own diagnostics, which `mise doctor project` runs from a checkout.
+
+# The workstation config once shadowed every pipeline pin, so only CI ran the pinned versions.
+[doctor.checks.pins]
+description = "Every project tool pin resolves from .config/mise/config.toml"
+run = "lib/pins"
+hint = "Run `mise config ls` to see which config outranks .config/mise/config.toml."

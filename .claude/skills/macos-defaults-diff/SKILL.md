@@ -22,7 +22,7 @@ Pick the layer by what *kind* of value it is, not by which file looks closest.
 | Reset-catalog | Keys kept at their macOS default (`defaults delete`) | `global/conf.d/macos/reset.sh`                                                                                     |
 | Manual        | Anything with no `defaults write` form               | `docs/macos-manual.md`                                                                                             |
 
-Applied by `mise bootstrap` (or `mise run install:macos`), checked by `mise run doctor:macos`.
+Applied by `mise bootstrap`, checked by `mise run dotfiles:doctor`.
 
 Two rules that override the obvious guess:
 
@@ -201,7 +201,7 @@ stating what the setting is, why it can't be automated, and the intended value.
 **After writing all changes**, verify with:
 
 ```bash
-mise run doctor:macos
+mise run dotfiles:doctor
 ```
 
 then summarize what was added to which file so the user can review the diff before committing.

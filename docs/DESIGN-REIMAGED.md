@@ -821,16 +821,17 @@ and the sync agent stays off until then.
 ### A fresh machine
 
 ```sh
-curl -fsSL https://mise.run | MISE_VERSION=v2026.12.4 sh
+curl -fsSL https://mise.run | sh
 ~/.local/bin/mise -E caladan bootstrap \
-  --from https://github.com/sedalu/dotfiles.git \
+  --from https://forge.cloud.boldlygo.dev/seth/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
   --config-dir global \
   --save-env --yes
 ```
 
-The first clone comes from the public GitHub mirror over HTTPS,
-because a fresh machine has neither the tailnet nor an SSH key to reach the forge.
+The first clone comes from the forge over HTTPS,
+because a fresh machine has no SSH key yet;
+the public GitHub mirror, `https://github.com/sedalu/dotfiles.git`, stands in if the forge is down.
 mise installs git first if the machine has none,
 clones the checkout,
 creates the config link,
@@ -840,13 +841,12 @@ and applies every part in its own order.
 
 Then, by hand:
 
-1. Log in to Tailscale.
-2. Register the machine's SSH key with the forge and with GitHub.
-3. Point `origin` at the forge:
+1. Register the machine's SSH key with the forge and with GitHub.
+2. If the first clone came from the GitHub mirror, point `origin` at the forge:
    `git -C ~/.local/share/dotfiles remote set-url origin ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git`.
-4. Store `FORGEJO_TOKEN` with `fnox set --profile forge`,
+3. Store `FORGEJO_TOKEN` with `fnox set --profile forge`,
    and add `secrets` to the machine's `env`.
-5. Run `dotfiles:doctor`.
+4. Run `dotfiles:doctor`.
 
 A `[doctor.checks]` entry fails until `origin` is the forge,
 and another until the sync agent has run once,

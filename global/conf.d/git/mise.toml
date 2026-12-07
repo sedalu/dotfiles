@@ -75,6 +75,8 @@ amend = "commit --amend --no-edit"
 # Only these four events: never a hook that fires on clone, checkout, merge, or rewrite,
 # since hk runs whatever hk.pkl a repository carries.
 # git passes a config-based hook its arguments itself, so the command never forwards "$@".
+# `generate:hk-hooks` writes the tables between the markers, and the git:hk-hooks check below fails while hk would write others.
+# >>> generate:hk-hooks >>>
 [bootstrap.settings.git.hook.hk-commit-msg]
 command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run commit-msg --from-hook'
 event = ["commit-msg"]
@@ -90,6 +92,13 @@ event = ["pre-push"]
 [bootstrap.settings.git.hook.hk-prepare-commit-msg]
 command = 'test "${HK:-1}" = "0" || PATH="$PATH":~/.local/bin ~/.local/bin/mise x hk -- hk run prepare-commit-msg --from-hook'
 event = ["prepare-commit-msg"]
+# <<< generate:hk-hooks <<<
+
+[doctor.checks."git:hk-hooks"]
+description = "The global git config's hk hook keys are what `hk install --global` would write"
+run = "~/.config/mise/libexec/hk-hooks check"
+hint = "If mise bootstrap does not fix it, hk has changed: run `mise run generate:hk-hooks` in a dotfiles worktree and open a pull request."
+timeout = "30s"
 
 # Git writes `git config --global` to ~/.gitconfig unless only ~/.config/git/config exists,
 # so the XDG file is seeded empty before the settings step and ~/.gitconfig is kept absent.

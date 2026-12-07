@@ -15,13 +15,13 @@ Two clones of it play different roles:
 Changes reach `main` only by pull request,
 so the forge's required `pipeline / check` gates every one of them,
 Renovate's included.
-`update` fast-forwards the system checkout and deploys what changed.
+`dotfiles:update` fast-forwards the system checkout and applies what changed.
 
 The system checkout reaches the machine two ways:
 
 - **One link.** `~/.config/mise` → `$DOTFILES_DIR/global`,
   so mise's global config is the checkout's `global/` directory.
-  `bootstrap` creates it, and `doctor:repo` checks it.
+  `mise bootstrap --config-dir global` creates it on a fresh machine.
 - **Copies.** Every other file the repo authors is copied to where its app reads it,
   by the `[dotfile_groups]` and `[dotfiles]` tables in each app's module, `global/conf.d/<app>/mise.toml` (§8).
 
@@ -35,7 +35,7 @@ so its `.gitignore` names only machine-local files.
 - The checkout is a pure source: nothing an app writes lands in it,
   so it always pulls cleanly.
 - Apps find real files where they expect them, and an app that saves by replacing a file cannot break a deployment.
-- A live edit to a deployed copy is drift that `doctor` reports, not a silent change to the repo.
+- A live edit to a deployed copy is drift that `dotfiles:doctor` reports, not a silent change to the repo.
 - `global/` matches no project config filename, so mise never loads the global config as project config
   and the repo's pinned pipeline tools are never shadowed (§9).
 
@@ -55,10 +55,11 @@ Set unconditionally in `~/.config/shell/env.sh` — always `$HOME/.config`, etc.
 ### DOTFILES_DIR
 
 `~/.config/shell/env.sh` sets `DOTFILES_DIR` to the system checkout, `$XDG_DATA_HOME/dotfiles`,
-for the tasks that act on the checkout itself: `bootstrap`, `update`, and `doctor:repo`.
+for interactive use.
 It is the only `DOTFILES_*` variable left:
 the OS and the machine are mise's layers (§4, §5), not variables.
-Hooks and wrappers never use it; they name `~/.config/mise/libexec/…`, through the link.
+Hooks, wrappers, and checks never use it; they name `~/.config/mise/libexec/…`, through the link,
+and `~/.local/share/dotfiles` itself.
 
 ### Reference Repos
 
@@ -173,23 +174,10 @@ in every context — cron, launchd, and `env -i` included.
 The `[bootstrap.packages]`, `[dotfiles]`, and `[bootstrap.settings.macos]` tables all union across whichever files load —
 the native equivalent of the old `Brewfile.${MACHINE}`, `symlinks.${MACHINE}.sh`, and `settings.${MACHINE}.sh` sidecars.
 
-The layer is chosen once, by the `machine` task,
-which sets the OS hostname and runs `mise -E <machine> bootstrap --save-env --only files`
-to write `miserc.local.toml`.
+The layer is chosen once, on a fresh machine,
+by `mise -E <machine> bootstrap --save-env`, which writes `miserc.local.toml`.
 Nothing derives the machine name from the hostname at runtime;
-`doctor:machine` only checks that the two agree.
-
-### Hostname Normalization
-
-Defined in `lib/dotfiles/hostname.sh:normalize_hostname`,
-which the `machine` task applies to the name it is given:
-
-1. Lowercase
-2. Non-alphanumeric characters → hyphens
-3. Collapse consecutive hyphens
-4. Strip leading/trailing hyphens
-
-Example: `My-MacBook Pro (2)` → `my-macbook-pro-2`
+the machine file sets the hostname from its own name, and a `[doctor.checks.hostname]` entry checks the two agree.
 
 Example: `config.caladan.toml` adds `~/Downloads` → iCloud Drive Downloads to `[dotfiles]`,
 the Obsidian GUI app to `[bootstrap.packages]`,
@@ -209,7 +197,9 @@ and a `[doctor.checks.hostname]` entry that runs `hostname check caladan`.
 
 ### Per-Shell Directories
 
-Created by `lib/dotfiles/dirs.sh` and verified by `doctor:dirs`:
+Each is created by whatever writes into it first —
+`zshenv` and `bash_profile`, the activation caches, and `~/.config/mise/libexec/completions` —
+so none is declared:
 
 - `$XDG_DATA_HOME/bash/completions` — bash completion scripts
 - `$XDG_STATE_HOME/bash` — bash history
@@ -223,14 +213,6 @@ Created by `lib/dotfiles/dirs.sh` and verified by `doctor:dirs`:
 `*.bash` in `$XDG_CACHE_HOME/bash/init/`, `*.zsh` in `$XDG_CACHE_HOME/zsh/init/`.
 
 ## 7. Library-Driven Configuration
-
-The `lib/dotfiles/` directory contains shared definitions sourced by multiple tasks.
-This ensures install tasks create exactly what doctor tasks verify — same definitions, different operations.
-
-| Library file  | Defines                                             | Used by                   |
-| ------------- | --------------------------------------------------- | ------------------------- |
-| `dirs.sh`     | XDG directories to create/verify                    | install:dirs, doctor:dirs |
-| `hostname.sh` | `get_hostname`, `normalize_hostname`, `get_machine` | machine, doctor:machine   |
 
 Go's environment file, formerly defined here via `go.sh` and written by `go env -w`,
 is now a declarative `[dotfiles]` template (§8) —
@@ -252,10 +234,10 @@ macOS configuration is split by what mise can express:
 
 | Config file                     | Defines                                                 | Used by                                                   |
 | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- |
-| `[bootstrap.settings.macos]`    | `defaults write` preferences (OS layer + per-machine)   | `mise bootstrap`, install:macos, doctor:macos             |
+| `[bootstrap.settings.macos]`    | `defaults write` preferences (OS layer + per-machine)   | `mise bootstrap`, `dotfiles:doctor`                       |
 | `global/conf.d/macos/reset.sh`  | `defaults delete` reset catalog + `killall_targets` map | `~/.config/mise/libexec/macos-defaults`, generate:macos   |
-| `global/libexec/macos-defaults` | `plan`, `finish`, `check`, and `list` over the catalog  | the defaults hooks, `[doctor.checks]`, tasks              |
-| `[bootstrap.user].login_shell`  | Login shell (`zsh`), in the base                        | `mise bootstrap`, install:login-shell, doctor:login-shell |
+| `global/libexec/macos-defaults` | `plan`, `finish`, `check`, and `list` over the catalog  | the defaults hooks, `[doctor.checks]`, generate:macos     |
+| `[bootstrap.user].login_shell`  | Login shell (`zsh`), in the base                        | `mise bootstrap`, `dotfiles:doctor`                       |
 
 `config.macos.toml` runs `macos-defaults` from two hooks around the defaults step.
 `plan`, the `pre-defaults` hook, records the domains mise's `status` reports as unset or differing —
@@ -265,8 +247,8 @@ adds its domain,
 then restarts Dock, Finder, or SystemUIServer when a recorded domain maps to one, since launchd relaunches them,
 and asks you to quit and reopen any other mapped app that is running,
 since a quit app stays quit and loses its unsaved work.
-`install:macos` runs the same three commands, and `doctor:macos` gates on `status --missing`,
-then on `macos-defaults check`, which the `[doctor.checks.macos-reset]` entry also runs.
+`dotfiles:doctor` checks the preferences with `mise bootstrap status --missing`,
+and the catalog through the `[doctor.checks."macos:reset-keys"]` entry, which runs `macos-defaults check`.
 The catalog has no per-machine sidecar: a machine's own keys go in its `[bootstrap.settings.macos]`.
 Symlinks are likewise declared in `[dotfiles]` (see §8).
 
@@ -274,7 +256,7 @@ The **login shell** is a separate `[bootstrap.user]` concern, declared in the ba
 as the bare name `login_shell = "zsh"`.
 mise resolves it after the packages step — Homebrew's zsh on macOS, the distribution's on Linux —
 then registers it in `/etc/shells` (a one-time `sudo` append) and `chsh`'s the account.
-`install:login-shell` wraps `apply`; `doctor:login-shell` gates on `status --missing`.
+`dotfiles:doctor` checks it with `mise bootstrap status --missing`.
 
 ## 8. Deployed Files
 
@@ -325,31 +307,36 @@ a symlink to a non-repo source.
 
 ### Apply & Conflict Resolution
 
-`.config/mise/tasks/install/dotfiles` drives the apply:
+The dotfiles step of `mise bootstrap` applies them.
+A symlink never replaces a real file or directory, and a copy that conflicts with an unmanaged one stops the apply,
+so a conflict is listed rather than overwritten.
+The one symlink with a real directory in its place on a fresh machine is caladan's `~/Downloads`,
+so caladan's `pre-dotfiles` hook clears that directory's deny-delete ACL and moves it to `~/Downloads.bak` first.
 
-1. **Backup pre-flight, for symlinks only.** A symlink cannot replace a real file or directory,
-   and plain `rm` can't remove a macOS deny-delete directory (e.g. a pristine `~/Downloads`).
-   For every `symlink` entry whose target is a real path,
-   the task strips any deny-delete ACL and moves it to `.bak`, preserving the user's data.
-2. **Apply.** `mise dotfiles apply --yes`.
-   A copy that conflicts with an unmanaged file stops the apply and is listed, rather than overwritten.
-
-`doctor:dotfiles` gates on `mise dotfiles status --missing`,
-which exits non-zero on any drift (missing, source missing, or differs).
+`dotfiles:doctor` gates on `mise bootstrap status --missing`,
+which fails on any drift (missing, source missing, or differs).
 A copy edited in place differs:
-the change belongs in the dev clone, and the next `update` asks before overwriting it.
+the change belongs in the dev clone, and the next `dotfiles:update` asks before overwriting it.
 
 ## 9. Mise Task Orchestration
 
-All automation runs through `mise run` with tasks in `.config/mise/tasks/`.
-
-These live in a **project-local** mise scope, not the global config dir.
-Tasks under `global/tasks/` are visible from every directory on the machine,
+A machine is applied by `mise bootstrap` itself, and its tasks are global:
+tasks under `global/tasks/` are visible from every directory on the machine,
 since `global/` is mise's global config dir.
-`.config/mise/tasks/` — one of mise's default file-task dirs, discovered by walking up from the cwd —
-scopes the dotfiles tasks to a checkout without leaking into the global task namespace.
+Each carries a prefix no project uses — `dotfiles:`, `worktree:`, `ref:` —
+since a project task with the same name shadows a global one.
+None is named `bootstrap`, which mise would run on every `mise bootstrap`.
+
+| Task              | Does                                                                      |
+| ----------------- | ------------------------------------------------------------------------- |
+| `dotfiles:update` | `mise bootstrap --self-update --update --upgrade`, attended, from `$HOME` |
+| `dotfiles:doctor` | Both `status --missing` commands and `mise doctor project`, from `$HOME`  |
+
+The repo's own tasks — `generate:*`, `rotate:*`, and the standards' verbs — are in `.config/mise/tasks/`,
+one of mise's default file-task dirs, discovered by walking up from the cwd,
+so they never leak into the global task namespace.
 They read repo files from `$MISE_PROJECT_ROOT`, the checkout they run in,
-so a dev clone's tasks check its own branch.
+so a dev clone's tasks act on its own branch.
 mise won't load a non-global config until it's trusted,
 and nothing here configures that: `mise run` trusts its active config unconditionally at startup,
 so the first task a fresh machine runs records the grant in mise's own trust store.
@@ -362,7 +349,8 @@ The pipeline's pins never collide with the global config.
 `global/` matches none of mise's project config filenames,
 so from inside a checkout mise loads `global/` only as the global config,
 ranked below the project's `.config/mise/config.toml`.
-`doctor:pins` asserts that every pin resolves from the project config,
+The project's `[doctor.checks.pins]` entry, run by `mise doctor project` from a checkout,
+asserts that every pin resolves from the project config,
 so a regression fails a health check instead of going unnoticed.
 
 ### Worktree Projects
@@ -389,76 +377,64 @@ The dotfiles dev clone, `~/Projects/dotfiles`, is one of those projects.
 The system checkout is not: it is a plain clone that only pulls,
 and no work happens in it (§1).
 
-### Install Dependencies
+### Updating
 
-```text
-install
-├── dirs             (parallel)
-├── mise             (parallel)
-│   └── system-packages  (mise bootstrap packages install)
-├── macos            (parallel, darwin only)
-├── login-shell      (parallel, macOS only via config)
-├── dotfiles         (parallel)
-├── zsh-plugins      (parallel)
-└── ssh              (depends: dotfiles)
-```
+`dotfiles:update` runs `mise bootstrap --self-update --update --upgrade` from `$HOME`:
+`--self-update` updates mise and reruns with the new version,
+`--update` fast-forwards the system checkout before its config loads, then the plugin repositories,
+and `--upgrade` moves every global tool and package to its newest release.
+It runs without `--yes`, so its confirmation marks any deployed copy edited in place.
+A `post-tools` hook rewrites mise's own completions, since mise is no tool of its own.
 
-### Update Dependencies
-
-```text
-update               (pulls the system checkout first: `git pull --ff-only`; applies dotfiles last, attended)
-├── mise             (also runs `mise bootstrap packages install` and `upgrade`)
-├── macos            (parallel, darwin only)
-└── zsh-plugins      (parallel)
-```
-
-`update` runs on every machine, so it never writes to the repo.
-It pulls, upgrades the workstation toolchain with `mise upgrade --global` —
-which runs as if outside any project, so the project's config and lockfile are neither read nor changed —
-and installs the pipeline's pins at the versions the committed lockfile records.
-That install sets `MISE_IGNORED_CONFIG_PATHS` to the global config dir:
-`mise install` has no scope flag,
-and run from a checkout it would otherwise install the global tools too,
-under the project's `lockfile = true`,
-which can leave global lockfiles (`global/mise.lock`, `global/locks/`) behind.
-If it bumped the pins itself,
-each machine would rewrite the lockfile at a different moment with a different result,
+It never writes to the repo, and from `$HOME` it never reads the project's config or lockfile.
+The pipeline's pins install at the versions the committed lockfile records,
+when a task first needs them in a checkout.
+If a machine bumped the pins itself,
+each would rewrite the lockfile at a different moment with a different result,
 and the machines and CI would stop agreeing on the versions the lockfile exists to fix.
 
 Renovate is the pins' one writer (`.forgejo/renovate.json5`):
 it opens a pull request per bump,
 the required check runs `check`'s steps against the new tools,
-and every machine's next `update` pulls the merged result.
+and every machine's next `dotfiles:update` pulls the merged result.
 
-### Doctor Dependencies
+### Health
 
-```text
-doctor
-├── tools
-├── mise             (depends: tools; also checks `mise bootstrap packages status --missing`)
-├── repo             (depends: tools)
-│   └── dotfiles     (depends: repo)
-├── dirs
-│   ├── completions  (depends: dirs)
-│   └── zsh-plugins  (depends: dirs)
-├── macos            (parallel, darwin only)
-├── login-shell      (parallel, macOS only via config)
-├── ssh              (parallel)
-├── machine          (parallel)
-└── mas              (parallel, darwin only)
-```
+`dotfiles:doctor` fails if any of these fail:
 
-### Bootstrap
+1. `mise bootstrap status --missing` — every declared part, tools, files, and host checks included.
+2. `mise bootstrap settings status --missing` — the git keys, which the command above does not check.
+3. `mise doctor project` — every `[doctor.checks]` entry the global config declares, with each one's hint.
 
-Full fresh-machine sequence (`.config/mise/tasks/bootstrap`):
+The checks cover what `status` cannot see:
 
-1. Clone the repo to `$DOTFILES_DIR`
-2. Source `env.sh` directly from the checkout
-3. Link `~/.config/mise` to `$DOTFILES_DIR/global`
-4. Install mise if missing, and trust the checkout's project config
-5. Run `machine` (interactive hostname setup, and the machine layer)
-6. Run `install`
-7. Run `doctor` to verify
+| Check               | Declared in         | Asserts                                                                                            |
+| ------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
+| `hostname`          | each machine file   | the OS hostname is the machine's name                                                              |
+| `macos:reset-keys`  | `config.macos.toml` | every reset-catalog key is absent                                                                  |
+| `dotfiles:origin`   | `conf.d/dotfiles/`  | the system checkout's `origin` is the forge, or the GitHub mirror while the forge does not resolve |
+| `dotfiles:checkout` | `conf.d/dotfiles/`  | the system checkout is on `main`, with no local changes                                            |
+| `dotfiles:config`   | `conf.d/dotfiles/`  | `mise dot status` prints no warning                                                                |
+| `git:hk-hooks`      | `conf.d/git/`       | the hook keys match what `hk install --global` would write                                         |
+| `ssh:key`           | `conf.d/ssh/`       | the machine's key exists                                                                           |
+| `claude:guards`     | `conf.d/claude/`    | each Claude Code guard loads and returns the expected decision                                     |
+
+`dotfiles:config` exists because mise skips an invalid `[dotfiles]` entry or an unknown key with only a warning,
+which `status --missing` does not count.
+Each probe a check runs is in `~/.config/mise/libexec/`: `hostname`, `macos-defaults`, `hk-hooks`, and `claude-guards`.
+
+### A Fresh Machine
+
+The README's Setup section has the commands.
+`mise -E <machine> bootstrap --from … --config-dir global --save-env --yes` clones the system checkout,
+links `~/.config/mise`, saves the machine layer, and applies every part.
+It runs twice:
+the first run creates `~/.ssh/config` after the step that sets its mode,
+so the file reaches `0600` only on the second.
+It clones from the forge over HTTPS, which needs no SSH key,
+or from the public GitHub mirror if the forge is down.
+`dotfiles:doctor` then fails until the steps done by hand are done,
+such as pointing `origin` back at the forge after a clone from the mirror.
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 

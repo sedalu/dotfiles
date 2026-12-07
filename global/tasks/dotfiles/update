@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Update mise, the system checkout, and every tool and package, then apply"
+#MISE raw=true
+# The attended form of the sync agent's apply.
+# --self-update updates mise first and reruns with the new version,
+# --update fast-forwards ~/.local/share/dotfiles before its config loads, then the plugin repositories,
+# and --upgrade moves every tool and package to its newest release.
+# It runs without --yes: the confirmation marks any deployed copy edited in place,
+# so a person decides what to keep.
+# It runs from $HOME, so a trusted project's own `bootstrap` task never joins the run.
+set -euo pipefail
+
+cd ~
+exec mise bootstrap --self-update --update --upgrade "$@"

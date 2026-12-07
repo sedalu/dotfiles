@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#USAGE about "Print the git hook keys `hk install --global` would write, or check the global git config against them."
+#USAGE arg "<command>" help="keys: print them as git config lines; toml: as the git module's tables; check: fail while the global config differs"
+# The git module declares hk's hook keys in [bootstrap.settings.git] rather than running `hk install --global`,
+# so the health check sees them and none is unowned.
+# This asks hk what it would write, without touching the machine's own git config:
+# `generate:hk-hooks` turns the answer into the module's tables, and a [doctor.checks] entry runs `check`,
+# so a change in hk reaches the module through a pull request rather than by surprise.
+set -euo pipefail
+
+command="${1:?usage: hk-hooks keys|toml|check}"
+
+# The `hook.hk-*` keys hk writes, one `name value` line each, sorted.
+# hk writes into a scratch file named by GIT_CONFIG_GLOBAL, so the real global config is never read or changed.
+# It runs from an empty directory,
+# since inside a project hk installs that project's hooks rather than its four global events.
+# `~/.local/bin` leads PATH, so the mise hk writes into the command is the installed one,
+# not a link to it in the shims directory, which would put the shims path in the keys.
+keys() {
+	local scratch
+	scratch="$(mktemp -d)"
+	# shellcheck disable=SC2064  # expand now: the trap must remove this call's directory
+	trap "rm -rf '$scratch'" RETURN
+	: >"$scratch/config"
+	(
+		cd "$scratch"
+		GIT_CONFIG_GLOBAL="$scratch/config" HK_MISE=1 \
+			mise x hk -- env PATH="$HOME/.local/bin:$PATH" hk install --global >/dev/null 2>&1
+	)
+	git config --file "$scratch/config" --get-regexp '^hook\.' | sort
+}
+
+case "$command" in
+keys)
+	keys
+	;;
+toml)
+	# One table per hook, its keys in the order the module lists them.
+	# A literal string cannot hold a single quote, so a command with one is refused rather than mangled.
+	keys | awk '
+		{
+			split($1, part, ".")
+			name = part[2]
+			value = substr($0, length($1) + 2)
+			if (index(value, "\047") > 0) {
+				print "hk-hooks: a value holds a single quote: " $0 > "/dev/stderr"
+				exit 1
+			}
+			if (!(name in seen)) { seen[name] = 1; names[++n] = name }
+			if (part[3] == "command") command[name] = value
+			else events[name] = events[name] (events[name] == "" ? "" : ", ") "\"" value "\""
+		}
+		END {
+			for (i = 1; i <= n; i++) {
+				if (i > 1) print ""
+				print "[bootstrap.settings.git.hook." names[i] "]"
+				print "command = \047" command[names[i]] "\047"
+				print "event = [" events[names[i]] "]"
+			}
+		}'
+	;;
+check)
+	# Every hk key the global config holds, against what hk would write:
+	# a key hk dropped shows as much as one it added.
+	if ! diff <(keys) <(git config --global --get-regexp '^hook\.hk-' | sort); then
+		echo "hk-hooks: the global git config's hk hook keys differ from what hk would write (< hk, > config)" >&2
+		exit 1
+	fi
+	;;
+*)
+	echo "hk-hooks: unknown command '$command' (want keys, toml, or check)" >&2
+	exit 2
+	;;
+esac
