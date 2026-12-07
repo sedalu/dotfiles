@@ -10,7 +10,6 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 | `global/`              | mise's global config, linked from `~/.config/mise`                        |
 | `global/conf.d/<app>/` | One module per app: its files and the declarations that deploy them       |
 | `global/libexec/`      | Executables that hooks, wrappers, and tasks call                          |
-| `shell/`               | Bash and Zsh config (env, interactive, completions)                       |
 | `lib/`                 | Shell helper libraries + the macOS reset-catalog                          |
 | `.config/`             | hk pipeline + linter sidecars (shellcheck, rumdl, …)                      |
 | `docs/`                | [Design rationale](docs/DESIGN.md), dev standards, and the task reference |

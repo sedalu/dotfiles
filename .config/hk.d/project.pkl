@@ -5,7 +5,7 @@ import "hk:/Config.pkl"
 // zsh is here because neither shfmt nor shellcheck reads it.
 notOurs = List(
   "global/conf.d/cmux/**",  // JSONC cmux generates
-  "shell/zsh/**"
+  "global/conf.d/zsh/z*"  // zshenv, zprofile, zshrc
 )
 
 formatters: Mapping<String, Config.Step> = new {}

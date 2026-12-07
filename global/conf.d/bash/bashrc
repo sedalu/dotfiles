@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ~/.bashrc, a copy of shell/bash/.bashrc (see [dotfiles] in global/config.toml)
+# ~/.bashrc, deployed from the bash module.
 #
 # Bash interactive non-login load order:
 #   /etc/bash.bashrc      system    Linux only
@@ -16,13 +16,11 @@
 [[ $- != *i* ]] && return
 
 # Ensure environment is loaded.
-# In login shells, .bash_profile already sourced bash_env.
-# In non-login shells spawned from zsh, env vars are inherited.
-# This covers the edge case of a non-login bash shell in a clean environment
+# ~/.config/bash/env loads it only when SHELL_ENV shows it is not already inherited,
+# which covers a non-login bash in a clean environment
 # (containers, `env -i bash`, etc.).
-if [[ -z "$HOMEBREW_PREFIX" ]]; then
-	source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
-fi
+# shellcheck source=SCRIPTDIR/env
+source "${XDG_CONFIG_HOME:-$HOME/.config}/bash/env"
 
 # --- Activations ------------------------
 
@@ -90,4 +88,5 @@ bind '"\\C-x\\C-e": edit-and-execute-command'
 
 # --- Shared interactive config ----------
 
+# shellcheck source=SCRIPTDIR/../shell/interactive.sh
 source "$XDG_CONFIG_HOME/shell/interactive.sh"

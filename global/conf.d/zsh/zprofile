@@ -1,4 +1,4 @@
-# $ZDOTDIR/.zprofile
+# ~/.config/zsh/.zprofile, deployed from the zsh module.
 #
 # Zsh load order:
 #   /etc/zshenv           system    always

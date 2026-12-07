@@ -1,4 +1,4 @@
-# $ZDOTDIR/.zshrc
+# ~/.config/zsh/.zshrc, deployed from the zsh module.
 #
 # Zsh load order:
 #   /etc/zshenv           system    always

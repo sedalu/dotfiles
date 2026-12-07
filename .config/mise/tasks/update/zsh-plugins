@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-# Declared in [bootstrap.repos] (mise/config.toml).
+# Declared in [bootstrap.repos] (global/conf.d/zsh/mise.toml).
 # mise runs git fetch and pull without -q,
 # so keep only the lines that report a change.
 if ! output=$(mise bootstrap repos update --skip-dirty --yes 2>&1); then

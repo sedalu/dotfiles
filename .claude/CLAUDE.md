@@ -19,7 +19,6 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `global/`              | mise's global config (`~/.config/mise` links here): tools, packages, global tasks, wrappers (`bin/`)           |
 | `global/conf.d/<app>/` | One module per app: its files, and the `[dotfiles]` or `[dotfile_groups]` that deploy them, in its `mise.toml` |
 | `global/libexec/`      | Executables that hooks, wrappers, and tasks call, always as `~/.config/mise/libexec/…`                         |
-| `shell/`               | Shared env (`env.sh`, `interactive.sh`) + bash/zsh dirs, still declared in `global/config.toml`                |
 | `lib/`                 | Shell helper libraries + the macOS reset-catalog (`dotfiles/macos-settings.sh`)                                |
 | `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
 
@@ -121,13 +120,17 @@ that calls `~/.config/mise/libexec/install-fonts` to move the font files to the 
   Both skip when no `[bootstrap.user]` entry loads.
 - **Commit messages** — conventional commits: `type(scope): description`
   (e.g., `feat(mise): add ripgrep`, `fix(zsh): override HISTFILE`).
-- **Shell config split** — `shell/env.sh` holds environment variables
-  (sourced by both `.zshenv` and `bash_env`).
-  `shell/interactive.sh` holds aliases, functions, and interactive setup
+- **Shell config split** — three modules.
+  `shell` deploys `~/.config/shell/`: `env.sh` holds environment variables
+  (sourced by `~/.zshenv`, `~/.bash_profile`, and `~/.config/bash/env`),
+  `os.sh` comes from its OS layer,
+  and `interactive.sh` holds functions and interactive setup
   (sourced by `.zshrc` and `.bashrc`).
-  Bash- and zsh-specific files live under `shell/bash/` and `shell/zsh/`.
-- **Performance** — expensive shell activations (direnv, fzf, starship, zoxide) are cached.
-  Homebrew paths are hardcoded in `env.sh` to avoid `brew shellenv` overhead.
+  `zsh` deploys `~/.zshenv` and `~/.config/zsh/`, the `ZDOTDIR`;
+  `bash` deploys `~/.bash_profile`, `~/.bashrc`, and `~/.config/bash/env`, the `BASH_ENV`.
+  Module source files carry no leading dot: `zshrc`, not `.zshrc`.
+- **Performance** — expensive shell activations (fnox, fzf, starship, zoxide) are cached.
+  Homebrew paths are hardcoded in `os.sh` to avoid `brew shellenv` overhead.
 
 ## Code quality (hk)
 
@@ -143,7 +146,7 @@ Run `mise lock && mise install` after moving a pin, and commit what it wrote.
 
 The repo's own entries go only where the standards' `setup.md` reserves:
 
-- **`.config/hk.d/project.pkl`** — `notOurs` (`global/conf.d/cmux/` and `shell/zsh/`, since shfmt/shellcheck can't read zsh).
+- **`.config/hk.d/project.pkl`** — `notOurs` (`global/conf.d/cmux/` and the zsh module's sources, since shfmt/shellcheck can't read zsh).
 - **`.typos.toml`** — the spelling allow-list.
 - **`.config/mise/config.toml`** — the unit pins and the tools they pin.
 - **`.config/miserc.toml`** — no unit ships one; it keeps a checkout's `global/` modules out of project discovery.

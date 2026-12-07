@@ -1,7 +1,7 @@
 # shellcheck shell=bash
-# $XDG_CONFIG_HOME/shell/path.sh
-# PATH construction — sourced by env.sh (every shell, via .zshenv)
-# and again by $ZDOTDIR/.zprofile on login shells AFTER /etc/zprofile runs path_helper.
+# ~/.config/shell/path.sh, deployed from the shell module.
+# PATH construction — sourced by env.sh (every shell, via ~/.zshenv)
+# and again by ~/.config/zsh/.zprofile on login shells AFTER /etc/zprofile runs path_helper.
 #
 # path_helper (login shells only) re-prepends the system dirs (/usr/bin, /bin, …) to the FRONT of PATH,
 # which would otherwise shadow Homebrew and mise with macOS's stock tools
@@ -12,16 +12,14 @@
 # mise activation runs later in .zshrc and still prepends tool dirs ahead of everything.
 #
 # Requires bash or zsh (uses [[ ]] syntax).
-# Assumes XDG_* are already exported.
+# Assumes XDG_* and the OS layer's HOMEBREW_PREFIX are already exported.
 
 export PATH="${XDG_CONFIG_HOME}/bin:${PATH}"
 export PATH="${HOME}/.local/bin:${PATH}"
 
 # Homebrew
-if [[ -d /opt/homebrew ]]; then
-	export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}"
-elif [[ -d /home/linuxbrew/.linuxbrew ]]; then
-	export PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:${PATH}"
+if [[ -n "${HOMEBREW_PREFIX:-}" ]]; then
+	export PATH="${HOMEBREW_PREFIX}/bin:${HOMEBREW_PREFIX}/sbin:${PATH}"
 fi
 
 # mise shims

@@ -709,20 +709,27 @@ Development tools still install, for the admin account only, since they live in 
 
 ### Files
 
-| File                         | Read by                                  | Holds                                                 |
-| ---------------------------- | ---------------------------------------- | ----------------------------------------------------- |
-| `~/.zshenv`                  | every zsh                                | `ZDOTDIR`, then the shared environment                |
-| `~/.config/zsh/.zprofile`    | login zsh                                | `PATH` restored after macOS's `path_helper`           |
-| `~/.config/zsh/.zshrc`       | interactive zsh                          | `compinit`, then `mise activate zsh`, plugins, prompt |
-| `~/.bash_profile`            | login bash                               | the shared environment, then `.bashrc`                |
-| `~/.bashrc`                  | interactive bash                         | `mise activate bash`, completions, prompt             |
-| `~/.config/shell/env.sh`     | both, through the files above            | XDG variables, tool relocations, `PATH`, `BASH_ENV`   |
-| `~/.config/bash/env`         | non-interactive bash, through `BASH_ENV` | the shared environment                                |
-| `~/.config/shell/os.sh`      | `env.sh`, when present                   | the OS layer                                          |
-| `~/.config/shell/machine.sh` | `env.sh`, when present                   | the machine layer                                     |
+| File                             | Read by                                  | Holds                                                 |
+| -------------------------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `~/.zshenv`                      | every zsh                                | `ZDOTDIR`, then the shared environment                |
+| `~/.config/zsh/.zshenv`          | a zsh that inherits `ZDOTDIR`            | the same file as `~/.zshenv`                          |
+| `~/.config/zsh/.zprofile`        | login zsh                                | `PATH` restored after macOS's `path_helper`           |
+| `~/.config/zsh/.zshrc`           | interactive zsh                          | `compinit`, then `mise activate zsh`, plugins, prompt |
+| `~/.bash_profile`                | login bash                               | the shared environment, then `.bashrc`                |
+| `~/.bashrc`                      | interactive bash                         | `mise activate bash`, completions, prompt             |
+| `~/.config/shell/env.sh`         | both, through the files above            | XDG variables, tool relocations, `PATH`, `BASH_ENV`   |
+| `~/.config/shell/path.sh`        | `env.sh`, and `.zprofile` again          | `PATH`, restored after `path_helper`                  |
+| `~/.config/shell/interactive.sh` | `.zshrc` and `.bashrc`                   | functions, pager and fzf settings                     |
+| `~/.config/bash/env`             | non-interactive bash, through `BASH_ENV` | the shared environment                                |
+| `~/.config/shell/os.sh`          | `env.sh`, when present                   | the OS layer                                          |
+| `~/.config/shell/machine.sh`     | `env.sh`, when present                   | the machine layer                                     |
 
 `~/.zshenv`, `~/.bash_profile`, and `~/.bashrc` are the only shell files in `$HOME`:
 bash has no relocation, and zsh needs one file to learn `ZDOTDIR`.
+`~/.config/bash/env` loads `env.sh` only when `SHELL_ENV` is unset,
+which `env.sh` exports as its last step,
+so a script keeps the environment it inherits,
+and the `PATH` a mise task or an activated shell gave it.
 
 `os.sh` and `machine.sh` deploy from the shell module's `mise.macos.toml`, `mise.linux.toml`, and `mise.<machine>.toml`,
 so the runtime sources fixed names
@@ -769,10 +776,10 @@ A tool whose `postinstall` leaves files behind declares a `postuninstall` that r
   and its `postuninstall` removes them.
 
 `.zshrc` adds `$XDG_DATA_HOME/zsh/site-functions` to `fpath`
-and runs `compinit -d "$XDG_CACHE_HOME/zsh/zcompdump"`
+and runs `compinit -d "$XDG_CACHE_HOME/zsh/compdump"`
 before `mise activate zsh`.
 Activation runs its own `compinit` when `compdef` is not yet defined,
-and that one writes `~/.zcompdump`.
+and that one writes `$ZDOTDIR/.zcompdump`.
 With `compdef` already defined, activation registers the packslip completions at once.
 
 ### Aliases

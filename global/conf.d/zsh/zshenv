@@ -1,4 +1,4 @@
-# ~/.zshenv, a copy of shell/zsh/.zshenv (see [dotfiles] in global/config.toml)
+# ~/.zshenv and ~/.config/zsh/.zshenv, deployed from the zsh module.
 #
 # Zsh load order:
 #   /etc/zshenv           system    always
@@ -16,7 +16,7 @@ source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
 
 # --- Zsh-specific -----------------------
 
-export ZDOTDIR="$XDG_CONFIG_HOME/shell/zsh"
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
 typeset -U PATH path fpath
 [[ -d "$XDG_CACHE_HOME/zsh" ]] || mkdir -p "$XDG_CACHE_HOME/zsh"
 [[ -d "$XDG_STATE_HOME/zsh" ]] || mkdir -p "$XDG_STATE_HOME/zsh"

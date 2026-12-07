@@ -81,25 +81,29 @@ That also keeps hundreds of megabytes of upstream git history out of Time Machin
 
 ## 3. Shell Load Order
 
-The shell config is split into two shared files,
-deployed from `shell/` by the `shell` group:
+The shell config is three modules.
+`shell` deploys the files both shells share to `~/.config/shell/`:
 
 - **`~/.config/shell/env.sh`** — environment variables only
-  (sourced by both `.zshenv` and `bash_env`)
-- **`~/.config/shell/interactive.sh`** — aliases, functions, pager/fzf config
+  (sourced by `.zshenv`, `.bash_profile`, and `~/.config/bash/env`)
+- **`~/.config/shell/os.sh`** — the OS layer's Homebrew variables, sourced by `env.sh`
+- **`~/.config/shell/path.sh`** — `PATH`, sourced by `env.sh` and again after `path_helper`
+- **`~/.config/shell/interactive.sh`** — functions, pager/fzf config
   (sourced by both `.zshrc` and `.bashrc`)
+
+`zsh` deploys `~/.zshenv` and `~/.config/zsh/`;
+`bash` deploys `~/.bash_profile`, `~/.bashrc`, and `~/.config/bash/env`.
 
 ### Bash Chain
 
 ```text
 .bash_profile
-├── source bash_env
-│   └── source env.sh           (XDG, PATH, DOTFILES_DIR)
+├── source env.sh               (XDG, os.sh, PATH, BASH_ENV, SHELL_ENV)
+├── source ~/.config/bash/env   (HISTFILE)
 ├── mkdir state/cache dirs
-├── export BASH_ENV=bash_env    (non-interactive inheritance)
 └── source .bashrc
     ├── [guard: exit if non-interactive]
-    ├── [fallback: re-source env if HOMEBREW_PREFIX unset]
+    ├── source ~/.config/bash/env  (env.sh only if SHELL_ENV is unset)
     ├── mise activate bash
     ├── _cached_source: fnox, fzf, starship, zoxide
     ├── history, completions, options, keybindings
@@ -110,8 +114,8 @@ deployed from `shell/` by the `shell` group:
 
 ```text
 .zshenv
-├── source env.sh               (XDG, PATH, DOTFILES_DIR)
-├── export ZDOTDIR=~/.config/shell/zsh
+├── source env.sh               (XDG, os.sh, PATH, BASH_ENV, SHELL_ENV)
+├── export ZDOTDIR=~/.config/zsh
 ├── mkdir state/cache dirs
 └── export HISTFILE
 
@@ -126,11 +130,14 @@ deployed from `shell/` by the `shell` group:
 
 ### Key Mechanisms
 
-**`BASH_ENV` trick:** `.bash_profile` exports `BASH_ENV` pointing to `bash_env`,
-so non-interactive bash processes (cron, `env -i bash -c '...'`) inherit the full environment.
+**`BASH_ENV`:** `env.sh` exports `BASH_ENV` pointing to `~/.config/bash/env`,
+so every non-interactive bash started under either shell reads it.
+That file sources `env.sh` only when `SHELL_ENV` is unset,
+which `env.sh` exports as its last step,
+so an inherited environment, and the `PATH` a mise task or activated shell set, is left as it is.
 
-**`.bashrc` fallback:** Re-sources env if `HOMEBREW_PREFIX` is unset —
-covers the edge case of a non-login bash shell in a clean environment (containers, `env -i bash`).
+**`$ZDOTDIR/.zshenv`:** a zsh that inherits `ZDOTDIR` reads `~/.config/zsh/.zshenv` rather than `~/.zshenv`,
+so the zsh module deploys the same file to both.
 
 **`_cached_source`:** Regenerates activation scripts only when the binary is newer than the cached output.
 Caches live at `$XDG_CACHE_HOME/{bash,zsh}/init/`.
@@ -149,10 +156,12 @@ Avoids subprocess overhead on every shell start.
 | App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]`             | Skipped (manager unavailable)  |
 | System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet) |
 
-Homebrew paths are hardcoded in `env.sh` to avoid a `brew shellenv` subprocess on every shell start.
+Homebrew paths are hardcoded in `os.sh` to avoid a `brew shellenv` subprocess on every shell start.
 
-The shell files have no OS layer of their own:
-what differs by OS is branched inline, as the Homebrew prefix is, by which prefix exists.
+`os.sh` is the shell module's OS layer:
+`mise.macos.toml` deploys `os.macos.sh` to `~/.config/shell/os.sh`, and `mise.linux.toml` deploys `os.linux.sh`.
+`env.sh` sources it, and `~/.config/shell/machine.sh` after everything else, when each is present;
+no machine deploys a `machine.sh` yet.
 
 ## 5. Machine-Specific Variations
 
@@ -190,10 +199,10 @@ and caladan's scalar preferences (24-hour clock, menu-bar clock options, …) to
 
 ### Separate Directories
 
-| Shell | Config dir    | Cache dir               | State dir               |
-| ----- | ------------- | ----------------------- | ----------------------- |
-| Bash  | `shell/bash/` | `$XDG_CACHE_HOME/bash/` | `$XDG_STATE_HOME/bash/` |
-| Zsh   | `shell/zsh/`  | `$XDG_CACHE_HOME/zsh/`  | `$XDG_STATE_HOME/zsh/`  |
+| Shell | Config dir          | Cache dir               | State dir               |
+| ----- | ------------------- | ----------------------- | ----------------------- |
+| Bash  | `~/.config/bash/`   | `$XDG_CACHE_HOME/bash/` | `$XDG_STATE_HOME/bash/` |
+| Zsh   | `~/.config/zsh/`    | `$XDG_CACHE_HOME/zsh/`  | `$XDG_STATE_HOME/zsh/`  |
 
 ### Per-Shell Directories
 
@@ -264,7 +273,6 @@ Files are declared in mise's `[dotfile_groups]` and `[dotfiles]` tables and appl
 Each app is a module, `global/conf.d/<app>/`, holding its files and, in its `mise.toml`, the entries that deploy them;
 mise loads every module's `mise.toml` as part of the global config,
 and its OS and machine files (`mise.macos.toml`, `mise.<machine>.toml`) with the matching layer.
-The shell files stay in `shell/`, declared in `global/config.toml`, until they become modules.
 Per-machine entries in `config.${MACHINE}.toml` union with the rest (see §5).
 `settings.dotfiles.default_mode` is `copy`,
 and `settings.dotfiles.root` is `{{ mise_config_dir }}/conf.d`,
@@ -281,7 +289,9 @@ A module's copy group excludes `/mise*.toml`, so its own declarations stay out o
 | `~/.claude/settings.json`                                                                         | a merge edit in that group: only our keys |
 | `~/.config/gh/config.yml`                                                                         | a merge edit: only our keys               |
 | `~/.config/starship.toml`, `~/.config/user-dirs.dirs`, `~/.config/fnox/config.toml`               | a copy each                               |
-| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`                                                       | a copy each                               |
+| `~/.bash_profile`, `~/.bashrc`, `~/.zshenv`, and the rest of the `bash` and `zsh` modules         | a copy each                               |
+| `~/.config/shell/os.sh`                                                                           | a copy from the OS layer                  |
+| Legacy paths a relocated tool or shell used to write, such as `~/.lesshst`                        | `absent`                                  |
 | `~/.ssh/config`                                                                                   | a copy, `0600`                            |
 | `~/.config/go/env`                                                                                | a template of `conf.d/go/env.tmpl`        |
 

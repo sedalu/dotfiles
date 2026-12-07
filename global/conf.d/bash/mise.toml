@@ -1,0 +1,9 @@
+# bash has no relocation, so its two startup files stay in $HOME;
+# non-interactive bash reads ~/.config/bash/env through BASH_ENV.
+[dotfiles]
+"~/.bash_profile" = "bash_profile"
+"~/.bashrc" = "bashrc"
+"~/.config/bash/env" = "env"
+
+# The path bash writes without HISTFILE.
+"~/.bash_history" = { mode = "absent" }

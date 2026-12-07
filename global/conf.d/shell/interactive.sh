@@ -1,8 +1,8 @@
 # shellcheck shell=bash
-# $XDG_CONFIG_HOME/shell/interactive.sh
-# Shared interactive config — sourced by .zshrc and .bashrc.
+# ~/.config/shell/interactive.sh, deployed from the shell module.
+# Shared interactive config — sourced by ~/.config/zsh/.zshrc and ~/.bashrc.
 # Contains: pager, fzf, functions.
-# Aliases are managed via [shell_aliases] in the mise global config.
+# Aliases are managed via [shell_alias] in the mise global config.
 
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 

@@ -1,0 +1,14 @@
+# The environment both shells share, sourced from ~/.zshenv, ~/.bash_profile, and ~/.config/bash/env.
+# The OS layer's os.sh deploys from mise.macos.toml and mise.linux.toml.
+[dotfile_groups.shell]
+target = "~/.config/shell"
+mode = "copy"
+exclude = ["/mise*.toml", "/os.*.sh"]
+
+# Each tool env.sh relocates keeps its legacy path absent,
+# so a tool that stops honoring its variable shows up in `mise dot status`.
+[dotfiles]
+"~/.docker/config.json" = { mode = "absent" }  # DOCKER_CONFIG
+"~/.lesshst" = { mode = "absent" }  # LESSHISTFILE
+"~/.npmrc" = { mode = "absent" }  # NPM_CONFIG_USERCONFIG
+"~/.viminfo" = { mode = "absent" }  # VIMINIT

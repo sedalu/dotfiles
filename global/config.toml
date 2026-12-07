@@ -11,6 +11,11 @@ verbose = false
 [settings.github]
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
+# Every file this repo authors deploys from the checkout as a copy,
+# applied by `install:dotfiles` and checked by `doctor:dotfiles`.
+# Each app's entries live in its module, conf.d/<app>/mise.toml;
+# per-machine entries live in config.<machine>.toml.
+#
 # Relative group roots start at dotfiles.root, the modules' folder;
 # relative entry sources start at the declaring file's directory.
 [settings.dotfiles]
@@ -28,24 +33,6 @@ root = "{{ mise_config_dir }}/conf.d"
 "brew:zsh" = "latest"
 "brew:openssl@4" = "latest"  # linked by Rust crates (openssl-sys) built from source
 "brew:pkgconf" = "latest"  # helps compilers locate openssl and other libs when building from source
-
-# Zsh plugins, cloned by `mise bootstrap repos apply` (wired into `install:zsh-plugins`).
-# Keys expand only a leading `~/` —
-# no env vars, no templates.
-[bootstrap.repos."~/.local/share/zsh/plugins/fzf-tab"]
-url = "https://github.com/Aloxaf/fzf-tab.git"
-
-[bootstrap.repos."~/.local/share/zsh/plugins/zsh-autosuggestions"]
-url = "https://github.com/zsh-users/zsh-autosuggestions.git"
-
-[bootstrap.repos."~/.local/share/zsh/plugins/zsh-completions"]
-url = "https://github.com/zsh-users/zsh-completions.git"
-
-[bootstrap.repos."~/.local/share/zsh/plugins/zsh-fast-syntax-highlighting"]
-url = "https://github.com/zdharma-continuum/fast-syntax-highlighting.git"
-
-[bootstrap.repos."~/.local/share/zsh/plugins/zsh-history-substring-search"]
-url = "https://github.com/zsh-users/zsh-history-substring-search.git"
 
 # Scalar macOS `defaults write` preferences,
 # applied by `mise bootstrap macos-defaults apply` (wired into `install:macos`).
@@ -92,26 +79,6 @@ NSAutomaticPeriodSubstitutionEnabled = true
 # Use F1–F12 as standard function keys.
 # https://macos-defaults.com/keyboard/applekeyboardfnstate.html
 "com.apple.keyboard.fnState" = true
-
-# Every file this repo authors deploys from the checkout as a copy,
-# applied by `install:dotfiles` and checked by `doctor:dotfiles`.
-# Each app's entries live in its module, conf.d/<app>/mise.toml;
-# per-machine entries live in config.<machine>.toml.
-# The shell files stay here until they become modules (docs/MIGRATION.md, Phase 4).
-[dotfile_groups.shell]
-target = "~/.config/shell"
-mode = "copy"
-root = "../../shell"
-
-# bash has no relocation, and zsh needs one file in $HOME to learn ZDOTDIR.
-[dotfiles."~/.bash_profile"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../shell/bash/.bash_profile"
-
-[dotfiles."~/.bashrc"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../shell/bash/.bashrc"
-
-[dotfiles."~/.zshenv"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "../shell/zsh/.zshenv"
 
 [shell_alias]
 # eza -> ls

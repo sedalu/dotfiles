@@ -7,10 +7,10 @@ dotfiles_dirs=(
 	"$XDG_CONFIG_HOME"
 	"$XDG_DATA_HOME"
 	"$XDG_STATE_HOME"
-	# shell/bash
+	# bash
 	"$XDG_DATA_HOME/bash/completions"
 	"$XDG_STATE_HOME/bash"
-	# shell/zsh
+	# zsh
 	"$XDG_STATE_HOME/zsh"
 	"$XDG_CACHE_HOME/zsh/init"
 	"$XDG_DATA_HOME/zsh/site-functions"

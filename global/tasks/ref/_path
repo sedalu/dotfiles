@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # mise/tasks/ref/_path — resolve a repo spec to its clone URL and its path under $REF_REPOS_DIR
 
-: "${REF_REPOS_DIR:?REF_REPOS_DIR is not set — is shell/env.sh loaded?}"
+: "${REF_REPOS_DIR:?REF_REPOS_DIR is not set — is ~/.config/shell/env.sh loaded?}"
 
 # Derive <host>/<owner>/<repo> from a clone URL.
 # Two shapes reach this:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ~/.bash_profile, a copy of shell/bash/.bash_profile (see [dotfiles] in global/config.toml)
+# ~/.bash_profile, deployed from the bash module.
 #
 # Bash login shell load order:
 #   /etc/profile          system
@@ -18,16 +18,19 @@
 # Note: this file explicitly sources .bashrc so interactive login shells
 #       (e.g. macOS Terminal.app, which opens login shells) get interactive config.
 
-source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/bash/bash_env"
+# A login shell builds its environment afresh,
+# since /etc/profile's path_helper has just reordered PATH.
+# shellcheck source=SCRIPTDIR/../shell/env.sh
+source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
+# shellcheck source=SCRIPTDIR/env
+source "$XDG_CONFIG_HOME/bash/env"
 
 # Ensure state dirs exist.
 [[ -d "$XDG_STATE_HOME/bash" ]] || mkdir -p "$XDG_STATE_HOME/bash"
 [[ -d "$XDG_CACHE_HOME/bash" ]] || mkdir -p "$XDG_CACHE_HOME/bash"
 
-# Export BASH_ENV so non-interactive scripts inherit the environment.
-export BASH_ENV="$XDG_CONFIG_HOME/shell/bash/bash_env"
-
 # Source .bashrc for interactive login shells.
-if [[ -f "$XDG_CONFIG_HOME/shell/bash/.bashrc" ]]; then
-	source "$XDG_CONFIG_HOME/shell/bash/.bashrc"
+if [[ -f "$HOME/.bashrc" ]]; then
+	# shellcheck source=SCRIPTDIR/bashrc
+	source "$HOME/.bashrc"
 fi

@@ -1,6 +1,6 @@
 # shellcheck shell=bash
-# $XDG_CONFIG_HOME/shell/env.sh
-# Shared environment variables — sourced by .zshenv and bash_env.
+# ~/.config/shell/env.sh, deployed from the shell module.
+# Shared environment variables — sourced by ~/.zshenv, ~/.bash_profile, and ~/.config/bash/env.
 # Requires bash or zsh (uses [[ ]] syntax).
 # Does NOT contain: HISTFILE, ZDOTDIR, interactive config, activations.
 
@@ -14,7 +14,7 @@ export XDG_STATE_HOME="$HOME/.local/state"
 # --- XDG User Directories ---------------
 
 if [[ -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]]; then
-	# shellcheck source=SCRIPTDIR/../global/conf.d/xdg/user-dirs.dirs
+	# shellcheck source=SCRIPTDIR/../xdg/user-dirs.dirs
 	source "$XDG_CONFIG_HOME/user-dirs.dirs"
 	export XDG_DESKTOP_DIR
 	export XDG_DOWNLOAD_DIR
@@ -27,23 +27,13 @@ if [[ -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]]; then
 	export XDG_PROJECTS_DIR
 fi
 
-# --- Homebrew ---------------------------
-# Hardcoded to avoid a subprocess from `brew shellenv` on every shell start.
+# --- OS layer ---------------------------
+# Homebrew's paths, written out to avoid a subprocess from `brew shellenv` on every shell start.
+# Deployed from the shell module's mise.macos.toml or mise.linux.toml.
 
-if [[ -d /opt/homebrew ]]; then
-	# macOS (Apple Silicon)
-	export HOMEBREW_PREFIX="/opt/homebrew"
-	export HOMEBREW_CELLAR="/opt/homebrew/Cellar"
-	export HOMEBREW_REPOSITORY="/opt/homebrew"
-	export MANPATH="/opt/homebrew/share/man${MANPATH+:$MANPATH}:"
-	export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
-elif [[ -d /home/linuxbrew/.linuxbrew ]]; then
-	# Linux
-	export HOMEBREW_PREFIX="/home/linuxbrew/.linuxbrew"
-	export HOMEBREW_CELLAR="/home/linuxbrew/.linuxbrew/Cellar"
-	export HOMEBREW_REPOSITORY="/home/linuxbrew/.linuxbrew/Homebrew"
-	export MANPATH="/home/linuxbrew/.linuxbrew/share/man${MANPATH+:$MANPATH}:"
-	export INFOPATH="/home/linuxbrew/.linuxbrew/share/info:${INFOPATH:-}"
+if [[ -f "$XDG_CONFIG_HOME/shell/os.sh" ]]; then
+	# shellcheck source=SCRIPTDIR/os.macos.sh
+	source "$XDG_CONFIG_HOME/shell/os.sh"
 fi
 
 # Quiet Homebrew's chatter:
@@ -55,7 +45,11 @@ export HOMEBREW_NO_UPDATE_REPORT_NEW=1
 # --- PATH -------------------------------
 # Factored into path.sh so login shells can re-apply it after path_helper (see path.sh header).
 
+# shellcheck source=SCRIPTDIR/path.sh
 source "$XDG_CONFIG_HOME/shell/path.sh"
+
+# Non-interactive bash reads its environment through BASH_ENV.
+export BASH_ENV="$XDG_CONFIG_HOME/bash/env"
 
 # --- Dotfiles ---------------------------
 
@@ -116,3 +110,16 @@ export NO_UPDATE_NOTIFIER=1
 
 # Vim — relocate viminfo to state (helix is $EDITOR; no vimrc in use).
 export VIMINIT="set viminfofile=$XDG_STATE_HOME/vim/viminfo"
+
+# --- Machine layer ----------------------
+# Deployed from a module's mise.<machine>.toml when that machine needs one.
+
+if [[ -f "$XDG_CONFIG_HOME/shell/machine.sh" ]]; then
+	# shellcheck source=/dev/null  # no machine declares one yet
+	source "$XDG_CONFIG_HOME/shell/machine.sh"
+fi
+
+# --- Loaded -----------------------------
+# Set last, so it marks a complete environment:
+# ~/.config/bash/env leaves an inherited one as it is.
+export SHELL_ENV="$XDG_CONFIG_HOME/shell/env.sh"

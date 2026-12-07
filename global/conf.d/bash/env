@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ~/.config/bash/env, deployed from the bash module.
+# Bash environment — sourced by ~/.bash_profile, ~/.bashrc, and $BASH_ENV.
+# Equivalent to zsh's .zshenv: loads shared env vars for all bash contexts.
+
+# BASH_ENV runs this for every bash script.
+# An inherited environment is kept as it is,
+# so a script started from an activated shell or a mise task keeps the PATH it was given.
+# SHELL_ENV is set only by env.sh, as its last step.
+if [[ -z "${SHELL_ENV:-}" ]]; then
+	# shellcheck source=SCRIPTDIR/../shell/env.sh
+	source "${XDG_CONFIG_HOME:-$HOME/.config}/shell/env.sh"
+fi
+
+# --- Bash-specific -------------------------
+
+export HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/bash/history"
