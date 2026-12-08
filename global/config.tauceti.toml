@@ -22,9 +22,9 @@ autorestart = true
 filevault = true
 auto_login = false
 
-# caladan may log in to the admin account, to help without a screen.
+# caladan may log in, to help without a screen.
 # The default mode adds caladan's key and keeps any other the account has.
-[bootstrap.ssh.authorized_keys.seth]
+[bootstrap.ssh.authorized_keys.sethlumnah]
 key_files = ["conf.d/ssh/keys/caladan.pub"]
 
 # The pre-packages hook has no status of its own, so `mise doctor project` checks the name.
