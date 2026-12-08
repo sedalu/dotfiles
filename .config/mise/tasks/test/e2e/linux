@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+#MISE description="Bootstrap a fresh Linux VM from this checkout and run dotfiles:doctor"
+#MISE tags=["test:e2e"]
+set -euo pipefail
+
+# Proves the first goal on Linux:
+# the fresh-machine command of the design's §9, run against this checkout in a fresh Ubuntu VM,
+# leaves a machine that `dotfiles:doctor` passes.
+# A VM rather than a container, because a container has no systemd user manager,
+# and mise would skip any systemd unit a module declares instead of applying it.
+#
+# It is VM-marked, with the semantics the standards' testing.md gives CONTAINER_TESTS:
+# VM_TESTS=off skips it, and unset, a missing VM runtime fails the run.
+# CONTAINER_TESTS cannot serve, since a runner with Docker and no hypervisor must not set it;
+# the switch is proposed as boldlygo/standards#118.
+case "${VM_TESTS-}" in
+"") ;;
+off)
+	echo "skipped: VM_TESTS=off"
+	exit 0
+	;;
+*)
+	echo "VM_TESTS=${VM_TESTS} is not a value this test knows; unset it, or set it to off" >&2
+	exit 1
+	;;
+esac
+command -v limactl >/dev/null || {
+	echo "no VM runtime: limactl is missing; run \`mise install\`, or set VM_TESTS=off" >&2
+	exit 1
+}
+if [[ "$(uname -s)" == Linux && ! -w /dev/kvm ]]; then
+	echo "no VM runtime: /dev/kvm is not usable; set VM_TESTS=off where there is none" >&2
+	exit 1
+fi
+
+root="$MISE_PROJECT_ROOT"
+vm="dotfiles-e2e-$$"
+scratch="$(mktemp -d)"
+cleanup() {
+	limactl delete --force "$vm" >/dev/null 2>&1 || true
+	rm -rf "$scratch"
+}
+trap cleanup EXIT
+
+# The source is the working tree as it stands, uncommitted edits included,
+# committed on `main` in a repo of its own:
+# the VM cannot follow a worktree's .git file back to its main checkout,
+# and `dotfiles:checkout` expects the system checkout on `main`.
+src="$scratch/dotfiles"
+mkdir "$src"
+git -C "$root" ls-files -z --cached --others --exclude-standard |
+	while IFS= read -r -d '' f; do
+		[[ -e "$root/$f" ]] && printf '%s\0' "$f"
+	done |
+	tar -C "$root" --null -T - -cf - |
+	tar -C "$src" -xf -
+# Committed with plumbing, as the sync agent builds its commits,
+# so no commit hook lints a snapshot that `check` already covers.
+git -C "$src" init -q -b main
+git -C "$src" add -A
+commit="$(git -C "$src" -c user.name=test -c user.email=test@localhost commit-tree -m snapshot "$(git -C "$src" write-tree)")"
+git -C "$src" update-ref refs/heads/main "$commit"
+
+# Only the snapshot is mounted, read-only; nothing else of the host reaches the VM.
+echo "starting ${vm}"
+limactl start --tty=false --name "$vm" \
+	--cpus 4 --memory 8 --disk 30 --containerd none \
+	--mount-only "$src" template:ubuntu >"$scratch/start.log" 2>&1 || {
+		cat "$scratch/start.log" >&2
+		exit 1
+	}
+
+# The guest runs a login shell, so it reads the profile the bootstrap writes, as a person logging in would.
+guest() { limactl shell --workdir / "$vm" bash -lc "$1"; }
+
+# The bootstrap's chsh asks for the user's password, which a person at the machine types,
+# but lima's guest user has none.
+# The VM lets chsh through without one, after PAM's check that the shell is listed in /etc/shells.
+guest "sudo sed -i '/^auth[[:space:]]*required[[:space:]]*pam_shells.so/a auth sufficient pam_permit.so' /etc/pam.d/chsh"
+
+# GitHub's anonymous API limit is lower than a full bootstrap's release lookups.
+# The host's token reaches the bootstrap on stdin, so it is never written in the VM or shown in a process list.
+token="$(gh auth token 2>/dev/null || true)"
+echo "bootstrapping ${vm}"
+printf '%s\n' "$token" | guest "
+	set -euo pipefail
+	IFS= read -r GITHUB_TOKEN; [[ -n \$GITHUB_TOKEN ]] && export GITHUB_TOKEN
+	curl -fsSL https://mise.run | sh
+	MISE_IGNORED_CONFIG_PATHS=\"\$HOME/.local/share/dotfiles/.config\" \
+		~/.local/bin/mise bootstrap \
+		--from '$src' \
+		--from-dir ~/.local/share/dotfiles \
+		--config-dir global \
+		--yes </dev/null
+	# The second manual step of §9: origin is the forge, not the snapshot it was cloned from.
+	git -C ~/.local/share/dotfiles remote set-url origin https://forge.cloud.boldlygo.dev/seth/dotfiles.git
+"
+
+echo "checking ${vm}"
+# shellcheck disable=SC2088 # the guest's shell expands it, in the guest's home
+guest "~/.local/bin/mise run dotfiles:doctor"

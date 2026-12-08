@@ -16,34 +16,43 @@ XDG-based dotfiles, deployed by mise from a checkout at `$DOTFILES_DIR`
 
 ## Setup
 
-On a fresh machine, install mise and let it bootstrap everything,
-naming the machine's layer, `global/config.<machine>.toml`, with `-E`:
+On a fresh machine, install mise and let it bootstrap everything:
 
 ```sh
 curl -fsSL https://mise.run | sh
-~/.local/bin/mise -E caladan bootstrap \
+MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/dotfiles/.config" \
+  ~/.local/bin/mise -E <machine> bootstrap \
   --from https://forge.cloud.boldlygo.dev/seth/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
   --config-dir global \
   --save-env --yes
 ```
 
-The first clone comes from the forge over HTTPS,
-since a fresh machine has no SSH key yet.
-If the forge is down, clone the public GitHub mirror instead:
-`--from https://github.com/sedalu/dotfiles.git`.
-mise clones the system checkout, links `~/.config/mise` to its `global/`,
-saves the machine's environment,
-and applies every part: packages, deployed files, preferences, the login shell, and tools.
+- `curl -fsSL https://mise.run | sh` installs mise to `~/.local/bin/mise`,
+  which is not on `PATH` until the next login, hence the full path after it.
+- `MISE_IGNORED_CONFIG_PATHS` keeps the checkout's own `.config/` out of the run.
+  mise applies from inside the checkout, which it trusts,
+  so it would otherwise load `.config/mise/config.toml`:
+  the repo's tooling (the hk pipeline, its linters, the test VM),
+  which belongs in the dev clone and CI, never on a machine.
+  Later runs start from `$HOME`, so only this one needs it.
+- `-E <machine>` names the machine's layer, `global/config.<machine>.toml`.
+  Leave it out on a machine that has none.
+- `--from` is the repository to clone.
+  The first clone comes from the forge over HTTPS,
+  since a fresh machine has no SSH key yet.
+  If the forge is down, clone the public GitHub mirror instead:
+  `--from https://github.com/sedalu/dotfiles.git`.
+- `--from-dir` is where the clone goes: the system checkout, `$DOTFILES_DIR`.
+- `--config-dir global` links `~/.config/mise` to the checkout's `global/`,
+  so the checkout's `global/` is mise's global config from then on.
+- `--save-env` writes the `-E` environment to `~/.config/mise/miserc.local.toml`,
+  so every later run applies the same layer without it.
+  It needs `-E`; leave both out together.
+- `--yes` applies without asking for each part.
 
-Then run it a second time:
-
-```sh
-~/.local/bin/mise bootstrap --yes
-```
-
-The first run creates `~/.ssh/config` after the step that sets its mode,
-so the file reaches `0600` only on the second.
+mise then applies every part in its own order:
+packages, deployed files, preferences, the login shell, and tools.
 
 Then, by hand:
 

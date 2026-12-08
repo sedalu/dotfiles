@@ -41,9 +41,10 @@ login_shell = "zsh"
 
 # mise is not a tool of its own, so no postinstall writes its completions;
 # this does, after the tools step, once --self-update has replaced it.
+# On a fresh machine ~/.local/bin, where mise.run puts mise, is not on PATH until the next login.
 [bootstrap.hooks.post-tools]
 description = "Write mise's own bash and zsh completions"
-run = "~/.config/mise/libexec/completions --tool mise completion {}"
+run = 'PATH="$HOME/.local/bin:$PATH" ~/.config/mise/libexec/completions --tool mise completion {}'
 
 [shell_alias]
 # eza -> ls

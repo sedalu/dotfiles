@@ -90,6 +90,12 @@ Build a target, then run it
 - **`<target>`** — The artifact in dist/ to run
 - **`[args]…`** — Arguments passed to the artifact; put them after --
 
+## `test:e2e:linux`
+
+- **Usage:** `test:e2e:linux`
+
+Bootstrap a fresh Linux VM from this checkout and run dotfiles:doctor
+
 ## `worktree:branch`
 
 Create a worktree for a new or existing remote branch

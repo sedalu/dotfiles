@@ -4,9 +4,15 @@ mode = "0700"
 
 # Each machine signs and logs in with its own key, which never leaves it.
 # It has no passphrase, so the hook never waits for input.
+# The block edit below creates ~/.ssh/config on a fresh machine with the default mode,
+# and the permissions-only entry skips a file absent when the dotfiles step began,
+# so the hook makes the new file private too.
 [bootstrap.hooks.post-dotfiles]
-description = "Generate this machine's SSH key if it has none"
-run = 'test -e ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "$(id -un)@$(hostname -s)"'
+description = "Generate this machine's SSH key if it has none, and keep ~/.ssh/config private"
+run = [
+  'test -e ~/.ssh/id_ed25519 || ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519 -C "$(id -un)@$(hostname -s)"',
+  "chmod 0600 ~/.ssh/config",
+]
 
 # Our options for every host, kept in a marked block of ~/.ssh/config;
 # whatever another tool adds outside the block stays.

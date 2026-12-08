@@ -209,7 +209,7 @@ Roll it out in two steps:
 
 **Subject:** the repo's own tooling, testing the deployed configuration.
 
-- `test:e2e:linux`, container-marked, tagged `test:e2e`.
+- `test:e2e:linux`, in a lima VM, VM-marked (`VM_TESTS`), tagged `test:e2e`.
 
 **Verify:** it passes locally, and CI reports it run or skipped, never failed for a missing runtime.
 

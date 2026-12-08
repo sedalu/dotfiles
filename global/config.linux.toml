@@ -1,0 +1,6 @@
+# Linux-only packages, through the distribution's manager.
+[bootstrap.packages]
+# A C compiler and linker, as the Command Line Tools are on macOS:
+# cargo links every crate it builds from source (tokei on linux-arm64, for one),
+# and a fresh install has neither.
+"build-essential" = { names = { apt = "build-essential", dnf = "gcc" } }

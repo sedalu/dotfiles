@@ -822,13 +822,15 @@ and the sync agent stays off until then.
 
 ```sh
 curl -fsSL https://mise.run | sh
-~/.local/bin/mise -E caladan bootstrap \
+MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/dotfiles/.config" \
+  ~/.local/bin/mise -E <machine> bootstrap \
   --from https://forge.cloud.boldlygo.dev/seth/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
   --config-dir global \
   --save-env --yes
 ```
 
+`<machine>` names the machine's layer, `global/config.<machine>.toml`.
 The first clone comes from the forge over HTTPS,
 because a fresh machine has no SSH key yet;
 the public GitHub mirror, `https://github.com/sedalu/dotfiles.git`, stands in if the forge is down.
@@ -838,6 +840,9 @@ creates the config link,
 saves the machine's environment,
 installs the Command Line Tools,
 and applies every part in its own order.
+It applies from inside the checkout, which it trusts,
+so `MISE_IGNORED_CONFIG_PATHS` keeps out the checkout's own `.config/`:
+that is the repo's tooling, for the dev clone and CI, never a machine.
 
 Then, by hand:
 
@@ -1111,18 +1116,26 @@ and the repo adds only children, each joining its verb by tag:
 | `generate:tasks`      | `generate`  | `docs/TASKS.md`, global tasks included                     |
 | `generate:macos`      | `generate`  | The macOS reset list's catalog data                        |
 | `generate:hk-hooks`   | `generate`  | The git module's hk hook keys                              |
-| `test:e2e:linux`      | `test:e2e`  | A fresh bootstrap of the Linux layer in a container        |
+| `test:e2e:linux`      | `test:e2e`  | A fresh bootstrap of the Linux layer in a lima VM          |
 
 `generate:tasks` reads `mise tasks ls --json` for both scopes,
 since `mise generate task-docs` skips global tasks.
 Its output is the repo's own, so the pipeline lints it like any other file.
 
 `test:e2e:linux` proves goal 1 on Linux:
-it runs the fresh-machine command against the checkout in a Linux container
+it runs the fresh-machine command against the checkout in a fresh Ubuntu VM that lima starts,
 and passes only if `dotfiles:doctor` does.
-It is container-marked, as `testing.md` defines,
-so CI runs it wherever the runner has a container runtime,
-and reports it skipped where `CONTAINER_TESTS=off`.
+A VM rather than a container,
+because a container has no systemd user manager,
+and mise would skip any systemd unit a module declares instead of applying it.
+The checkout is the working tree as it stands, committed with plumbing on `main` in a scratch repo,
+mounted read-only, and nothing else of the host is;
+the VM is deleted when the run ends.
+It is VM-marked: `VM_TESTS` is a switch with the semantics `testing.md` gives `CONTAINER_TESTS`,
+so CI runs it wherever the runner can start a VM,
+and reports it skipped where `VM_TESTS=off`.
+`CONTAINER_TESTS` cannot serve, since a runner with Docker but no hypervisor must not set it;
+the switch is proposed to the standards as boldlygo/standards#118.
 
 ### Pipeline
 
