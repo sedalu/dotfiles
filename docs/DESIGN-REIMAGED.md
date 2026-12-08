@@ -115,7 +115,7 @@ and is where mise's pull mode and `bootstrap remote` belong (§9).
 │   ├── config.macos.toml          macOS-wide packages, preferences, login items
 │   ├── config.linux.toml          Linux-wide packages
 │   ├── config.caladan.toml        one file per machine
-│   ├── config.<mini>.toml         the family Mac mini
+│   ├── config.tauceti.toml        the family Mac mini
 │   ├── conf.d/
 │   │   ├── dotfiles/              the sync agent and its health checks
 │   │   ├── zsh/                   one folder per app
@@ -554,7 +554,7 @@ which `mise bootstrap` fails on, with how to fix it by hand,
 after it has applied everything else.
 Each machine file declares what that machine expects:
 caladan expects FileVault on;
-the Mac mini expects FileVault on, no automatic login, and power settings that keep it reachable.
+tauceti, the Mac mini, expects FileVault on, no automatic login, and power settings that keep it reachable.
 
 ### Login shell
 
@@ -651,6 +651,9 @@ A machine that accepts logins declares who may log in
 with `[bootstrap.ssh.authorized_keys.<user>]` in its machine file,
 listing other machines' public keys from `conf.d/ssh/keys/`.
 The Mac mini accepts caladan's key, so it can be reached for help without a screen.
+mise cannot turn Remote Login on,
+so it is a manual step in `docs/macos-manual.md`,
+and a `[doctor.checks]` entry checks that sshd accepts connections.
 
 ### Services
 
@@ -693,7 +696,7 @@ and does nothing when they already match.
 
 The family Mac mini is configured through its admin account,
 which is the user's own and runs the same bootstrap as caladan,
-with `config.<mini>.toml` as its machine layer.
+with `config.tauceti.toml` as its machine layer.
 That account owns everything machine-wide:
 the Homebrew prefix, `/Applications`, the hostname, power and host checks,
 `scope = "system"` preferences, and the sync agent.
@@ -1222,7 +1225,5 @@ and stays under `[bootstrap.macos]`.
 
 ## 15. Open questions
 
-1. **The Mac mini's name.**
-   Chosen from the list in `docs/TODO.md`; it names `config.<mini>.toml`.
-2. **The Linux distribution.**
+1. **The Linux distribution.**
    Its package manager, desktop apps, and services fill `config.linux.toml` once it is chosen.

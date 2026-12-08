@@ -3,22 +3,10 @@
 "brew-cask:obsidian" = "latest"
 "mas:1480779512" = "latest"  # Banktivity: Budget & Finances
 "mas:6744373452" = "latest"  # Sid Meier's Civilization VII
-"mas:1198176727" = "latest"  # Controller for HomeKit
 
 # caladan names itself; mise has no hostname support.
 [bootstrap.hooks]
 pre-packages = "~/.config/mise/libexec/hostname set caladan"
-# A symlink never replaces a real directory, so a fresh ~/Downloads moves aside to ~/Downloads.bak first,
-# once its deny-delete ACL is cleared, and the [dotfiles] entry below links it to iCloud Drive.
-# An existing ~/Downloads.bak stops the run rather than being overwritten.
-pre-dotfiles = '''
-if [ -d ~/Downloads ] && [ ! -L ~/Downloads ]; then
-  if [ -e ~/Downloads.bak ]; then echo "~/Downloads.bak exists: move it, then rerun" >&2; exit 1; fi
-  chmod -N ~/Downloads
-  mv ~/Downloads ~/Downloads.bak
-  echo "⚠️  moved ~/Downloads aside to ~/Downloads.bak"
-fi
-'''
 
 # State mise can read but not set: `mise bootstrap` fails, saying how to fix it by hand.
 [bootstrap.settings.macos.expect]
@@ -58,11 +46,3 @@ ShowDevelopMenu = true
 description = "The OS hostname is caladan"
 run = "~/.config/mise/libexec/hostname check caladan"
 hint = "Run `mise bootstrap`."
-
-# Per-machine entries for caladan,
-# unioned with the base [dotfiles] in config.toml.
-# The ~/Downloads redirect targets a non-repo source (iCloud Drive);
-# the pre-dotfiles hook above moves a fresh ~/Downloads aside before `apply` links it.
-[dotfiles."~/Downloads"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
-source = "~/Library/Mobile Documents/com~apple~CloudDocs/Downloads"
-mode = "symlink"

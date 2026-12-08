@@ -217,12 +217,13 @@ Roll it out in two steps:
 
 **Subject:** the deployed configuration.
 
-- Choose its name from `docs/TODO.md`.
-- `config.<mini>.toml`:
+- Its name is tauceti.
+- `config.tauceti.toml`:
   its hostname, its apps and the family's,
   power settings and host checks,
   `[bootstrap.ssh.authorized_keys.seth]` with caladan's key,
   and no caladan-only apps or App Store purchases.
+- `~/Downloads`, linked to iCloud Drive, moves from caladan's file to the xdg module's `mise.macos.toml`, so every Mac has it.
 - On the mini, in the admin account: the fresh-machine command of §9, then the manual steps, then phase 7's agent.
 
 **Verify:** `dotfiles:doctor` passes on the mini, a merged change reaches it without a hand, and caladan can `ssh` to it.

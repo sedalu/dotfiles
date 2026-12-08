@@ -1,0 +1,19 @@
+# On a Mac, ~/Downloads lives in iCloud Drive, so every Mac signed in to the account shares it.
+# iCloud Drive must be on before bootstrap runs, since the link points into it.
+
+# A symlink never replaces a real directory, so a fresh ~/Downloads moves aside to ~/Downloads.bak first,
+# once its deny-delete ACL is cleared, and the [dotfiles] entry below links it to iCloud Drive.
+# An existing ~/Downloads.bak stops the run rather than being overwritten.
+[bootstrap.hooks]
+pre-dotfiles = '''
+if [ -d ~/Downloads ] && [ ! -L ~/Downloads ]; then
+  if [ -e ~/Downloads.bak ]; then echo "~/Downloads.bak exists: move it, then rerun" >&2; exit 1; fi
+  chmod -N ~/Downloads
+  mv ~/Downloads ~/Downloads.bak
+  echo "⚠️  moved ~/Downloads aside to ~/Downloads.bak"
+fi
+'''
+
+[dotfiles."~/Downloads"]  # tombi: lint.rules.one-of-multiple-match.disabled = true
+source = "~/Library/Mobile Documents/com~apple~CloudDocs/Downloads"
+mode = "symlink"

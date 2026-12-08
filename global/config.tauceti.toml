@@ -1,0 +1,40 @@
+# tauceti, the family Mac mini, applied from its admin account.
+# Family members' accounts are standard users, created by hand;
+# nothing deploys into their homes.
+
+# The family's own packages.
+[bootstrap.packages]
+"mas:1198176727" = "latest"  # Controller for HomeKit
+
+# tauceti names itself; mise has no hostname support.
+[bootstrap.hooks]
+pre-packages = "~/.config/mise/libexec/hostname set tauceti"
+
+# The mini stays reachable: it never sleeps, wakes for network access, and restarts after a power loss.
+# The display still sleeps.
+[bootstrap.settings.macos.power]
+sleep = 0
+womp = true
+autorestart = true
+
+# State mise can read but not set: `mise bootstrap` fails, saying how to fix it by hand.
+[bootstrap.settings.macos.expect]
+filevault = true
+auto_login = false
+
+# caladan may log in to the admin account, to help without a screen.
+# The default mode adds caladan's key and keeps any other the account has.
+[bootstrap.ssh.authorized_keys.seth]
+key_files = ["conf.d/ssh/keys/caladan.pub"]
+
+# The pre-packages hook has no status of its own, so `mise doctor project` checks the name.
+[doctor.checks.hostname]
+description = "The OS hostname is tauceti"
+run = "~/.config/mise/libexec/hostname check tauceti"
+hint = "Run `mise bootstrap`."
+
+# mise cannot turn Remote Login on, so it is a manual step in docs/macos-manual.md, and this checks it.
+[doctor.checks.remote-login]
+description = "Remote Login (sshd) accepts connections"
+run = "nc -z -G 2 127.0.0.1 22"
+hint = "Turn on Remote Login in System Settings > General > Sharing; see docs/macos-manual.md."

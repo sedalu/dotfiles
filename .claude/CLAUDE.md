@@ -23,7 +23,7 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
 
 The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`), `cmux` (macOS only, `mise.macos.toml`),
-`dlv`, `dotfiles` (the system checkout's health checks; it deploys nothing), `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`).
+`dlv`, `dotfiles` (the system checkout's health checks; it deploys nothing), `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`, and on macOS `~/Downloads` linked to iCloud Drive).
 A module that deploys a whole directory is a copy group with `exclude = ["/mise*.toml"]`,
 so its own declarations stay out of the target.
 

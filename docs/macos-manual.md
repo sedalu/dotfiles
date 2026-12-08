@@ -90,3 +90,20 @@ iPhone Mirroring, System Settings.
 
 cmux is pinned from `/Applications/cmux.app`,
 where its `brew-cask:cmux` entry installs it.
+
+## tauceti
+
+### Remote Login
+
+caladan logs in over SSH to help without a screen,
+and mise cannot turn sshd on.
+In System Settings > General > Sharing, turn on Remote Login,
+and under its ⓘ allow access for the admin account only.
+The `remote-login` doctor check fails until sshd accepts connections.
+
+### Family accounts
+
+Each family member has a standard account,
+created in System Settings > Users & Groups.
+Nothing deploys into their homes;
+they see the shared apps and the machine-wide settings.
