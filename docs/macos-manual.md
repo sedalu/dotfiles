@@ -24,6 +24,17 @@ Record a `defaults` change in `[bootstrap.settings.macos]`;
 anything else goes in this file.
 SetShot only reads settings, and it does not track non-Apple apps.
 
+## Every Mac
+
+### App Store apps and Spotlight
+
+mise's `mas:` entries read the installed apps from `mas list`,
+which asks Spotlight.
+If Spotlight's index is broken, `mas list` prints nothing
+and the packages step fails.
+Rebuild the index with `sudo mdutil -E /System/Volumes/Data /`,
+and run the bootstrap again once `mas list` shows the installed apps.
+
 ## caladan
 
 ### Tips
@@ -100,6 +111,10 @@ and mise cannot turn sshd on.
 In System Settings > General > Sharing, turn on Remote Login,
 and under its ⓘ allow access for the admin account only.
 The `remote-login` doctor check fails until sshd accepts connections.
+
+An SSH session cannot read the login keychain,
+so a step that needs it, such as `fnox set`, unlocks it first, in the same session:
+`ssh -t <account>@tauceti 'security unlock-keychain && zsh -lc "fnox set --profile forge FORGEJO_TOKEN"'`.
 
 ### Family accounts
 

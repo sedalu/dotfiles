@@ -1,15 +1,18 @@
 # The system checkout itself, ~/.local/share/dotfiles, which ~/.config/mise links into.
 # It deploys nothing; its checks report a machine left half set up.
 
-# The checkout only pulls, so any forge URL works:
-# HTTPS needs no key, which is how a fresh machine clones it.
+# The checkout pulls from the forge over SSH, with the machine's key.
+# The repository is private, so HTTPS asks for a login:
+# a fresh machine's first clone types one,
+# but every later pull, the sync agent's included, would need it saved,
+# so the forge's HTTPS URL fails until origin moves to SSH.
 # The public GitHub mirror passes only while the forge's name does not resolve,
 # which curl reports as exit 6; any other answer means the forge is there to switch to.
 [doctor.checks."dotfiles:origin"]
-description = "The system checkout's origin is the forge, or the GitHub mirror while the forge does not resolve"
+description = "The system checkout's origin is the forge over SSH, or the GitHub mirror while the forge does not resolve"
 run = '''
 case "$(git -C ~/.local/share/dotfiles remote get-url origin)" in
-  https://forge.cloud.boldlygo.dev/seth/dotfiles.git | ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git | git@forge.cloud.boldlygo.dev:seth/dotfiles.git) ;;
+  ssh://git@forge.cloud.boldlygo.dev/seth/dotfiles.git | git@forge.cloud.boldlygo.dev:seth/dotfiles.git) ;;
   https://github.com/sedalu/dotfiles.git)
     curl -s --max-time 5 -o /dev/null https://forge.cloud.boldlygo.dev
     test $? -eq 6
@@ -17,7 +20,7 @@ case "$(git -C ~/.local/share/dotfiles remote get-url origin)" in
   *) exit 1 ;;
 esac
 '''
-hint = "If origin is the GitHub mirror, the forge resolves now: `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`."
+hint = "Once ~/.ssh/id_ed25519.pub is registered with the forge, point origin at it over SSH: `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`."
 
 # The checkout only pulls, so `mise bootstrap --update` can fast-forward it.
 # `mise use -g` and `mise settings set` write into it;

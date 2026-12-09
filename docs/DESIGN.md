@@ -178,9 +178,12 @@ The layer is chosen once, on a fresh machine,
 by `mise -E <machine> bootstrap --save-env`, which writes `miserc.local.toml`.
 Nothing derives the machine name from the hostname at runtime;
 the machine file sets the hostname from its own name, and a `[doctor.checks.hostname]` entry checks the two agree.
+Tailscale names a machine after its hostname only when it first joins the tailnet,
+so a machine that joined under an old name keeps it there until renamed by hand:
+`tailscale set --hostname=<machine>`
+(on macOS the CLI is `/Applications/Tailscale.app/Contents/MacOS/Tailscale`; on Linux it needs `sudo`).
 
-Example: `config.caladan.toml` adds `~/Downloads` → iCloud Drive Downloads to `[dotfiles]`,
-the Obsidian GUI app to `[bootstrap.packages]`,
+Example: `config.caladan.toml` adds the Obsidian GUI app to `[bootstrap.packages]`,
 caladan's preferences (24-hour clock, menu-bar clock options, …) to `[bootstrap.settings.macos.defaults]`,
 FileVault to `[bootstrap.settings.macos.expect]`,
 and its hostname, through a `pre-packages` hook that runs `~/.config/mise/libexec/hostname set caladan`
@@ -475,17 +478,17 @@ and notifies when it fails or opens a pull request.
 
 The checks cover what `status` cannot see:
 
-| Check               | Declared in                      | Asserts                                                                                            |
-| ------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `hostname`          | each machine file                | the OS hostname is the machine's name                                                              |
-| `macos:reset-keys`  | `config.macos.toml`              | every reset-catalog key is absent                                                                  |
-| `dotfiles:origin`   | `conf.d/dotfiles/`               | the system checkout's `origin` is the forge, or the GitHub mirror while the forge does not resolve |
-| `dotfiles:checkout` | `conf.d/dotfiles/`               | the system checkout is on `main`, with no local changes but those an open sync pull request holds  |
-| `dotfiles:config`   | `conf.d/dotfiles/`               | `mise dot status` prints no warning                                                                |
-| `dotfiles:sync`     | `conf.d/dotfiles/`, in `secrets` | the sync agent last succeeded within two days                                                      |
-| `git:hk-hooks`      | `conf.d/git/`                    | the hook keys match what `hk install --global` would write                                         |
-| `ssh:key`           | `conf.d/ssh/`                    | the machine's key exists                                                                           |
-| `claude:guards`     | `conf.d/claude/`                 | each Claude Code guard loads and returns the expected decision                                     |
+| Check               | Declared in                      | Asserts                                                                                                     |
+| ------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `hostname`          | each machine file                | the OS hostname is the machine's name                                                                       |
+| `macos:reset-keys`  | `config.macos.toml`              | every reset-catalog key is absent                                                                           |
+| `dotfiles:origin`   | `conf.d/dotfiles/`               | the system checkout's `origin` is the forge over SSH, or the GitHub mirror while the forge does not resolve |
+| `dotfiles:checkout` | `conf.d/dotfiles/`               | the system checkout is on `main`, with no local changes but those an open sync pull request holds           |
+| `dotfiles:config`   | `conf.d/dotfiles/`               | `mise dot status` prints no warning                                                                         |
+| `dotfiles:sync`     | `conf.d/dotfiles/`, in `secrets` | the sync agent last succeeded within two days                                                               |
+| `git:hk-hooks`      | `conf.d/git/`                    | the hook keys match what `hk install --global` would write                                                  |
+| `ssh:key`           | `conf.d/ssh/`                    | the machine's key exists                                                                                    |
+| `claude:guards`     | `conf.d/claude/`                 | each Claude Code guard loads and returns the expected decision                                              |
 
 `dotfiles:config` exists because mise skips an invalid `[dotfiles]` entry or an unknown key with only a warning,
 which `status --missing` does not count.
@@ -495,15 +498,17 @@ Each probe a check runs is in `~/.config/mise/libexec/`: `hostname`, `macos-defa
 ### A Fresh Machine
 
 The README's Setup section has the commands.
-`mise -E <machine> bootstrap --from … --config-dir global --save-env --yes` clones the system checkout,
-links `~/.config/mise`, saves the machine layer, and applies every part.
+`mise -E <machine> bootstrap --from … --config-dir global --save-env --upgrade --yes` clones the system checkout,
+links `~/.config/mise`, saves the machine layer, and applies every part,
+upgrading any package a used machine already holds.
 It runs twice:
 the first run creates `~/.ssh/config` after the step that sets its mode,
 so the file reaches `0600` only on the second.
-It clones from the forge over HTTPS, which needs no SSH key,
+It clones from the forge over HTTPS, which needs no SSH key but asks for a login, since the repository is private,
 or from the public GitHub mirror if the forge is down.
 `dotfiles:doctor` then fails until the steps done by hand are done,
-such as pointing `origin` back at the forge after a clone from the mirror.
+such as pointing `origin` at the forge over SSH once the machine's key is registered,
+so that later pulls, the sync agent's included, need no login.
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 

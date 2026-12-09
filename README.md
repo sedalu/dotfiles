@@ -25,7 +25,7 @@ MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/dotfiles/.config" \
   --from https://forge.cloud.boldlygo.dev/seth/dotfiles.git \
   --from-dir ~/.local/share/dotfiles \
   --config-dir global \
-  --save-env --yes
+  --save-env --upgrade --yes
 ```
 
 - `curl -fsSL https://mise.run | sh` installs mise to `~/.local/bin/mise`,
@@ -40,7 +40,8 @@ MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/dotfiles/.config" \
   Leave it out on a machine that has none.
 - `--from` is the repository to clone.
   The first clone comes from the forge over HTTPS,
-  since a fresh machine has no SSH key yet.
+  since a fresh machine has no SSH key yet;
+  the repository is private, so git asks for your forge username and password.
   If the forge is down, clone the public GitHub mirror instead:
   `--from https://github.com/sedalu/dotfiles.git`.
 - `--from-dir` is where the clone goes: the system checkout, `$DOTFILES_DIR`.
@@ -49,7 +50,12 @@ MISE_IGNORED_CONFIG_PATHS="$HOME/.local/share/dotfiles/.config" \
 - `--save-env` writes the `-E` environment to `~/.config/mise/miserc.local.toml`,
   so every later run applies the same layer without it.
   It needs `-E`; leave both out together.
+- `--upgrade` upgrades packages the machine already has, as well as installing missing ones.
+  A fresh machine has none, but a used one may hold an old Homebrew git, which hk's hooks outgrow.
 - `--yes` applies without asking for each part.
+
+If `~/.config/mise` already holds a config, mise refuses to link over it:
+move it aside first, with `mv ~/.config/mise ~/.config/mise.bak`.
 
 mise then applies every part in its own order:
 packages, deployed files, preferences, the login shell, and tools.
@@ -57,8 +63,12 @@ packages, deployed files, preferences, the login shell, and tools.
 Then, by hand:
 
 1. Register `~/.ssh/id_ed25519.pub` with the forge and with GitHub.
-2. If the first clone came from the GitHub mirror, point `origin` at the forge:
+2. Point `origin` at the forge over SSH,
+   since an HTTPS pull would ask for the login again:
    `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`.
+   The first `ssh` to the forge asks you to trust its host key;
+   compare its fingerprint with one from a machine that already trusts it
+   (`ssh-keygen -lF forge.cloud.boldlygo.dev`).
 3. Store the forge token with `fnox set --profile forge FORGEJO_TOKEN`,
    and add `secrets` to the `env` in `~/.config/mise/miserc.local.toml`, which turns the sync agent on.
    On macOS, give `~/.local/bin/mise` Full Disk Access

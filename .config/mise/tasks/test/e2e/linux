@@ -92,8 +92,8 @@ printf '%s\n' "$token" | guest "
 		--from-dir ~/.local/share/dotfiles \
 		--config-dir global \
 		--yes </dev/null
-	# The second manual step of §9: origin is the forge, not the snapshot it was cloned from.
-	git -C ~/.local/share/dotfiles remote set-url origin https://forge.cloud.boldlygo.dev/seth/dotfiles.git
+	# The second manual step of §9: origin is the forge over SSH, not the snapshot it was cloned from.
+	git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git
 "
 
 echo "checking ${vm}"
