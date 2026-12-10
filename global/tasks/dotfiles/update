@@ -5,10 +5,17 @@
 # --self-update updates mise first and reruns with the new version,
 # --update fast-forwards ~/.local/share/dotfiles before its config loads, then the plugin repositories,
 # and --upgrade moves every tool and package to its newest release.
-# It runs without --yes: the confirmation marks any deployed copy edited in place,
-# so a person decides what to keep.
+# It passes --yes only while every deployed copy matches what mise last wrote:
+# --yes overwrites a copy edited in place with no more than a warning,
+# so when one is edited, or an orphaned file changed, the confirmation stays and a person decides what to keep.
 # It runs from $HOME, so a trusted project's own `bootstrap` task never joins the run.
 set -euo pipefail
 
 cd ~
-exec mise bootstrap --self-update --update --upgrade "$@"
+yes=(--yes)
+if mise dot status --json |
+	jq -e '[.files[], (.edits // [])[], (.orphaned // [])[]] | any(.state == "differs" or .state == "orphaned_changed")' >/dev/null; then
+	echo "dotfiles:update: a deployed copy differs from what mise last wrote; asking before each part" >&2
+	yes=()
+fi
+exec mise bootstrap --self-update --update --upgrade "${yes[@]}" "$@"

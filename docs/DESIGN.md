@@ -389,7 +389,9 @@ and no work happens in it (§1).
 `--self-update` updates mise and reruns with the new version,
 `--update` fast-forwards the system checkout before its config loads, then the plugin repositories,
 and `--upgrade` moves every global tool and package to its newest release.
-It runs without `--yes`, so its confirmation marks any deployed copy edited in place.
+It passes `--yes` only while `mise dot status` finds no deployed copy that differs:
+`--yes` overwrites a copy edited in place with no more than a warning,
+so with one edited it keeps the confirmation, which marks that copy, and a person decides what to keep.
 A `post-tools` hook rewrites mise's own completions, since mise is no tool of its own.
 
 It never writes to the repo, and from `$HOME` it never reads the project's config or lockfile.
