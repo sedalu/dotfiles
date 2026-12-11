@@ -16,7 +16,7 @@ tombi = "1.11.4"
 typos = "1.53.0"
 usage = "7.5.0"
 yamlfmt = "0.21.0"
-fnox = "1.51.0"
+fnox = "v1.52.0"
 
 # The standards' units this repo has, installed from their releases — see the standards' docs/distribution.md.
 # It releases and deploys nothing, so it takes no release unit.
