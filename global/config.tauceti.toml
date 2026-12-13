@@ -27,6 +27,30 @@ auto_login = false
 [bootstrap.ssh.authorized_keys.sethlumnah]
 key_files = ["conf.d/ssh/keys/caladan.pub"]
 
+# The homelab's dead-man's switch: global/libexec/homelab-watchdog says what it does.
+# A root-owned copy outside any home, since launchd runs it as root.
+[bootstrap.directories."/usr/local/libexec"]
+owner = "root"
+group = "wheel"
+mode = "0755"
+
+[bootstrap.files."/usr/local/libexec/homelab-watchdog"]
+source = "./libexec/homelab-watchdog"
+owner = "root"
+group = "wheel"
+mode = "0755"
+
+# A daemon, not an agent, so it runs with nobody logged in,
+# and as root, which reads its password from the System keychain.
+# Its label is dev.mise.homelab-watchdog; it logs only changes, to the file below.
+[bootstrap.macos.launchd.daemons.homelab-watchdog]
+program = "/usr/local/libexec/homelab-watchdog"
+start_interval = 60
+process_type = "Background"
+stdout_path = "/var/log/homelab-watchdog.log"
+stderr_path = "/var/log/homelab-watchdog.log"
+requires_paths = ["/usr/local/libexec/homelab-watchdog"]
+
 # The pre-packages hook has no status of its own, so `mise doctor project` checks the name.
 [doctor.checks.hostname]
 description = "The OS hostname is tauceti"
@@ -38,3 +62,9 @@ hint = "Run `mise bootstrap`."
 description = "Remote Login (sshd) accepts connections"
 run = "nc -z -G 2 127.0.0.1 22"
 hint = "Turn on Remote Login in System Settings > General > Sharing; see docs/macos-manual.md."
+
+# The keychain item is added by hand, so this checks it; reading its attributes needs no password.
+[doctor.checks.homelab-watchdog]
+description = "The homelab watchdog's mail login is in the System keychain"
+run = "security find-generic-password -s homelab-watchdog /Library/Keychains/System.keychain >/dev/null"
+hint = "Add it as docs/macos-manual.md, \"Homelab watchdog\", says."

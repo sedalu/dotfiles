@@ -1,0 +1,108 @@
+#!/bin/bash
+# The homelab's dead-man's switch, on tauceti.
+# Its launchd daemon, in config.tauceti.toml, runs it as root every minute,
+# from the copy that config installs in /usr/local/libexec.
+#
+# The observability stack's watchdog alert always fires,
+# and the front end serves it alone at /watchdog.
+# An answer without it, or no answer, is a miss.
+# After three misses in a row this mails the operator, once,
+# and mails again once the watchdog is back.
+#
+# The mail goes through iCloud with an app-specific password of its own, named tauceti,
+# so it can be revoked apart from Alertmanager's.
+# The password, and the iCloud Mail address it logs in as and mails to,
+# are a generic password in the System keychain, added by hand — see docs/macos-manual.md, "Homelab watchdog".
+#
+# Only the system's own tools, since launchd gives a daemon no mise:
+# /bin/bash is 3.2, and curl and jq are the ones in /usr/bin.
+set -o errexit
+set -o nounset
+set -o pipefail
+
+readonly URL="https://observe.cloud.boldlygo.dev/watchdog"
+readonly MISSES_TO_ALERT=3
+readonly STATE_DIR="/var/db/homelab-watchdog"
+readonly KEYCHAIN="/Library/Keychains/System.keychain"
+readonly KEYCHAIN_SERVICE="homelab-watchdog"
+readonly SMTP_URL="smtp://smtp.mail.me.com:587"
+
+log() { printf '%s %s\n' "$(date '+%Y-%m-%dT%H:%M:%S%z')" "$*"; }
+
+# The timeout is well inside launchd's one-minute interval.
+# An answer that is not the alert list, such as Grafana's page when the front end's rewrite is gone, is a miss too.
+watchdog_fires() {
+	/usr/bin/curl --silent --fail --max-time 20 "$URL" |
+		/usr/bin/jq --exit-status 'any(.[]; .labels.alertname == "Watchdog" and .status.state == "active")' >/dev/null 2>&1
+}
+
+# The keychain item's account is the iCloud Mail address, which iCloud takes as the login.
+send_mail() {
+	local subject="$1" body="$2" address password message status=0
+	address="$(/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" "$KEYCHAIN" 2>/dev/null |
+		/usr/bin/sed -n 's/^ *"acct"<blob>="\(.*\)"$/\1/p')"
+	password="$(/usr/bin/security find-generic-password -s "$KEYCHAIN_SERVICE" -w "$KEYCHAIN" 2>/dev/null || true)"
+	if [[ -z "$address" || -z "$password" ]]; then
+		log "error: no $KEYCHAIN_SERVICE item with an account and password in $KEYCHAIN"
+		return 1
+	fi
+
+	message="$(/usr/bin/mktemp)"
+	{
+		printf 'From: %s\r\n' "$address"
+		printf 'To: %s\r\n' "$address"
+		printf 'Subject: %s\r\n' "$subject"
+		printf 'Date: %s\r\n' "$(LC_ALL=C date '+%a, %d %b %Y %H:%M:%S %z')"
+		printf '\r\n%s\r\n' "$body"
+	} >"$message"
+
+	# The login goes to curl on its standard input, as a config line,
+	# so it is never on a command line, where any user's ps could read it.
+	# The password is quoted for that line: a backslash or a double quote is escaped.
+	password="${password//\\/\\\\}"
+	password="${password//\"/\\\"}"
+	printf 'user = "%s:%s"\n' "$address" "$password" |
+		/usr/bin/curl --silent --show-error --max-time 60 --config - \
+			--url "$SMTP_URL" --ssl-reqd \
+			--mail-from "$address" --mail-rcpt "$address" \
+			--upload-file "$message" || status=$?
+	rm -f "$message"
+	return "$status"
+}
+
+main() {
+	mkdir -p "$STATE_DIR"
+	local misses_file="$STATE_DIR/misses" alerted_file="$STATE_DIR/alerted" misses
+	misses="$(cat "$misses_file" 2>/dev/null || echo 0)"
+
+	if watchdog_fires; then
+		if [[ -e "$alerted_file" ]]; then
+			if send_mail "Homelab alerting is back" \
+				"tauceti sees the homelab's watchdog alert again, so alerts from heighligner reach you again."; then
+				rm -f "$alerted_file"
+				log "watchdog back; mailed"
+			else
+				log "watchdog back; mail failed, retrying next run"
+			fi
+		elif [[ "$misses" != 0 ]]; then
+			log "watchdog back after $misses miss(es)"
+		fi
+		echo 0 >"$misses_file"
+		return
+	fi
+
+	misses=$((misses + 1))
+	echo "$misses" >"$misses_file"
+	log "watchdog missing ($misses in a row)"
+	if ((misses >= MISSES_TO_ALERT)) && [[ ! -e "$alerted_file" ]]; then
+		if send_mail "Homelab alerting is down" \
+			"tauceti has not seen the homelab's watchdog alert for $misses minutes. Prometheus, Alertmanager, the front end, or heighligner itself is down, so no other alert from heighligner can reach you."; then
+			touch "$alerted_file"
+			log "mailed"
+		else
+			log "mail failed, retrying next run"
+		fi
+	fi
+}
+
+main "$@"

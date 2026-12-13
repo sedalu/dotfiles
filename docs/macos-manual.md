@@ -116,6 +116,31 @@ An SSH session cannot read the login keychain,
 so a step that needs it, such as `fnox set`, unlocks it first, in the same session:
 `ssh -t <account>@tauceti 'security unlock-keychain && zsh -lc "fnox set --profile forge FORGEJO_TOKEN"'`.
 
+### Homelab watchdog
+
+The homelab's dead-man's switch mails through iCloud with an app-specific password of its own,
+so it can be revoked apart from the homelab's Alertmanager.
+At [account.apple.com](https://account.apple.com), under Sign-In and Security > App-Specific Passwords,
+make one named `tauceti`.
+Then put it in tauceti's System keychain,
+with the account's iCloud Mail address, the one iCloud takes as the login, as the item's account.
+Run this in bash, in a terminal on tauceti's desktop or in a Rex session there:
+over SSH, macOS refuses to add an item to the System keychain,
+and zsh's `read` takes its prompt another way.
+
+```sh
+read -r -p "iCloud Mail address: " a; read -r -s -p "tauceti password: " p; echo
+printf 'add-generic-password -s homelab-watchdog -a "%s" -T /usr/bin/security -w "%s" /Library/Keychains/System.keychain\n' "$a" "$p" | sudo security -i; unset a p
+```
+
+`security -i` reads the command from its input,
+so neither the address nor the password is on a command line,
+and it can name the System keychain:
+as arguments, `-w` without a value must come last to prompt, where the keychain must come too,
+and without a keychain, `sudo security` adds to the login keychain of the user who ran it.
+`-T /usr/bin/security` lets the daemon read it without a prompt.
+The `homelab-watchdog` doctor check fails until the item is there.
+
 ### Family accounts
 
 Each family member has a standard account,
