@@ -12,6 +12,19 @@ set -euo pipefail
 # Listed first, so a failure to list stops the check rather than passing it.
 pins=$(mise ls --current --no-header | awk '$1 ~ /^packslip:forge\.cloud\.boldlygo\.dev\/boldlygo\/standards\// { print $1 }')
 status=0
+
+# A pin with no lockfile entry is not in that list:
+# mise only warns that it cannot resolve it, and installs nothing.
+# Its files never reach the repo, and nothing below would see it,
+# so every pin in config.toml, where pins live, must be in the list.
+declared=$(sed -nE 's/^\[tools\."(packslip:forge\.cloud\.boldlygo\.dev\/boldlygo\/standards\/[a-z0-9-]+)"\]$/\1/p' "$MISE_PROJECT_ROOT/.config/mise/config.toml")
+while read -r tool; do
+	[ -n "$tool" ] || continue
+	if ! grep -qxF "$tool" <<<"$pins"; then
+		echo "check:standards: $tool is pinned but not installed; run mise lock, then mise install" >&2
+		status=1
+	fi
+done <<<"$declared"
 while read -r tool; do
 	[ -n "$tool" ] || continue
 	files="$(mise where "$tool")/files"

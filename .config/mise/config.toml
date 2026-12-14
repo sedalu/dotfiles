@@ -22,12 +22,12 @@ fnox = "v1.52.0"
 # It releases and deploys nothing, so it takes no release unit.
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
-version = "0.3.0"
+version = "0.3.1"
 pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/base"', when = "always" }
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]
-version = "0.2.5"
+version = "0.2.9"
 pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/pipeline"', when = "always" }
