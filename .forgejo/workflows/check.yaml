@@ -110,7 +110,9 @@ jobs:
 
       - name: "Save the caches"
         # Only the default branch writes the entries every run restores.
-        if: "github.event_name == 'push' && steps.cache.outputs.cache-hit != 'true'"
+        # By ref, not by event: this job runs inside pipeline.yaml's call,
+        # where github.event_name reads `workflow_call` whatever started the run.
+        if: "github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'"
         uses: "actions/cache/save@v6.1.0"
         with:
           path: |
