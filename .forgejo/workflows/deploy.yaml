@@ -12,7 +12,7 @@ jobs:
     name: "deploy steps"
     runs-on: "docker"
     container:
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.3.13"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.4.0"
     env:
       MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
     steps:
