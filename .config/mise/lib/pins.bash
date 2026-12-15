@@ -105,6 +105,35 @@ pin_option_get() {
 	mise config get --file "$pins_config" "tools.\"$1\".$2" 2>/dev/null || true
 }
 
+# pin_lazy TOOL [BIN]: make the repo's pin on TOOL lazy,
+# so a job installs it only once a task runs it — see tooling.md.
+# A tool outside mise's registry names its command, BIN, since mise knows only a registry tool's.
+# Any shape of pin takes the option: a string, an inline table, or a table of its own.
+# A pin with lazy already set keeps it, false included, which is the repo's choice,
+# and so does one with lazy_bins.
+pin_lazy() {
+	pins_hold
+	local tool=$1 bin=${2:-}
+	pinned "$tool" || return 0
+	[ -z "$(pin_option_get "$tool" lazy)" ] || return 0
+	mise config set --file "$pins_config" "tools.\"$tool\".lazy" true --type bool
+	if [ -n "$bin" ] && [ -z "$(pin_option_get "$tool" lazy_bins)" ]; then
+		mise config set --file "$pins_config" "tools.\"$tool\".lazy_bins" "$bin" --type list
+	fi
+	pins_tidy "$tool"
+	pins_changed=1
+}
+
+# pins_tidy TOOL: close the gap mise config set leaves before the comma
+# when it adds a key to TOOL's inline table, which tombi will not format.
+pins_tidy() {
+	local tidied
+	tidied=$(awk -v tool="$1" '
+		index($0, tool " = {") == 1 || index($0, "\"" tool "\" = {") == 1 { gsub(/ ,/, ",") }
+		{ print }' "$pins_config")
+	printf '%s\n' "$tidied" >"$pins_config"
+}
+
 # pins_done: lock what the task changed.
 # Installing is left to the next mise install,
 # since this runs inside one, which a nested install would wait on.

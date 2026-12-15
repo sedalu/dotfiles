@@ -268,330 +268,330 @@ url_api = "https://api.github.com/repos/lima-vm/lima/releases/assets/845974896"
 provenance = "github-attestations"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]]
-version = "0.3.1"
+version = "0.4.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"
-specifiers = ["0.3.1"]
+specifiers = ["0.4.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-arm64"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-arm64-musl"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-x64"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-x64-musl"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.macos-arm64"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.macos-x64"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.windows-x64"]
-checksum = "sha256:3076b8732efe05af0d9e37d9bd088c812d9156fd6f2ade8290f27809abeee2c4"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.3.1/base_0.3.1.tar.gz"
+checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"]]
-version = "0.2.0"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"
-specifiers = ["0.2.0"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.linux-arm64"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.linux-arm64-musl"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.linux-x64"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.linux-x64-musl"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.macos-arm64"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.macos-x64"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"."platforms.windows-x64"]
-checksum = "sha256:262ccba8e01caa4403c2f50467509b200d891e5171cab89ab69076dce0e05db9"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.2.0/json_0.2.0.tar.gz"
+checksum = "sha256:8f5f9bc92b02d6f95d4b117ad5fd8bb260089ce6137d19661eb309b927337402"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/json/0.3.0/json_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"]]
-version = "0.2.1"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"
-specifiers = ["0.2.1"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.linux-arm64"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.linux-arm64-musl"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.linux-x64"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.linux-x64-musl"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.macos-arm64"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.macos-x64"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/markdown"."platforms.windows-x64"]
-checksum = "sha256:3049a21b674023c5dd26a9d242ae5c9d4ff8fa7bdf7ecdbf90fda02ca4d1b47f"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.2.1/markdown_0.2.1.tar.gz"
+checksum = "sha256:01fa25517ab558e5a94676671df4d52476bb64e8f491b22c7cf3e1d957e22b58"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/markdown/0.3.0/markdown_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]]
-version = "0.2.10"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"
-specifiers = ["0.2.10"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64-musl"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64-musl"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-arm64"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-x64"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.windows-x64"]
-checksum = "sha256:1a5c2b02bc3a253a558e5b31ca7b1e2e42de615555aac5514ea84c91a5eb79c5"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.2.10/pipeline_0.2.10.tar.gz"
+checksum = "sha256:bc39af95f77c2e4f35b252f10182bfebe3c62339034de677142800f9aabe24b4"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.0/pipeline_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"]]
-version = "0.2.0"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"
-specifiers = ["0.2.0"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.linux-arm64"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.linux-arm64-musl"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.linux-x64"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.linux-x64-musl"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.macos-arm64"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.macos-x64"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"."platforms.windows-x64"]
-checksum = "sha256:7040f6247de95f8cbb3f5b6b73bba58e8fcbb9710d1b28c8ade2a95eda3a9fe1"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.2.0/shell_0.2.0.tar.gz"
+checksum = "sha256:aef4cb5130462b5d9d9f33cc2685d4dbc3521ebc96920b3336065598bcaf2d29"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/shell/0.3.0/shell_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"]]
-version = "0.2.0"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"
-specifiers = ["0.2.0"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.linux-arm64"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.linux-arm64-musl"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.linux-x64"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.linux-x64-musl"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.macos-arm64"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.macos-x64"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/toml"."platforms.windows-x64"]
-checksum = "sha256:095f9a816b249f5bfdd84baf07659a5ea8ba8ec15cf8a7779dcf801ec222088b"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.2.0/toml_0.2.0.tar.gz"
+checksum = "sha256:76be8627e1a1623464035cf3e900be3a4bbfb46a1952644062d82724a280bb8c"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/toml/0.3.0/toml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"]]
-version = "0.2.1"
+version = "0.3.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"
-specifiers = ["0.2.1"]
+specifiers = ["0.3.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.linux-arm64"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.linux-arm64-musl"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.linux-x64"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.linux-x64-musl"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.macos-arm64"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.macos-x64"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/yaml"."platforms.windows-x64"]
-checksum = "sha256:81397e972f0b1a2d76f294696868bcbc4b6a71f5b3e7dc30acff8d7a58d8915e"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.2.1/yaml_0.2.1.tar.gz"
+checksum = "sha256:6f562e102268d9aa4b726e618dd0e29b52e6d03da701729dc61337637e4973e5"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/yaml/0.3.0/yaml_0.3.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools.rumdl]]
-version = "v0.4.1"
+version = "v0.4.2"
 backend = "aqua:rvben/rumdl"
-specifiers = ["v0.4.1"]
+specifiers = ["v0.4.2"]
 
 [tools.rumdl."platforms.linux-arm64"]
-checksum = "sha256:b73b253c8a190ad997891d5984e62723daac0f7fbf21aead6d99ee17ba239947"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474618"
+checksum = "sha256:3e5ba8a7dca71787cb3e1154e13957bc115f07e2254c7b1f755ac0bf37216291"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681910"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-arm64-musl"]
-checksum = "sha256:12ee95aea9367031de58a3801ed257ab5e9eb4fb1a84d87774630602317b5572"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-aarch64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474627"
+checksum = "sha256:a38b39d67e650c1e8133df66a0eed2406a7ed441aec0cd12e4e1381ef8b4c810"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681781"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-x64"]
-checksum = "sha256:0cdea597f8cf360dca0ff7fb63976d6d96cc4b072c732c7947cd2c5d8f631ce7"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474614"
+checksum = "sha256:7aca5b15811abc34ce1a235d73b0936900a37dd09b639604f874f7d350610a92"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681790"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.linux-x64-musl"]
-checksum = "sha256:072564aed37f4d5484f7b70a9df54ec4db0feff5588737e33041fa564858f361"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474619"
+checksum = "sha256:0e095a6c1f26f59fb9afbd5e330ace2fb6a389f8b04faa808d562d02bd95ea35"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681787"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.macos-arm64"]
-checksum = "sha256:fde2dc181670bf091d2f197317aa8414c423fdbc93427c3add91466413472e5f"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474622"
+checksum = "sha256:955132f6a20e44fcfb1bac4b1ae53996e463b00679ee27fb752f4f70c70531b6"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681794"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.macos-x64"]
-checksum = "sha256:90a8c0503661d54772ec9657f5d0d7675d9a410e53ff2d7643e5348bfb0b4008"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474626"
+checksum = "sha256:d3791b32dfd07b471e38d2a560a520009e641e074adc84960ae999efba75093d"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681783"
 provenance = "github-attestations"
 
 [tools.rumdl."platforms.windows-x64"]
-checksum = "sha256:953ce3ef16dfea218fb0da8ce7e563d56255cf14df8a9607aaeb38dadb0c938f"
-url = "https://github.com/rvben/rumdl/releases/download/v0.4.1/rumdl-v0.4.1-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/852474621"
+checksum = "sha256:c11b9f638c954cdc8701276519f95d8eee8a753cfb243c824e108e14d3a4915c"
+url = "https://github.com/rvben/rumdl/releases/download/v0.4.2/rumdl-v0.4.2-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/rvben/rumdl/releases/assets/864681795"
 provenance = "github-attestations"
 
 [[tools.shellcheck]]

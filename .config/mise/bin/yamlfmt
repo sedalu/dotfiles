@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
 # yamlfmt names its config only by flag, so every invocation gets it here.
 set -euo pipefail
+# The tool is lazy, and mise which finds it only once installed — see tooling.md.
+mise which yamlfmt >/dev/null 2>&1 || mise install yamlfmt >&2
 exec "$(mise which yamlfmt)" -conf "$PROJECT_ROOT/.config/yamlfmt.yaml" "$@"

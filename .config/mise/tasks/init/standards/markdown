@@ -14,4 +14,8 @@ standards_retire .config/mise/conf.d/markdown.toml
 # Each version is the lowest this unit's files need, not the newest:
 # Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
 pin_at_least rumdl v0.3.10
+# A base from before pin_lazy leaves them eager until it moves — see docs/distribution.md.
+if declare -F pin_lazy >/dev/null; then
+	pin_lazy rumdl
+fi
 pins_done

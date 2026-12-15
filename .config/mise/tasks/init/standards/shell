@@ -13,4 +13,9 @@ standards_copy shell
 # Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
 pin_at_least shellcheck 0.11.0
 pin_at_least shfmt 3.15.0
+# A base from before pin_lazy leaves them eager until it moves — see docs/distribution.md.
+if declare -F pin_lazy >/dev/null; then
+	pin_lazy shellcheck
+	pin_lazy shfmt
+fi
 pins_done

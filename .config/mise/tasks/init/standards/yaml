@@ -15,4 +15,10 @@ standards_retire .config/mise/conf.d/yaml.toml
 # Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
 pin_at_least aqua:owenlamont/ryl 0.30.0
 pin_at_least yamlfmt 0.21.0
+# A base from before pin_lazy leaves them eager until it moves — see docs/distribution.md.
+if declare -F pin_lazy >/dev/null; then
+	# ryl names its command, since it is not in mise's registry.
+	pin_lazy aqua:owenlamont/ryl ryl
+	pin_lazy yamlfmt
+fi
 pins_done

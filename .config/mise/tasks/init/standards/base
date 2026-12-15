@@ -22,4 +22,9 @@ pin_at_least gitleaks 8.30.1
 pin_at_least hk 2.15.0
 pin_at_least typos 1.53.0
 pin_at_least usage 7.5.0
+# All but hk are lazy — see tooling.md.
+# hk starts every check and every hook, so it is always needed.
+pin_lazy gitleaks
+pin_lazy typos
+pin_lazy usage
 pins_done

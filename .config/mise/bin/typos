@@ -2,4 +2,6 @@
 # typos finds a repo's own `.typos.toml` itself,
 # but the shipped config only by flag, so every invocation gets it here.
 set -euo pipefail
+# The tool is lazy, and mise which finds it only once installed — see tooling.md.
+mise which typos >/dev/null 2>&1 || mise install typos >&2
 exec "$(mise which typos)" --config "$PROJECT_ROOT/.config/typos-base.toml" "$@"

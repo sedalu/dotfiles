@@ -17,4 +17,9 @@ standards_retire .config/mise/conf.d/pipeline.toml
 # and jq, which it reads the repo's id on the forge with.
 pin_at_least fnox 1.51.0
 pin_at_least jq 1.8.2
+# A base from before pin_lazy leaves them eager until it moves — see docs/distribution.md.
+if declare -F pin_lazy >/dev/null; then
+	pin_lazy fnox
+	pin_lazy jq
+fi
 pins_done
