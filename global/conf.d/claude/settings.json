@@ -87,6 +87,10 @@
           {
             "command": "~/.claude/hooks/default-branch-guard.sh",
             "type": "command"
+          },
+          {
+            "command": "~/.claude/hooks/mise-env.sh",
+            "type": "command"
           }
         ]
       },

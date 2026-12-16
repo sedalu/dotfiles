@@ -746,13 +746,14 @@ Homebrew's paths are written out rather than read from `brew shellenv`.
 
 ### Tools in every context
 
-| Context                                       | Tools arrive through                                 |
-| --------------------------------------------- | ---------------------------------------------------- |
-| Interactive zsh or bash                       | `mise activate`: tools, `[env]`, and directory hooks |
-| A process started from a login shell          | mise's shims, on `PATH` from `env.sh`                |
-| Non-interactive bash                          | `BASH_ENV` → `env.sh` → shims                        |
-| A `[bootstrap.services]` agent or launchd job | its declared command, by absolute path               |
-| `env -i`, cron                                | an absolute path, or `PATH` set in the crontab       |
+| Context                                       | Tools arrive through                                                        |
+| --------------------------------------------- | --------------------------------------------------------------------------- |
+| Interactive zsh or bash                       | `mise activate`: tools, `[env]`, and directory hooks                        |
+| A process started from a login shell          | mise's shims, on `PATH` from `env.sh`                                       |
+| Non-interactive bash                          | `BASH_ENV` → `env.sh` → shims                                               |
+| Claude Code's Bash tool                       | `mise env` before each command, from the claude module's `mise-env.sh` hook |
+| A `[bootstrap.services]` agent or launchd job | its declared command, by absolute path                                      |
+| `env -i`, cron                                | an absolute path, or `PATH` set in the crontab                              |
 
 mise's `[bootstrap.mise_shell_activate]` is not used.
 It writes to fixed `~/.zshrc` and `~/.zprofile` paths and ignores `ZDOTDIR`,
