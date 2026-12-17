@@ -4,7 +4,7 @@
 # Nothing here deploys: the deployed configuration is mise config of its own.
 
 [tools]
-"aqua:owenlamont/ryl" = { version = "0.30.0", lazy = true, lazy_bins = ["ryl"] }
+"aqua:owenlamont/ryl" = { version = "0.30.1", lazy = true, lazy_bins = ["ryl"] }
 gitleaks = { version = "8.30.1", lazy = true }
 hk = "2.16.0"
 jq = { version = "1.8.2", lazy = true }
