@@ -95,12 +95,12 @@ arrange the Dock by hand.
 
 Pinned apps, left to right:
 
-Safari, Messages, Mail, cmux, FaceTime, Phone, Calendar, Contacts,
+Safari, Messages, Mail, Rex, FaceTime, Phone, Calendar, Contacts,
 Reminders, Notes, TV, Music, Numbers, Games, App Store,
 iPhone Mirroring, System Settings.
 
-cmux is pinned from `/Applications/cmux.app`,
-where its `brew-cask:cmux` entry installs it.
+Rex is pinned from `/Applications/Rex.app`,
+where its `brew-cask:rex-app` entry installs it.
 
 ## tauceti
 

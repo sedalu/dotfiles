@@ -540,8 +540,7 @@ What is this repo's own goes only in the files `setup.md` reserves for it:
 | `.typos.toml`              | The spelling allow-list              |
 | `.gitignore`               | The repo's own ignores               |
 
-`notOurs` holds what another app writes, `global/conf.d/cmux/`,
-and the zsh sources, which neither shfmt nor shellcheck reads.
+`notOurs` holds the zsh sources, which neither shfmt nor shellcheck reads.
 The shell unit's steps find a script by its extension or its shebang,
 so the extensionless bash sources, sourced rather than run, carry a bash shebang too;
 without the executable bit, mise does not take one under a task directory for a task.

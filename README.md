@@ -148,7 +148,7 @@ mise bootstrap packages apply
 A GUI app is a `macos-app:` entry backed by its official cask, as SetShot is,
 so mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
 mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
-only then is the app a `brew-cask:` entry, as Ghostty, Obsidian, cmux, and Tailscale are.
+only then is the app a `brew-cask:` entry, as Ghostty, Obsidian, and Tailscale are.
 
 Mac App Store apps are `mas:<adam-id>` entries in `[bootstrap.packages]`
 (universal → `global/config.macos.toml`, machine-specific → `config.<machine>.toml`),

@@ -22,7 +22,7 @@ See [`docs/DESIGN.md`](../docs/DESIGN.md) for detailed system architecture and d
 | `lib/`                 | The repo's own diagnostics, which `mise doctor project` runs                                                   |
 | `.config/`             | Project scope: the standards' units (hk pipeline, sidecars, verbs), `hk.d/project.pkl`, `mise/` pins, tasks    |
 
-The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`), `cmux` (macOS only, `mise.macos.toml`),
+The modules are `bat`, `bin` (`extract`, `genpass`, `path`, `port`, …), `claude` (copied into `~/.claude`),
 `dlv`, `dotfiles` (the system checkout's health checks; it deploys nothing), `fnox`, `gh` (our keys only, a merge edit), `ghostty`, `git`, `glow`, `go`, `helix`, `lazygit`, `macos` (the reset catalog `~/.config/mise/libexec/macos-defaults` reads; it deploys nothing), `ssh`, `starship`, and `xdg` (`user-dirs.dirs`, and on macOS `~/Downloads` linked to iCloud Drive).
 A module that deploys a whole directory is a copy group with `exclude = ["/mise*.toml"]`,
 so its own declarations stay out of the target.
@@ -55,7 +55,7 @@ When adding a new CLI tool or runtime:
    a `macos-app:` entry backed by its official cask (`cask = "<token>"`), as SetShot is:
    mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
    mise refuses a cask that also installs binaries, an installer package, fonts, or install scripts, and names the reason;
-   only then is the app a `brew-cask:` entry, as `ghostty`, `obsidian`, `cmux`, and `tailscale-app` are.
+   only then is the app a `brew-cask:` entry, as `ghostty`, `obsidian`, and `tailscale-app` are.
    Fonts are `brew-cask:font-*` entries, linked into `~/Library/Fonts` with no hook,
    as the JetBrains Mono Nerd Font is.
    The Claude Code CLI is *not* one of these — it is a plain `[tools]` entry (`claude`) in the claude module.
@@ -134,7 +134,7 @@ Run `mise lock && mise install` after moving a pin, and commit what it wrote.
 
 The repo's own entries go only where the standards' `setup.md` reserves:
 
-- **`.config/hk.d/project.pkl`** — `notOurs` (`global/conf.d/cmux/` and the zsh module's sources, since shfmt/shellcheck can't read zsh).
+- **`.config/hk.d/project.pkl`** — `notOurs` (the zsh module's sources, since shfmt/shellcheck can't read zsh).
 - **`.typos.toml`** — the spelling allow-list.
 - **`.config/mise/config.toml`** — the unit pins and the tools they pin.
 - **`.config/miserc.toml`** — no unit ships one; it keeps a checkout's `global/` modules out of project discovery.

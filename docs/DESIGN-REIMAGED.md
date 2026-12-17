@@ -497,7 +497,7 @@ and never writes to the Homebrew prefix.
 It refuses a cask that also installs binaries, an installer package, fonts, shell completions, or install scripts,
 and names the reason.
 Only then is the app a `brew-cask:` entry,
-as Ghostty, Obsidian, cmux, and Tailscale are.
+as Ghostty, Obsidian, and Tailscale are.
 No app needs an install hook.
 
 ### Command Line Tools

@@ -4,7 +4,6 @@ import "hk:/Config.pkl"
 // Files the repo does not own.
 // zsh is here because neither shfmt nor shellcheck reads it.
 notOurs = List(
-  "global/conf.d/cmux/**",  // JSONC cmux generates
   "global/conf.d/zsh/z*"  // zshenv, zprofile, zshrc
 )
 
