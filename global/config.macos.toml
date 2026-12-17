@@ -62,6 +62,35 @@ NSAutomaticPeriodSubstitutionEnabled = true
 "com.apple.springing.delay" = 0.5
 "com.apple.keyboard.fnState" = true
 
+[bootstrap.settings.macos.defaults."com.superlogical.rex"]
+"Workspace.appIcon" = "shell"
+"Workspace.interfaceStyle" = "blendTheme"
+"Workspace.lightThemeID" = "merino-light"
+"Workspace.darkThemeID" = "merino-dark"
+"Workspace.tabStyle" = "vertical"
+"Workspace.tabBarEdge" = "bottom"
+"Workspace.tabIconTintMode" = "off"
+"Workspace.shellIconTheme" = "default"
+"Workspace.sidebarPosition" = "left"
+"Workspace.sidebarShowsActivity" = false
+"Workspace.activityGrouping" = "priority"
+"Workspace.notificationPosition" = "bottom-right"
+"Workspace.terminalFontName" = "JetBrainsMono Nerd Font Mono"
+"Workspace.terminalFontPointSize" = 13.0
+"Workspace.terminalFontSmoothing" = false
+"Workspace.terminalCursorStyle" = "block"
+"Workspace.cursorShadersEnabled" = false
+"Workspace.terminalSelectionRoundedCorners" = true
+"Workspace.terminalUseThemePalette" = false
+"Workspace.terminalUsesDisplayP3" = true
+"Workspace.sshAgentChoice" = "system"
+"rex.agents.names-sessions" = false
+"rex.server.tailnet-enabled" = true
+"rex.server.automatic-restart-enabled" = true
+"rex.server.web-client-origin-patterns" = []
+SUEnableAutomaticChecks = true
+SUAutomaticallyUpdate = true
+
 [bootstrap.hooks]
 pre-defaults = "~/.config/mise/libexec/macos-defaults plan"
 post-defaults = "~/.config/mise/libexec/macos-defaults finish"
