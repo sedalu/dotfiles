@@ -50,7 +50,9 @@ When adding a new CLI tool or runtime:
    on Linux it would create `/home/linuxbrew` with `sudo`.
    macOS-only packages go in `global/config.macos.toml`,
    per-machine packages in `global/config.<machine>.toml`.
-   mise pours Homebrew bottles itself (no `brew` needed).
+   mise pours Homebrew bottles itself, and the Macs have no `brew` installed:
+   `/opt/homebrew` holds only what mise put there, so never install Homebrew or run `brew`.
+   `mise bootstrap packages prune` removes a package whose entry is gone.
 3. **GUI apps** —
    a `macos-app:` entry backed by its official cask (`cask = "<token>"`), as SetShot is:
    mise installs only the app bundle into `/Applications` and never writes to the Homebrew prefix.
@@ -118,7 +120,7 @@ The global `postuninstall` hook in `global/config.toml` removes them once the to
   `bash` deploys `~/.bash_profile`, `~/.bashrc`, and `~/.config/bash/env`, the `BASH_ENV`.
   Module source files carry no leading dot: `zshrc`, not `.zshrc`.
 - **Performance** — expensive shell activations (fnox, fzf, starship, zoxide) are cached.
-  Homebrew paths are hardcoded in `os.sh` to avoid `brew shellenv` overhead.
+  Homebrew paths are hardcoded in `os.sh`, since no `brew` is installed to run `brew shellenv`.
 
 ## Code quality (hk)
 

@@ -157,7 +157,8 @@ Avoids subprocess overhead on every shell start.
 | App Store            | `"mas:<adam-id>"` entries in `[bootstrap.packages]`             | Skipped (manager unavailable)  |
 | System packages      | `config.macos.toml` (auto-loaded) adds casks and App Store apps | `config.linux.toml` (none yet) |
 
-Homebrew paths are hardcoded in `os.sh` to avoid a `brew shellenv` subprocess on every shell start.
+Homebrew paths are hardcoded in `os.sh`:
+mise pours bottles into the prefix itself, and no `brew` is installed to run `brew shellenv`.
 
 `os.sh` is the shell module's OS layer:
 `mise.macos.toml` deploys `os.macos.sh` to `~/.config/shell/os.sh`, and `mise.linux.toml` deploys `os.linux.sh`.

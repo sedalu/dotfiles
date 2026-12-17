@@ -28,19 +28,13 @@ if [[ -f "$XDG_CONFIG_HOME/user-dirs.dirs" ]]; then
 fi
 
 # --- OS layer ---------------------------
-# Homebrew's paths, written out to avoid a subprocess from `brew shellenv` on every shell start.
+# Homebrew's prefix, where mise pours bottles, written out: there is no `brew` to run `brew shellenv`.
 # Deployed from the shell module's mise.macos.toml or mise.linux.toml.
 
 if [[ -f "$XDG_CONFIG_HOME/shell/os.sh" ]]; then
 	# shellcheck source=SCRIPTDIR/os.macos.sh
 	source "$XDG_CONFIG_HOME/shell/os.sh"
 fi
-
-# Quiet Homebrew's chatter:
-# drop the env-var hints and the post-`update` listing of newly added formulae/casks,
-# neither of which we act on.
-export HOMEBREW_NO_ENV_HINTS=1
-export HOMEBREW_NO_UPDATE_REPORT_NEW=1
 
 # --- PATH -------------------------------
 # Factored into path.sh so login shells can re-apply it after path_helper (see path.sh header).

@@ -742,7 +742,7 @@ and no variable names the OS or the machine.
 `env.sh` is static and spawns nothing.
 It runs for every bash script through `BASH_ENV`,
 so it costs only assignments.
-Homebrew's paths are written out rather than read from `brew shellenv`.
+Homebrew's paths are written out, since no `brew` is installed to run `brew shellenv`.
 
 ### Tools in every context
 
