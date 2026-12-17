@@ -23,7 +23,7 @@ jobs:
     container:
       # The shared image carries mise and what a job needs before mise can run — see ci.md.
       # Every other tool arrives pinned, from the lockfile.
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.4.2"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.4.3"
     env:
       # Forgejo injects its own GITHUB_TOKEN,
       # which the GitHub API rejects outright;
