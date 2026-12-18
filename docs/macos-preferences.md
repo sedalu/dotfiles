@@ -52,35 +52,35 @@ each row is read from the key's name and the Settings window, and the value list
 Rex runs every terminal on the Mac, so `macos-defaults finish` never restarts it:
 quit and reopen it to pick up a change it does not apply live.
 
-| Key                                         | Controls                                             | Values                                  | Reference |
-| ------------------------------------------- | ---------------------------------------------------- | --------------------------------------- | --------- |
-| `Workspace.appIcon`                         | The app icon                                         | `shell`, …                              |           |
-| `Workspace.interfaceStyle`                  | How the window chrome takes its colors               | `blendTheme`, …                         |           |
-| `Workspace.lightThemeID`                    | The terminal theme in light mode                     | a theme ID, such as `merino-light`      |           |
-| `Workspace.darkThemeID`                     | The terminal theme in dark mode                      | a theme ID, such as `merino-dark`       |           |
-| `Workspace.tabStyle`                        | Tabs laid out in a row or a column                   | `vertical`, …                           |           |
-| `Workspace.tabBarEdge`                      | The window edge the tab bar sits on                  | `bottom`, …                             |           |
-| `Workspace.tabIconTintMode`                 | Tinting tab icons                                    | `off`, …                                |           |
-| `Workspace.shellIconTheme`                  | The icon set for shells in tabs                      | `default`, …                            |           |
-| `Workspace.sidebarPosition`                 | The window edge the sidebar sits on                  | `left`, `right`                         |           |
-| `Workspace.sidebarShowsActivity`            | Program activity in the sidebar                      | boolean                                 |           |
-| `Workspace.activityGrouping`                | How program activity is grouped                      | `priority`, …                           |           |
-| `Workspace.notificationPosition`            | The window corner Rex notifications appear in        | `bottom-right`, …                       |           |
-| `Workspace.terminalFontName`                | The terminal font                                    | a font name                             |           |
-| `Workspace.terminalFontPointSize`           | The terminal font size                               | points                                  |           |
-| `Workspace.terminalFontSmoothing`           | Font smoothing in the terminal                       | boolean                                 |           |
-| `Workspace.terminalCursorStyle`             | The terminal cursor's shape                          | `block`, …                              |           |
-| `Workspace.cursorShadersEnabled`            | Animated shaders on the cursor                       | boolean                                 |           |
-| `Workspace.terminalSelectionRoundedCorners` | Rounded corners on a text selection                  | boolean                                 |           |
-| `Workspace.terminalUseThemePalette`         | The theme's palette in place of the ANSI colors' own | boolean; unsure of the exact effect     |           |
-| `Workspace.terminalUsesDisplayP3`           | Rendering colors in Display P3 rather than sRGB      | boolean                                 |           |
-| `Workspace.sshAgentChoice`                  | The SSH agent sessions use                           | `system`, …                             |           |
-| `rex.agents.names-sessions`                 | Agents running in Rex name their session             | boolean                                 |           |
-| `rex.server.tailnet-enabled`                | The Rex server listening on the tailnet              | boolean                                 |           |
-| `rex.server.automatic-restart-enabled`      | Restarting the Rex server when it exits              | boolean                                 |           |
-| `rex.server.web-client-origin-patterns`     | Web origins allowed to connect to the Rex server     | array of origin patterns; empty is none |           |
-| `SUEnableAutomaticChecks`                   | Checking for Rex updates (Sparkle)                   | boolean                                 |           |
-| `SUAutomaticallyUpdate`                     | Installing Rex updates without asking (Sparkle)      | boolean                                 |           |
+| Key                                         | Controls                                             | Values                                                                                          | Reference |
+| ------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------- |
+| `Workspace.appIcon`                         | The app icon                                         | `shell`, …                                                                                      |           |
+| `Workspace.interfaceStyle`                  | How the window chrome takes its colors               | `blendTheme`, …                                                                                 |           |
+| `Workspace.lightThemeID`                    | The terminal theme in light mode                     | a theme ID, such as `merino-light`                                                              |           |
+| `Workspace.darkThemeID`                     | The terminal theme in dark mode                      | a theme ID, such as `merino-dark`                                                               |           |
+| `Workspace.tabStyle`                        | Tabs laid out in a row or a column                   | `vertical`, …                                                                                   |           |
+| `Workspace.tabBarEdge`                      | The window edge the tab bar sits on                  | `bottom`, …                                                                                     |           |
+| `Workspace.tabIconTintMode`                 | Tinting tab icons                                    | `off`, …                                                                                        |           |
+| `Workspace.shellIconTheme`                  | The icon set for shells in tabs                      | `default`, …                                                                                    |           |
+| `Workspace.sidebarPosition`                 | The window edge the sidebar sits on                  | `left`, `right`                                                                                 |           |
+| `Workspace.sidebarShowsActivity`            | Program activity in the sidebar                      | boolean                                                                                         |           |
+| `Workspace.activityGrouping`                | How program activity is grouped                      | `priority`, …                                                                                   |           |
+| `Workspace.notificationPosition`            | The window corner Rex notifications appear in        | `bottom-right`, …                                                                               |           |
+| `Workspace.terminalFontName`                | The terminal font                                    | a font name                                                                                     |           |
+| `Workspace.terminalFontPointSize`           | The terminal font size                               | points                                                                                          |           |
+| `Workspace.terminalFontSmoothing`           | Font smoothing in the terminal                       | boolean                                                                                         |           |
+| `Workspace.terminalCursorStyle`             | The terminal cursor's shape                          | `block`, …                                                                                      |           |
+| `Workspace.cursorShadersEnabled`            | Animated shaders on the cursor                       | boolean                                                                                         |           |
+| `Workspace.terminalSelectionRoundedCorners` | Rounded corners on a text selection                  | boolean                                                                                         |           |
+| `Workspace.terminalUseThemePalette`         | The theme's palette in place of the ANSI colors' own | boolean; unsure of the exact effect                                                             |           |
+| `Workspace.terminalUsesDisplayP3`           | Rendering colors in Display P3 rather than sRGB      | boolean                                                                                         |           |
+| `Workspace.sshAgentChoice`                  | The SSH agent sessions use                           | `system`, …                                                                                     |           |
+| `rex.agents.names-sessions`                 | Agents running in Rex name their session             | boolean; mirrored by `--feature-session-naming` in the Claude hook in `~/.claude/settings.json` |           |
+| `rex.server.tailnet-enabled`                | The Rex server listening on the tailnet              | boolean                                                                                         |           |
+| `rex.server.automatic-restart-enabled`      | Restarting the Rex server when it exits              | boolean                                                                                         |           |
+| `rex.server.web-client-origin-patterns`     | Web origins allowed to connect to the Rex server     | array of origin patterns; empty is none                                                         |           |
+| `SUEnableAutomaticChecks`                   | Checking for Rex updates (Sparkle)                   | boolean                                                                                         |           |
+| `SUAutomaticallyUpdate`                     | Installing Rex updates without asking (Sparkle)      | boolean                                                                                         |           |
 
 ## caladan
 
@@ -94,11 +94,11 @@ quit and reopen it to pick up a change it does not apply live.
 
 ### `NSGlobalDomain`
 
-| Key                          | Controls                                    | Values                                     |
-| ---------------------------- | ------------------------------------------- | ------------------------------------------ |
-| `AppleICUForce24HourTime`    | 24-hour time, system-wide                   | boolean                                    |
-| `AppleShowScrollBars`        | When scroll bars show                       | `Automatic`, `WhenScrolling`, `Always`     |
-| `NSTableViewDefaultSizeMode` | The size of Finder sidebar icons            | `1` small, `2` medium, `3` large           |
+| Key                          | Controls                         | Values                                 |
+| ---------------------------- | -------------------------------- | -------------------------------------- |
+| `AppleICUForce24HourTime`    | 24-hour time, system-wide        | boolean                                |
+| `AppleShowScrollBars`        | When scroll bars show            | `Automatic`, `WhenScrolling`, `Always` |
+| `NSTableViewDefaultSizeMode` | The size of Finder sidebar icons | `1` small, `2` medium, `3` large       |
 
 ### `com.apple.menuextra.clock`
 
@@ -112,15 +112,15 @@ quit and reopen it to pick up a change it does not apply live.
 
 ### `com.apple.Passwords`
 
-| Key                  | Controls                         | Values  |
-| -------------------- | -------------------------------- | ------- |
-| `EnableMenuBarExtra` | The Passwords menu-bar item      | boolean |
+| Key                  | Controls                    | Values  |
+| -------------------- | --------------------------- | ------- |
+| `EnableMenuBarExtra` | The Passwords menu-bar item | boolean |
 
 ### `com.apple.Safari.SandboxBroker`
 
-| Key               | Controls                    | Values  |
-| ----------------- | --------------------------- | ------- |
-| `ShowDevelopMenu` | Safari's Develop menu       | boolean |
+| Key               | Controls              | Values  |
+| ----------------- | --------------------- | ------- |
+| `ShowDevelopMenu` | Safari's Develop menu | boolean |
 
 ### `com.apple.assistant.support`
 
