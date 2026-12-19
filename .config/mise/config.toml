@@ -6,7 +6,7 @@
 [tools]
 "aqua:owenlamont/ryl" = { version = "0.30.1", lazy = true, lazy_bins = ["ryl"] }
 gitleaks = { version = "8.30.1", lazy = true }
-hk = "2.16.0"
+hk = "2.17.0"
 jq = { version = "1.8.2", lazy = true }
 lima = "2.3.1"
 rumdl = { version = "v0.4.2", lazy = true }
@@ -16,7 +16,7 @@ tombi = { version = "1.12.0", lazy = true }
 typos = { version = "1.53.0", lazy = true }
 usage = { version = "7.6.0", lazy = true }
 yamlfmt = { version = "0.21.0", lazy = true }
-fnox = { version = "v1.52.0", lazy = true }
+fnox = { version = "v1.53.0", lazy = true }
 
 # The standards' units this repo has, installed from their releases — see the standards' docs/distribution.md.
 # It releases and deploys nothing, so it takes no release unit.
