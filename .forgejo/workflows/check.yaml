@@ -17,21 +17,16 @@ jobs:
     # see ci.md.
     name: "check steps"
     runs-on: "docker"
+    timeout-minutes: 50
     outputs:
       releases: "${{ steps.jobs.outputs.releases }}"
       deploys: "${{ steps.jobs.outputs.deploys }}"
     container:
       # The shared image carries mise and what a job needs before mise can run — see ci.md.
       # Every other tool arrives pinned, from the lockfile.
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.4.5"
-    env:
-      # Forgejo injects its own GITHUB_TOKEN,
-      # which the GitHub API rejects outright;
-      # mise reads it when resolving release assets.
-      # GH_PAT is this repo's own token, which rotate:gh-pat sets — see secrets.md.
-      MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.7.0@sha256:f1031dbd12cd7085e52efb3072a10699656f38eeba1626acd006321c86968efa"
     steps:
-      - uses: "actions/checkout@v7.0.1"
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
 
       - name: "Trust the workspace"
         # actions/checkout marks the workspace safe under a temporary HOME
@@ -53,7 +48,7 @@ jobs:
         # What every language installs, kept between runs — see ci.md.
         # A path a repo's languages leave empty is skipped.
         id: "cache"
-        uses: "actions/cache/restore@v6.1.0"
+        uses: "actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
         with:
           # /mise/installs: every tool; the image sets MISE_DATA_DIR=/mise.
           # ~/go/pkg/mod: Go modules.
@@ -113,7 +108,7 @@ jobs:
         # By ref, not by event: this job runs inside pipeline.yaml's call,
         # where github.event_name reads `workflow_call` whatever started the run.
         if: "github.ref == 'refs/heads/main' && steps.cache.outputs.cache-hit != 'true'"
-        uses: "actions/cache/save@v6.1.0"
+        uses: "actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9" # v6.1.0
         with:
           path: |
             /mise/installs

@@ -16,12 +16,11 @@ jobs:
     # see ci.md.
     name: "release steps"
     runs-on: "docker"
+    timeout-minutes: 10
     container:
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.4.5"
-    env:
-      MISE_GITHUB_TOKEN: "${{ secrets.GH_PAT }}"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.7.0@sha256:f1031dbd12cd7085e52efb3072a10699656f38eeba1626acd006321c86968efa"
     steps:
-      - uses: "actions/checkout@v7.0.1"
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
         with:
           # git-cliff reads every commit since the last tag.
           fetch-depth: 0

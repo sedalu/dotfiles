@@ -1,0 +1,13 @@
+// The pipeline unit's steps, merged into every hook by .config/hk.pkl.
+import "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+formatters: Mapping<String, Config.Step> = new {}
+
+linters: Mapping<String, Config.Step> = new {
+  ["arbitre"] = (Builtins.arbitre) {
+    glob = List(".forgejo/workflows/*.y*ml")
+  }
+}
+
+prePush: Mapping<String, Config.Step> = new {}

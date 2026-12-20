@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jdx/arbitre/v3.1.0/schema/arbitre-config.json
+platform: "forgejo"
+self-hosted-runner:
+  labels: ["docker"]
+profile: "correctness"
+rules:
+  missing-timeout: "error"
+  unpinned-uses: "error"
+  unpinned-images: "error"
+# A Forgejo-only key.
+paths:
+  "**":
+    ignore:
+      - "unexpected key \"enable-openid-connect\""

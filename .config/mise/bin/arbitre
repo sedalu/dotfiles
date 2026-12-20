@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Passes the unit's config; its subcommands reject --config-file.
+set -euo pipefail
+mise which arbitre >/dev/null 2>&1 || mise install arbitre >&2
+bin="$(mise which arbitre)"
+for arg in "$@"; do
+	case "$arg" in
+	run | cache | update | -c | -c?* | --config-file | --config-file=*) exec "$bin" "$@" ;;
+	--) break ;;
+	esac
+done
+exec "$bin" --config-file "$PROJECT_ROOT/.config/arbitre.yaml" "$@"

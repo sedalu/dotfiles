@@ -6,7 +6,7 @@
 [tools]
 "aqua:owenlamont/ryl" = { version = "0.30.1", lazy = true, lazy_bins = ["ryl"] }
 gitleaks = { version = "8.30.1", lazy = true }
-hk = "2.17.0"
+hk = "2.18.0"
 jq = { version = "1.8.2", lazy = true }
 lima = "2.3.1"
 rumdl = { version = "v0.4.2", lazy = true }
@@ -17,17 +17,18 @@ typos = { version = "1.53.0", lazy = true }
 usage = { version = "7.6.0", lazy = true }
 yamlfmt = { version = "0.21.0", lazy = true }
 fnox = { version = "v1.53.0", lazy = true }
+arbitre = { version = "3.1.0", lazy = true, lazy_bins = ["arbitre"] }
 
 # The standards' units this repo has, installed from their releases — see the standards' docs/distribution.md.
 # It releases and deploys nothing, so it takes no release unit.
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
-version = "0.4.0"
+version = "0.5.0"
 pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/base"', when = "always" }
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]
-version = "0.3.7"
+version = "0.5.1"
 pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/pipeline"', when = "always" }

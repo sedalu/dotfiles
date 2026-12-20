@@ -44,6 +44,46 @@ url = "https://github.com/owenlamont/ryl/releases/download/v0.30.1/ryl-x86_64-pc
 url_api = "https://api.github.com/repos/owenlamont/ryl/releases/assets/875045926"
 provenance = "github-attestations"
 
+[[tools.arbitre]]
+version = "3.1.0"
+backend = "packslip:github.com/jdx/arbitre"
+specifiers = ["3.1.0"]
+
+[tools.arbitre."platforms.linux-arm64"]
+checksum = "sha256:e0adaa491c40591e6220c27c305124bcf9dde8d0c8dfd9264965a92e7b893156"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.linux-arm64-musl"]
+checksum = "sha256:e0adaa491c40591e6220c27c305124bcf9dde8d0c8dfd9264965a92e7b893156"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.linux-x64"]
+checksum = "sha256:158fc62366da34cf3461e2b606ca64026c62bbc1c85b2e4b97d31a64ed9a13e9"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.linux-x64-musl"]
+checksum = "sha256:158fc62366da34cf3461e2b606ca64026c62bbc1c85b2e4b97d31a64ed9a13e9"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_linux_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.macos-arm64"]
+checksum = "sha256:930459d98e3006c5d1db3758971975f080d2e49600415a48c856d95f023f52e4"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_darwin_arm64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.macos-x64"]
+checksum = "sha256:577a2c74be1db0b5051e024729a4c13ed2502eeb9cd6c3e703c5f6d57ba8cfcc"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_darwin_amd64.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[tools.arbitre."platforms.windows-x64"]
+checksum = "sha256:90d7462c40342aff12c4205a388a400aa91ebeda896801b99ade879dbbd8f2fa"
+url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_windows_amd64.zip"
+signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
 [[tools.fnox]]
 version = "1.53.0"
 backend = "packslip:github.com/jdx/fnox"
@@ -132,44 +172,44 @@ url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8
 url_api = "https://api.github.com/repos/gitleaks/gitleaks/releases/assets/378333178"
 
 [[tools.hk]]
-version = "2.17.0"
+version = "2.18.0"
 backend = "packslip:github.com/jdx/hk"
-specifiers = ["2.17.0"]
+specifiers = ["2.18.0"]
 unsupported_platforms = ["macos-x64"]
 
 [tools.hk."platforms.linux-arm64"]
-checksum = "sha256:4047c05417dc301a932798982522f14f72a78cdc860eeb599b89bcf077c93e8a"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:d5e23a3802b83561bee53e7857ba770992a38b69618ee2c6e191e3255e68a521"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-arm64-musl"]
-checksum = "sha256:e1281eb807a5669883f9e780df75946a5afa256eb57a9ad1dd14de8274648d8e"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-aarch64-unknown-linux-musl.tar.gz"
+checksum = "sha256:2ab68ee327afab245e27dc841b3255b1994f33c0f30a613c90feb922207f8143"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64"]
-checksum = "sha256:4b26bcfcd51d96dbaa40ef0e879a3c2bb85afdc8a02a5d0557b16a81d1de6ea8"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:f9e7474101c07082c5c2f527a133099429d744fe82d8cc5f61f58e5e1095e6dd"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.linux-x64-musl"]
-checksum = "sha256:3a0d34071dc225bb2bc56dd830e7962e68d9e05478197e1f9675bd53cdb913d9"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-x86_64-unknown-linux-musl.tar.gz"
+checksum = "sha256:b541ae9b27bd5dfe7441c11d193e6ed284433faa468b27c1531206b18b0c0dad"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-unknown-linux-musl.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.macos-arm64"]
-checksum = "sha256:94db40b99a4d05aed3050790f97338401302f29f161f354aee1e79bcd4a3389a"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:89beae745e524c261604c859eee0e90cff079dd5642dd89d71422eea5c5daa01"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [tools.hk."platforms.windows-x64"]
-checksum = "sha256:9da1c6ba2225b7e8f0677cfcab94073a0d16cc5587e31a30e58340513636fda8"
-url = "https://github.com/jdx/hk/releases/download/v2.17.0/hk-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:d5befdfb06ebf9252415e6dcaff6060169fd83695586c77e19d5dc2427733647"
+url = "https://github.com/jdx/hk/releases/download/v2.18.0/hk-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
@@ -268,43 +308,43 @@ url_api = "https://api.github.com/repos/lima-vm/lima/releases/assets/845974896"
 provenance = "github-attestations"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]]
-version = "0.4.0"
+version = "0.5.0"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"
-specifiers = ["0.4.0"]
+specifiers = ["0.5.0"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-arm64"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-arm64-musl"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-x64"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.linux-x64-musl"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.macos-arm64"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.macos-x64"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"."platforms.windows-x64"]
-checksum = "sha256:b0210b3a335db05f0033ca69f0fd9bc61c28c620c93ac2cb7c977c1cbca141e3"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.4.0/base_0.4.0.tar.gz"
+checksum = "sha256:a17aa0f15900b8929a209d9b1a58aabc32e26993c6f3d8adc49996e399128609"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/base/0.5.0/base_0.5.0.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/json"]]
@@ -388,43 +428,43 @@ url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]]
-version = "0.3.7"
+version = "0.5.1"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"
-specifiers = ["0.3.7"]
+specifiers = ["0.5.1"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64-musl"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64-musl"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-arm64"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-x64"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.windows-x64"]
-checksum = "sha256:8fa3df90a49520adec079f2477b17c91970337a8350155ff363cebe551f90414"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.3.7/pipeline_0.3.7.tar.gz"
+checksum = "sha256:9db13ae69cd2bfaa7b8b2546000b1ba57f5198104ff5e16453eb5e7c5f22599d"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.1/pipeline_0.5.1.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"]]

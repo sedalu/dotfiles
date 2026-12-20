@@ -7,19 +7,33 @@ set -euo pipefail
 # The pin depends on the base pin, whose task has already put the helpers in the repo.
 # shellcheck source=/dev/null
 source "$MISE_PROJECT_ROOT/.config/mise/lib/pins.bash"
+
+# arbitre, pinned below by its registry name, is in mise's registry from 2026.12.11,
+# and base 0.5.0 is the first whose typos config knows the name.
+# depends orders the base pin's install but names no version, so a repo can move this pin alone.
+mise_have=$(mise --version | awk '{ print $1 }')
+if ! version_at_least "$mise_have" 2026.12.11; then
+	echo "init:standards:pipeline: needs mise 2026.12.11 or newer, for arbitre in its registry; this is $mise_have" >&2
+	exit 1
+fi
+base_have=$(pin_option_get packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base version)
+if ! version_at_least "$base_have" 0.5.0; then
+	echo "init:standards:pipeline: needs the base unit at 0.5.0 or newer, whose typos config knows arbitre; the repo pins $base_have" >&2
+	exit 1
+fi
+
 standards_copy pipeline
 # Its tools were its fragment's only entries.
 standards_retire .config/mise/conf.d/pipeline.toml
+# CI's GitHub token went when the runner began fetching tool downloads through OpenArtifact — see ci.md.
+standards_retire .config/mise/tasks/rotate/gh-pat
 
 # Each version is the lowest this unit's files need, not the newest:
 # Renovate bumps the repo's pin, and a new release of this unit raises it only when its files need more.
-# What rotate:gh-pat needs to make CI's GitHub token and set it as the repo's secret,
-# and jq, which it reads the repo's id on the forge with.
-pin_at_least fnox 1.51.0
-pin_at_least jq 1.8.2
+pin_at_least arbitre 3.1.0
+pin_at_least hk 2.18.0
 # A base from before pin_lazy leaves them eager until it moves — see docs/distribution.md.
 if declare -F pin_lazy >/dev/null; then
-	pin_lazy fnox
-	pin_lazy jq
+	pin_lazy arbitre arbitre
 fi
 pins_done
