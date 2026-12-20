@@ -97,6 +97,10 @@ export DOCKER_CONFIG="$XDG_STATE_HOME/docker"
 # so it's deny-by-default in .gitignore.
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
+# Packages from the homelab OpenArtifact's npm proxy, which keeps a copy of each,
+# for npm and for the aube that installs mise's npm: tools;
+# off the home network it is reached over the tailnet.
+export NPM_CONFIG_REGISTRY="https://artifacts.cloud.boldlygo.dev/repos/npmjs/"
 # Silence npm's update-notifier banner.
 # mise installs npm tools with its embedded aube,
 # so npm's self-update nag is pure noise.

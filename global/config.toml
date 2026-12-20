@@ -11,6 +11,21 @@ verbose = false
 [settings.github]
 credential_command = 'gh auth token --hostname "$MISE_CREDENTIAL_HOST"'
 
+# Each site mise downloads tools from, to the homelab OpenArtifact's raw proxy of it,
+# which keeps a copy of each file, as boldlygo/images's runner does for CI.
+# GitHub's and packslip.dev's rules take only versioned release downloads;
+# anything else there, such as a release list, still goes to the site itself.
+# There is no fallback: off the home network, mise reaches the proxy over the tailnet,
+# and an install fails while neither is up.
+# A project's url_replacements merge with these, its own first.
+[settings.url_replacements]
+'regex:^https://github\.com/([^/]+/[^/]+/releases/download/.+)' = "https://artifacts.cloud.boldlygo.dev/repos/raw/github/$1"
+'regex:^https://packslip\.dev/(v[0-9][^/]*/.+)' = "https://artifacts.cloud.boldlygo.dev/repos/raw/packslip-dev/$1"
+"https://download.docker.com/" = "https://artifacts.cloud.boldlygo.dev/repos/raw/docker-static/"
+"https://dl.google.com/go/" = "https://artifacts.cloud.boldlygo.dev/repos/raw/go-dl/"
+"https://nodejs.org/dist/" = "https://artifacts.cloud.boldlygo.dev/repos/raw/nodejs/"
+"https://downloads.sqlc.dev/" = "https://artifacts.cloud.boldlygo.dev/repos/raw/sqlc/"
+
 # Every file this repo authors deploys from the checkout as a copy,
 # applied by `mise bootstrap` and checked by `dotfiles:doctor`.
 # Each app's entries live in its module, conf.d/<app>/mise.toml;
