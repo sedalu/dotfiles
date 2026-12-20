@@ -53,7 +53,7 @@ main() {
 
 	fnox --profile vault push --force "$SECRET"
 
-	printf 'Commit .config/fnox.toml, which now holds the token, encrypted, and its url.\n'
+	printf 'Commit .config/fnox.toml, which now records the url, and the token too if its provider encrypts it into the file.\n'
 }
 
 main "$@"
