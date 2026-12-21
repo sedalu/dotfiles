@@ -3,6 +3,11 @@
 # so `.config/mise/bin/typos` supplies it on every invocation.
 # Seed the allow-list as false positives surface from `hk check --all`.
 
+[default]
+# age public keys are bech32, so stretches of them read as misspelled words;
+# a "fix" would corrupt the key.
+extend-ignore-re = ["age1[a-z0-9]{50,}"]
+
 [default.extend-words]
 # Words typos misreads, e.g.:
 # "caladan" = "caladan"

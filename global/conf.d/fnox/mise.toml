@@ -1,6 +1,11 @@
 # A single file: ~/.config/fnox also holds this machine's age keys, which never leave it.
+# ~/.config/fnox/age.txt holds the old X25519 key and the YubiKey's identity line together,
+# so un-migrated repos still decrypt while post-quantum ones go to the YubiKey.
 [dotfiles]
 "~/.config/fnox/config.toml" = "config.toml"
 
 [tools]
 fnox = "latest"
+# Decrypts secrets sent to the YubiKey's post-quantum age1tagpq1… recipient;
+# age and fnox run it from PATH.
+age-plugin-yubikey = "latest"
