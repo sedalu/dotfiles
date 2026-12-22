@@ -16,7 +16,7 @@ tombi = { version = "1.12.0", lazy = true }
 typos = { version = "1.53.0", lazy = true }
 usage = { version = "7.6.1", lazy = true }
 yamlfmt = { version = "0.21.0", lazy = true }
-fnox = { version = "v1.53.0", lazy = true }
+fnox = { version = "1.54.0", lazy = true }
 arbitre = { version = "3.1.0", lazy = true, lazy_bins = ["arbitre"] }
 
 # The standards' units this repo has, installed from their releases — see the standards' docs/distribution.md.
