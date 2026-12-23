@@ -428,43 +428,43 @@ url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]]
-version = "0.5.8"
+version = "0.5.9"
 backend = "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"
-specifiers = ["0.5.8"]
+specifiers = ["0.5.9"]
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-arm64-musl"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.linux-x64-musl"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-arm64"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.macos-x64"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"."platforms.windows-x64"]
-checksum = "sha256:c5544223ab96e7ddd78ae8237f346c6dba85fe11202a2066122d8c37860a2e53"
-url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.8/pipeline_0.5.8.tar.gz"
+checksum = "sha256:6a516e22372cb878ad733b4d16f871a488dca5f8243d8fad03c8f578045c0a1a"
+url = "https://forge.cloud.boldlygo.dev/.well-known/packslip/boldlygo/standards/pipeline/0.5.9/pipeline_0.5.9.tar.gz"
 signer = "sigstore-key:B2321DB42550EBA9"
 
 [[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/shell"]]
