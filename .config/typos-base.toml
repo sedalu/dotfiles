@@ -5,13 +5,13 @@
 # A repo's allow-lists go there, not here:
 # seed them as false positives surface from `hk check --all`,
 # keyed on the token typos reports, not the word as written.
-# The words below are the units' own, which every repo that takes them holds.
 
 [default]
 locale = "en-us"
+# age recipients
+extend-ignore-re = ["age1[a-z0-9]{50,}"]
 
 [default.extend-words]
-# A linter the pipeline unit ships and pins, which typos reads as a misspelling of arbiter.
 arbitre = "arbitre"
 
 [files]

@@ -18,7 +18,7 @@ jobs:
     runs-on: "docker"
     timeout-minutes: 10
     container:
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.7.8@sha256:4ac3c75d800712f03366470f82a9eba35985c0d75bb16be76c1c680e03602e94"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.7.11@sha256:16c918b39e7f9c62218957210e9d57824328fd1425b9968345172de59646613f"
     steps:
       - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
         with:
