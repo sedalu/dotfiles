@@ -12,7 +12,7 @@ lima = "2.3.1"
 rumdl = { version = "0.4.3", lazy = true }
 shellcheck = { version = "0.12.0", lazy = true }
 shfmt = { version = "3.15.0", lazy = true }
-tombi = { version = "1.12.1", lazy = true }
+tombi = { version = "1.12.2", lazy = true }
 typos = { version = "1.53.0", lazy = true }
 usage = { version = "7.7.0", lazy = true }
 yamlfmt = { version = "0.21.0", lazy = true }
@@ -28,7 +28,7 @@ pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/base"', when = "always" }
 
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/pipeline"]
-version = "0.5.21"
+version = "0.5.23"
 pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
 depends = ["packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
 postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards/pipeline"', when = "always" }
