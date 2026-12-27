@@ -18,7 +18,7 @@ jobs:
     runs-on: "docker"
     timeout-minutes: 10
     container:
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.8.16@sha256:bbfa9bf1f7fbed888ba3aab5b2934f3c0035ddd8b52cc770819687974a45d89d"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.8.22@sha256:fb2975b27d6dfa52b97b241807ee13c62c6acd7e88e9dece5380ee4b1a22900b"
     steps:
       - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
         with:
@@ -36,14 +36,14 @@ jobs:
         run: "mise bootstrap packages apply --yes"
 
       - name: "Tag the release"
-        # Made locally, so what release builds can read each version.
+        # Made locally, so what package builds can read each version.
         # Nothing to release leaves the tags empty, and the steps below skip.
         id: "tag"
         run: "mise run tag"
 
-      - name: "Build each artifact"
+      - name: "Package each artifact"
         if: "steps.tag.outputs.tags != ''"
-        run: "mise run release"
+        run: "mise run package"
 
       - name: "Push the tag"
         # Claims each version before anything is published.

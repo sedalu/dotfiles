@@ -22,6 +22,13 @@ if ! version_at_least "$base_have" 0.5.0; then
 	exit 1
 fi
 
+# release 0.4.0 is the first whose tasks the release job here runs.
+release_have=$(pin_option_get packslip:forge.cloud.boldlygo.dev/boldlygo/standards/release version)
+if [ -n "$release_have" ] && ! version_at_least "$release_have" 0.4.0; then
+	echo "init:standards:pipeline: needs the release unit at 0.4.0 or newer, whose tasks its release job runs; the repo pins $release_have" >&2
+	exit 1
+fi
+
 standards_copy pipeline
 # Its tools were its fragment's only entries.
 standards_retire .config/mise/conf.d/pipeline.toml
