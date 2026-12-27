@@ -510,8 +510,8 @@ so the file reaches `0600` only on the second.
 It clones from the forge over HTTPS, which needs no SSH key but asks for a login, since the repository is private,
 or from the public GitHub mirror if the forge is down.
 `dotfiles:doctor` then fails until the steps done by hand are done,
-such as pointing `origin` at the forge over SSH once the machine's key is registered,
-so that later pulls, the sync agent's included, need no login.
+such as registering the machine's key with the forge,
+since the git module sends every later pull over SSH, the sync agent's included, even with an HTTPS `origin`.
 
 ## 10. Linting, Formatting & Secret Scanning (hk)
 

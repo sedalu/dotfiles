@@ -63,9 +63,10 @@ packages, deployed files, preferences, the login shell, and tools.
 Then, by hand:
 
 1. Register `~/.ssh/id_ed25519.pub` with the forge and with GitHub.
-2. Point `origin` at the forge over SSH,
-   since an HTTPS pull would ask for the login again:
+2. After cloning from the GitHub mirror, point `origin` at the forge:
    `git -C ~/.local/share/dotfiles remote set-url origin git@forge.cloud.boldlygo.dev:seth/dotfiles.git`.
+   A clone from the forge needs no change:
+   the git config mise has just written sends its HTTPS address over SSH.
    The first `ssh` to the forge asks you to trust its host key;
    compare its fingerprint with one from a machine that already trusts it
    (`ssh-keygen -lF forge.cloud.boldlygo.dev`).

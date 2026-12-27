@@ -35,6 +35,11 @@ smudge = "git-lfs smudge -- %f"
 [bootstrap.settings.git.init]
 defaultBranch = "main"
 
+# Git reaches the forge over SSH alone.
+# A program that is handed an HTTPS address, as go is for a module there, is sent the same way.
+[bootstrap.settings.git.url."git@forge.cloud.boldlygo.dev:"]
+insteadOf = "https://forge.cloud.boldlygo.dev/"
+
 [bootstrap.settings.git.core]
 pager = "delta"
 
