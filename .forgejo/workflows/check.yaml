@@ -24,7 +24,7 @@ jobs:
     container:
       # The shared image carries mise and what a job needs before mise can run — see ci.md.
       # Every other tool arrives pinned, from the lockfile.
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.8.22@sha256:fb2975b27d6dfa52b97b241807ee13c62c6acd7e88e9dece5380ee4b1a22900b"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.8.23@sha256:36c21ffb983786186d8b0bcd100cb808c673c03b3546a9aea6871a32959361f1"
     steps:
       - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
 
