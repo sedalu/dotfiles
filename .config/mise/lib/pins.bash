@@ -1,35 +1,142 @@
 # shellcheck shell=bash
-# What every unit's init:standards task does — see docs/distribution.md.
-# A unit's tools are pinned in the repo's own .config/mise/config.toml,
-# so the repo owns each version, and Renovate bumps it there.
-# A unit names only the lowest version its files need,
-# and its task raises the repo's pin to it.
-# Each edit goes through mise's own config commands,
-# which keep the file's formatting and comments.
+# What init:standards and check:standards do with a unit's files and pins — see docs/distribution.md.
 
 pins_config="$MISE_PROJECT_ROOT/.config/mise/config.toml"
-pins_changed=0
+pins_moved=()
 pins_lock=""
 
-# standards_copy UNIT: copy UNIT's files from its install directory into the repo.
-# The pin's postinstall names that directory; run as a task, it is found through the pin.
-# It holds the pin lock, since another task's mise lock reads every config file,
-# and fails if one changes while it runs.
-standards_copy() {
-	pins_hold
-	local unit=${MISE_TOOL_INSTALL_PATH:-$(mise where "packslip:forge.cloud.boldlygo.dev/boldlygo/standards/$1")}
-	cp -R "$unit/files/." "$MISE_PROJECT_ROOT/"
+# unit_fragment UNIT: print the path of a unit's mise fragment, relative to the repo.
+unit_fragment() {
+	# base's sorts before every other, so mise loads it first.
+	[ "$1" = base ] && set -- _base
+	echo ".config/mise/conf.d/$1.toml"
 }
 
-# standards_retire PATH...: remove files, relative to the repo, that the unit no longer ships,
-# since the copy adds and overwrites but never removes.
-# It holds the pin lock, as the copy does.
-standards_retire() {
-	pins_hold
-	local path
-	for path in "$@"; do
-		rm -f "$MISE_PROJECT_ROOT/$path"
+# fragment_tools FILE: print each tool a mise config lists, one per line.
+# An entry is a line under [tools], or a table of its own.
+fragment_tools() {
+	awk '
+		/^\[/ { here = $0 == "[tools]" }
+		/^\[tools\./ { sub(/^\[tools\."?/, ""); sub(/"?\][^]]*$/, ""); print; next }
+		here && /^["a-zA-Z0-9]/ { sub(/ *= .*/, ""); gsub(/"/, ""); print }' "$1"
+}
+
+# fragment_entry FILE TOOL: print a tool's whole entry, as the file has it.
+fragment_entry() {
+	awk -v tool="$2" '
+		/^\[/ { here = $0 == "[tools]"; table = $0 == "[tools." tool "]" || $0 == "[tools.\"" tool "\"]" }
+		/^(#|$)/ { table = 0 }
+		table || here && (index($0, tool " = ") == 1 || index($0, "\"" tool "\" = ") == 1)' "$1"
+}
+
+# tool_version FILE TOOL: print the version a mise config pins a tool at, or nothing.
+tool_version() {
+	mise config get --file "$1" "tools.\"$2\".version" 2>/dev/null ||
+		mise config get --file "$1" "tools.\"$2\"" 2>/dev/null || true
+}
+
+# tool_version_set FILE TOOL VERSION: move a tool a mise config pins, changing nothing else in the file.
+# mise config set drops the comment above an entry that is a version alone.
+tool_version_set() {
+	local have moved
+	have=$(tool_version "$1" "$2")
+	if ! moved=$(awk -v tool="$2" -v have="\"$have\"" -v version="\"$3\"" '
+		/^\[/ { here = $0 == "[tools]"; table = $0 == "[tools." tool "]" || $0 == "[tools.\"" tool "\"]" }
+		!done && (table && /^version *=/ || here && (index($0, tool " = ") == 1 || index($0, "\"" tool "\" = ") == 1)) {
+			at = index($0, have)
+			if (at) {
+				$0 = substr($0, 1, at - 1) version substr($0, at + length(have))
+				done = 1
+			}
+		}
+		{ print }
+		END { exit !done }' "$1"); then
+		echo "init:standards: cannot move $2 from $have to $3 in $1; edit it by hand" >&2
+		return 1
+	fi
+	printf '%s\n' "$moved" >"$1"
+}
+
+# exact VERSION: succeed when it names one version, rather than latest or a prefix's.
+exact() {
+	[[ $1 =~ ^v?[0-9]+(\.[0-9]+)+$ ]]
+}
+
+# fragment_newer REPO UNIT: print each tool a repo's copy of a fragment has at a newer version than the unit's.
+# Renovate moves a fragment's versions in a repo as it does config.toml's,
+# so a newer one is no drift.
+fragment_newer() {
+	local tool have need
+	while read -r tool; do
+		have=$(tool_version "$1" "$tool")
+		need=$(tool_version "$2" "$tool")
+		if exact "$have" && ! version_at_least "$need" "$have"; then
+			echo "$tool"
+		fi
+	done < <(fragment_tools "$2")
+}
+
+# files_copy DIRECTORY: copy a unit's files into the repo, keeping the newer versions its fragment has there.
+files_copy() {
+	local work fragment repo tool
+	work=$(mktemp -d)
+	cp -R "$1/." "$work/"
+	for fragment in "$work"/.config/mise/conf.d/*.toml; do
+		repo=$MISE_PROJECT_ROOT/${fragment#"$work/"}
+		[ -e "$repo" ] || continue
+		while read -r tool; do
+			tool_version_set "$fragment" "$tool" "$(tool_version "$repo" "$tool")"
+		done < <(fragment_newer "$repo" "$fragment")
 	done
+	cp -R "$work/." "$MISE_PROJECT_ROOT/"
+	rm -rf "$work"
+}
+
+# pin_entry FRAGMENT TOOL: copy a tool's entry to the repo's config when it has none,
+# or raise the one it has to the fragment's version, leaving its other fields alone.
+# A pin that names no exact version, such as latest or a prefix, is the repo's choice and stays.
+# A tool it adds or raises joins pins_moved.
+pin_entry() {
+	local have need entry merged
+	have=$(tool_version "$pins_config" "$2")
+	need=$(tool_version "$1" "$2")
+	if [ -n "$have" ]; then
+		if ! exact "$have" || version_at_least "$have" "$need"; then
+			return
+		fi
+		tool_version_set "$pins_config" "$2" "$need"
+	else
+		entry=$(fragment_entry "$1" "$2")
+		if [[ $entry == \[* ]]; then
+			printf '\n%s\n' "$entry" >>"$pins_config"
+		elif grep -qxF '[tools]' "$pins_config"; then
+			merged=$(ENTRY=$entry awk '{ print } $0 == "[tools]" { print ENVIRON["ENTRY"] }' "$pins_config")
+			printf '%s\n' "$merged" >"$pins_config"
+		else
+			printf '\n[tools]\n%s\n' "$entry" >>"$pins_config"
+		fi
+	fi
+	pins_moved+=("$2")
+}
+
+# pin_depends TOOL NEED...: add to a pin's depends each tool it lacks.
+pin_depends() {
+	local tool=$1 need all
+	shift
+	all=$(mise config get --file "$pins_config" "tools.\"$tool\".depends" 2>/dev/null | tr -d '[]" \n') || all=""
+	local had=$all
+	for need in "$@"; do
+		[[ ,$all, == *",$need,"* ]] || all+="${all:+,}$need"
+	done
+	[ "$all" != "$had" ] || return 0
+	mise config set --file "$pins_config" "tools.\"$tool\".depends" "$all" --type list
+}
+
+# pins_release: let go of the repo's pin lock, so a unit installed from here can take it.
+pins_release() {
+	rmdir "$pins_lock"
+	pins_lock=""
+	trap - EXIT
 }
 
 # pins_hold: take the repo's pin lock, once per task, and hold it until the task ends.
@@ -64,79 +171,4 @@ version_at_least() {
 		}
 		exit 0
 	}'
-}
-
-# pin_at_least TOOL VERSION: pin TOOL at VERSION in the repo's config
-# when the repo does not pin it, or pins an older version.
-# A pin with options keeps them, and only its version moves.
-# A pin that names no exact version, such as latest or a prefix, is the repo's choice and stays.
-pin_at_least() {
-	pins_hold
-	local key="tools.\"$1\"" have
-	if have=$(mise config get --file "$pins_config" "$key.version" 2>/dev/null); then
-		key="$key.version"
-	elif ! have=$(mise config get --file "$pins_config" "$key" 2>/dev/null); then
-		have=""
-	fi
-	if [ -n "$have" ]; then
-		[[ $have =~ ^v?[0-9]+(\.[0-9]+)+$ ]] || return 0
-		version_at_least "$have" "$2" && return 0
-	fi
-	mise config set --file "$pins_config" "$key" "$2"
-	pins_changed=1
-}
-
-# pinned TOOL: succeed when the repo's config pins TOOL.
-pinned() {
-	pins_hold
-	mise config get --file "$pins_config" "tools.\"$1\"" >/dev/null 2>&1
-}
-
-# pin_option TOOL OPTION VALUE: set one of TOOL's options in the repo's config.
-pin_option() {
-	pins_hold
-	mise config set --file "$pins_config" "tools.\"$1\".$2" "$3"
-	pins_changed=1
-}
-
-# pin_option_get TOOL OPTION: print one of TOOL's options, or nothing.
-pin_option_get() {
-	pins_hold
-	mise config get --file "$pins_config" "tools.\"$1\".$2" 2>/dev/null || true
-}
-
-# pin_lazy TOOL [BIN]: make the repo's pin on TOOL lazy,
-# so a job installs it only once a task runs it — see tooling.md.
-# A tool outside mise's registry names its command, BIN, since mise knows only a registry tool's.
-# Any shape of pin takes the option: a string, an inline table, or a table of its own.
-# A pin with lazy already set keeps it, false included, which is the repo's choice,
-# and so does one with lazy_bins.
-pin_lazy() {
-	pins_hold
-	local tool=$1 bin=${2:-}
-	pinned "$tool" || return 0
-	[ -z "$(pin_option_get "$tool" lazy)" ] || return 0
-	mise config set --file "$pins_config" "tools.\"$tool\".lazy" true --type bool
-	if [ -n "$bin" ] && [ -z "$(pin_option_get "$tool" lazy_bins)" ]; then
-		mise config set --file "$pins_config" "tools.\"$tool\".lazy_bins" "$bin" --type list
-	fi
-	pins_tidy "$tool"
-	pins_changed=1
-}
-
-# pins_tidy TOOL: close the gap mise config set leaves before the comma
-# when it adds a key to TOOL's inline table, which tombi will not format.
-pins_tidy() {
-	local tidied
-	tidied=$(awk -v tool="$1" '
-		index($0, tool " = {") == 1 || index($0, "\"" tool "\" = {") == 1 { gsub(/ ,/, ",") }
-		{ print }' "$pins_config")
-	printf '%s\n' "$tidied" >"$pins_config"
-}
-
-# pins_done: lock what the task changed.
-# Installing is left to the next mise install,
-# since this runs inside one, which a nested install would wait on.
-pins_done() {
-	[ "$pins_changed" = 0 ] || mise lock
 }

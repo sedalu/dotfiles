@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+#MISE description="Put the standards units' files in the repo, and what they need in its config — see docs/distribution.md"
+set -euo pipefail
+# A failure inside $(...) stops the task too.
+shopt -s inherit_errexit
+
+# Each unit's pin runs this on every mise install, as its postinstall.
+# Run as a task, it does every unit the repo pins.
+# base's runs from its install directory, since on a first install the repo has no copy yet,
+# so the helpers come from beside this file.
+# shellcheck source=SCRIPTDIR/../../lib/pins.bash
+source "$(dirname "${BASH_SOURCE[0]}")/../../lib/pins.bash"
+
+standards=packslip:forge.cloud.boldlygo.dev/boldlygo/standards/
+
+# init_unit <unit> <directory>: put a unit installed in a directory in the repo.
+init_unit() {
+	local unit=$1 files=$2/files fragment tool needs=() units=()
+	fragment=$files/$(unit_fragment "$unit")
+	pins_hold
+	files_copy "$files"
+	pins_moved=()
+	while read -r tool; do
+		pin_entry "$fragment" "$tool"
+		[[ $tool != "$standards"* ]] || needs+=("$tool")
+	done < <(fragment_tools "$fragment")
+	pin_depends "$standards$unit" "${needs[@]}"
+	# Only what moved: locking every tool asks after each of them, for every unit.
+	[ "${#pins_moved[@]}" = 0 ] || mise lock "${pins_moved[@]}"
+	pins_release
+	# A unit just added or raised puts its own files in as it installs.
+	# Any other tool is left to the next mise install, or to its first use.
+	for tool in "${pins_moved[@]}"; do
+		[[ $tool != "$standards"* ]] || units+=("$tool")
+	done
+	[ "${#units[@]}" = 0 ] || mise install "${units[@]}"
+}
+
+# In a function, which bash reads whole before it runs:
+# installing a newer base replaces this file.
+main() {
+	local tool
+	if [ -n "${MISE_TOOL_INSTALL_PATH:-}" ]; then
+		init_unit "${MISE_TOOL_NAME##*/}" "$MISE_TOOL_INSTALL_PATH"
+		return
+	fi
+	while read -r tool; do
+		init_unit "${tool##*/}" "$(mise where "$tool")"
+	done < <(fragment_tools "$pins_config" | grep -F "$standards")
+}
+
+main
+exit

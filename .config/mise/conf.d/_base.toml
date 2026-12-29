@@ -1,7 +1,8 @@
 # mise writes a new lockfile in format version 5, which it reads from 2026.11.15 on,
-# and a verb finds its children by tag, which needs 2026.11.9.
+# a verb finds its children by tag, which needs 2026.11.9,
+# and arbitre, the pipeline unit's, is in its registry from 2026.12.11.
 # An older mise stops here rather than failing on a lockfile or a dependency it cannot parse.
-min_version = "2026.11.15"
+min_version = "2026.12.11"
 
 [settings]
 lockfile = true
@@ -9,14 +10,22 @@ lockfile = true
 [tool_config]
 locked = true
 
+# What this unit needs, at the lowest version its files work with.
+# init:standards copies each entry .config/mise/config.toml lacks, and raises an older one — see docs/distribution.md.
+# hk is not lazy, since it starts every check and every hook — see tooling.md.
+[tools]
+gitleaks = { version = "8.30.1", lazy = true }
+# It serves the hk:/ modules every hk.pkl and hk.d/ module imports from 2.15.0 on.
+hk = "2.15.0"
+typos = { version = "1.53.0", lazy = true }
+usage = { version = "7.5.0", lazy = true }
+
 [env]
 HK_MISE = "1"
 _.path = [".config/mise/bin"]
 PROJECT_ROOT = "{{config_root}}"
 
-# This unit's tools are pinned in .config/mise/config.toml, which the repo owns,
-# by init:standards:base — see docs/distribution.md.
-# Everything else a repo has of its own — tools, tasks, environment — goes there too,
+# What a repo has of its own — tools, tasks, environment — goes in .config/mise/config.toml,
 # or in conf.d/~<topic>.toml fragments, which sort after every unit's.
 # mise loads both after this fragment, so they can add to and override what is here.
 

@@ -1,0 +1,12 @@
+# What this unit needs, at the lowest version its files work with.
+# init:standards copies each entry .config/mise/config.toml lacks, and raises an older one — see docs/distribution.md.
+
+[tools]
+"aqua:owenlamont/ryl" = { version = "0.30.0", lazy = true, lazy_bins = ["ryl"] }
+yamlfmt = { version = "0.21.0", lazy = true }
+
+# The units it builds on.
+[tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
+version = "0.6.0"
+pubkey = "RWSp61AltB0ysr0rsiPRFeA5s1Htpy2Ci3TIRt1EcibmHQXJrAikYKvV"
+postinstall = { run = '"$MISE_TOOL_INSTALL_PATH/files/.config/mise/tasks/init/standards"', when = "always" }
