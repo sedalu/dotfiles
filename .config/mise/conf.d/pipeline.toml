@@ -2,7 +2,7 @@
 # init:standards copies each entry .config/mise/config.toml lacks, and raises an older one — see docs/distribution.md.
 
 [tools]
-arbitre = { version = "3.1.0", lazy = true, lazy_bins = ["arbitre"] }
+arbitre = { version = "v3.2.0", lazy = true, lazy_bins = ["arbitre"] }
 hk = "2.18.0"
 
 # The units it builds on.
