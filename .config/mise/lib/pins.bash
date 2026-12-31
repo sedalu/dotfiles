@@ -29,10 +29,29 @@ fragment_entry() {
 		table || here && (index($0, tool " = ") == 1 || index($0, "\"" tool "\" = ") == 1)' "$1"
 }
 
+# config_get FILE KEY: print a mise config's value, or nothing when it has none.
+# mise exits alike for a key that is missing and for a failure,
+# and a failure taken for a missing pin would add the pin a second time.
+config_get() {
+	local err status=0
+	err=$(mktemp)
+	mise config get --file "$1" "$2" 2>"$err" || status=$?
+	if [ "$status" != 0 ] && grep -qF "Key not found" "$err"; then
+		status=0
+	elif [ "$status" != 0 ]; then
+		echo "init:standards: cannot read $2 in $1" >&2
+		cat "$err" >&2
+	fi
+	rm "$err"
+	return "$status"
+}
+
 # tool_version FILE TOOL: print the version a mise config pins a tool at, or nothing.
 tool_version() {
-	mise config get --file "$1" "tools.\"$2\".version" 2>/dev/null ||
-		mise config get --file "$1" "tools.\"$2\"" 2>/dev/null || true
+	local version
+	version=$(config_get "$1" "tools.\"$2\".version") || return
+	[ -n "$version" ] || version=$(config_get "$1" "tools.\"$2\"") || return
+	printf '%s' "$version"
 }
 
 # tool_version_set FILE TOOL VERSION: move a tool a mise config pins, changing nothing else in the file.
@@ -78,14 +97,15 @@ fragment_newer() {
 
 # files_copy DIRECTORY: copy a unit's files into the repo, keeping the newer versions its fragment has there.
 files_copy() {
-	local work fragment repo tool
+	local work fragment repo tool version
 	work=$(mktemp -d)
 	cp -R "$1/." "$work/"
 	for fragment in "$work"/.config/mise/conf.d/*.toml; do
 		repo=$MISE_PROJECT_ROOT/${fragment#"$work/"}
 		[ -e "$repo" ] || continue
 		while read -r tool; do
-			tool_version_set "$fragment" "$tool" "$(tool_version "$repo" "$tool")"
+			version=$(tool_version "$repo" "$tool")
+			tool_version_set "$fragment" "$tool" "$version"
 		done < <(fragment_newer "$repo" "$fragment")
 	done
 	cp -R "$work/." "$MISE_PROJECT_ROOT/"
@@ -123,7 +143,8 @@ pin_entry() {
 pin_depends() {
 	local tool=$1 need all
 	shift
-	all=$(mise config get --file "$pins_config" "tools.\"$tool\".depends" 2>/dev/null | tr -d '[]" \n') || all=""
+	all=$(config_get "$pins_config" "tools.\"$tool\".depends")
+	all=${all//[][\" $'\n']/}
 	local had=$all
 	for need in "$@"; do
 		[[ ,$all, == *",$need,"* ]] || all+="${all:+,}$need"
