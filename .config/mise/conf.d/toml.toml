@@ -2,7 +2,7 @@
 # init:standards copies each entry .config/mise/config.toml lacks, and raises an older one — see docs/distribution.md.
 
 [tools]
-tombi = { version = "1.12.8", lazy = true }
+tombi = { version = "1.12.10", lazy = true }
 
 # The units it builds on.
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]

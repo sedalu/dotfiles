@@ -4,7 +4,7 @@ name: "release"
 "on":
   workflow_call:
 
-# An ID token for OpenArtifact, which publishing trades for an upload token.
+# An ID token, which publishing trades for an upload token.
 # Set here, not on the job:
 # the forge drops a job's own setting when another workflow calls this one.
 enable-openid-connect: true
@@ -18,7 +18,7 @@ jobs:
     runs-on: "docker"
     timeout-minutes: 10
     container:
-      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.9.1@sha256:fdd36ea0ef8cbe13ec58674b8e8cea682a1ad54ad2483e30645e8b1d32537dee"
+      image: "artifacts.cloud.boldlygo.dev/boldlygo/runner:0.9.2@sha256:b810d1db516de87b9ff995727a085fa4feaea07c83fe6755ee45b3cc904089a6"
     steps:
       - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
         with:
