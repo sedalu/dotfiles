@@ -2,7 +2,7 @@
 # init:standards copies each entry .config/mise/config.toml lacks, and raises an older one — see docs/distribution.md.
 
 [tools]
-rumdl = { version = "0.3.10", lazy = true }
+rumdl = { version = "0.4.5", lazy = true }
 
 # The units it builds on.
 [tools."packslip:forge.cloud.boldlygo.dev/boldlygo/standards/base"]
